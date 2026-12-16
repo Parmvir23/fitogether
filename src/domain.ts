@@ -25,7 +25,7 @@ export interface Exercise {
   easier: string
   harder: string
   equipment: string
-  illustration: 'squat' | 'mobility' | 'balance' | 'bridge' | 'walk' | 'push'
+  illustration: 'squat' | 'mobility' | 'balance' | 'bridge' | 'walk' | 'push' | 'deadbug' | 'hip-hinge' | 'ankle-mobility' | 'hip-flexor' | 'calf-raise' | 'seated-hip'
 }
 
 export interface WorkoutPlan {
@@ -65,23 +65,23 @@ const ex = (id: string, name: string, kind: ExerciseKind, prescription: string, 
 const adultStrength = [
   ex('sit-to-stand', 'Sit to stand', 'strength', '2 × 8 reps', '4 min', 'Quads · glutes', 'Stand tall from a sturdy chair; lower with control.', 'squat', 'Use your hands lightly for support', 'Pause for 2 seconds before standing', 'Sturdy chair'),
   ex('bridge', 'Glute bridge', 'strength', '2 × 10 reps', '4 min', 'Glutes · hips', 'Press through your feet and lift hips only as high as comfortable.', 'bridge'),
-  ex('calf-raise', 'Supported calf raise', 'strength', '2 × 10 reps', '3 min', 'Calves · ankles', 'Hold a counter and rise smoothly onto your toes.', 'balance', 'Lift a little less', 'Add 2 reps', 'Counter or chair'),
+  ex('calf-raise', 'Supported calf raise', 'strength', '2 × 10 reps', '3 min', 'Calves · ankles', 'Hold a counter or sturdy rail. Rise onto your toes smoothly; use a low step only if it feels stable.', 'calf-raise', 'Keep both feet on the floor and lift a little less', 'Use a low step to lower heels slightly, holding support', 'Counter; low step optional'),
   ex('march', 'Standing march', 'balance', '2 × 30 sec', '3 min', 'Balance · coordination', 'Stay tall and lift one knee at a time beside a sturdy support.', 'balance', 'Keep toes on the floor and shift weight', 'Reduce hand support if steady', 'Counter or chair'),
-  ex('hip-mobility', 'Seated hip opener', 'mobility', '6 each side', '3 min', 'Hips · lower back', 'Sit tall and gently open one knee; keep the movement easy.', 'mobility'),
+  ex('hip-mobility', 'Seated hip rotation', 'mobility', '6 each side', '3 min', 'Hips · lower back', 'Sit on the floor with both legs comfortably bent. Gently turn your knees to one side, return to center, then switch; stay tall and do not force the range.', 'seated-hip', 'Sit on a firm chair and open one knee at a time', 'Pause briefly at each comfortable side', 'Floor space or firm chair'),
 ]
 
 const activeStrength = [
   ex('squat', 'Tempo squat', 'strength', '3 × 10 reps', '5 min', 'Quads · glutes · core', 'Lower for 3 counts, keep feet grounded, then stand smoothly.', 'squat', 'Squat to a chair', 'Add 1–2 reps per set'),
   ex('push-up', 'Incline push-up', 'strength', '3 × 8 reps', '5 min', 'Chest · shoulders · arms', 'Keep your body in one line and lower your chest toward a stable surface.', 'push', 'Use a higher surface', 'Lower the incline slightly'),
-  ex('bridge-active', 'Single-leg bridge prep', 'strength', '2 × 8 each', '4 min', 'Glutes · hamstrings', 'Keep both feet down; shift more weight into one side each rep.', 'bridge'),
-  ex('dead-bug', 'Dead bug', 'strength', '2 × 8 each', '4 min', 'Core · coordination', 'Move opposite arm and leg while keeping your back comfortable.', 'mobility'),
-  ex('ankle', 'Ankle knee-to-wall', 'mobility', '8 each side', '3 min', 'Ankles · calves', 'Guide knee forward over toes without lifting your heel.', 'mobility'),
+  ex('bridge-active', 'Glute bridge weight shift', 'strength', '2 × 8 each', '4 min', 'Glutes · hamstrings', 'Keep both feet down and hips level. Gently shift more pressure into one foot, then return evenly.', 'bridge'),
+  ex('dead-bug', 'Dead bug', 'strength', '2 × 8 each', '4 min', 'Core · coordination', 'Move opposite arm and leg while keeping your back comfortable.', 'deadbug'),
+  ex('ankle', 'Half-kneeling ankle rocks', 'mobility', '8 each side', '3 min', 'Ankles · calves', 'Kneel on a cushion with one foot forward. Keep the front heel down and gently guide the knee toward the toes.', 'ankle-mobility', 'Use a smaller range and hold a counter for support', 'Move the knee a little farther while keeping the heel down', 'Cushion optional'),
 ]
 
 const movement = [
   ex('warmup-march', 'Easy march', 'cardio', '3 min', '3 min', 'Warm up · circulation', 'Start at an easy pace and let your arms swing naturally.', 'walk'),
-  ex('heel-toe', 'Heel-to-toe walk', 'balance', '3 × 20 sec', '3 min', 'Balance · coordination', 'Walk beside a counter, placing one foot in front of the other.', 'balance', 'Use a wider stance', 'Take fewer hand touches', 'Counter or wall'),
-  ex('hip-hinge', 'Hip hinge to reach', 'mobility', '8 reps', '3 min', 'Hips · hamstrings · back', 'Push hips back gently and reach hands forward; keep spine long.', 'mobility'),
+  ex('heel-toe', 'Supported balance walk', 'balance', '3 × 20 sec', '3 min', 'Balance · coordination', 'Walk slowly beside a counter, taking comfortable steps and staying close enough to reach support.', 'walk', 'Take shorter steps and keep both hands close to support', 'Reduce hand support only if you feel steady', 'Counter or wall'),
+  ex('hip-hinge', 'Bodyweight good morning', 'mobility', '8 reps', '3 min', 'Hips · hamstrings · back', 'Stand tall with hands lightly behind your head. Soften your knees, push your hips back, keep your back long, then stand tall again.', 'hip-hinge', 'Make the hip movement smaller', 'Pause briefly when hips are back', 'None'),
   ex('walk', 'Brisk walk', 'cardio', '10–20 min', '12 min', 'Heart · legs · stamina', 'Choose a pace where talking is possible but feels purposeful.', 'walk', 'Shorten the walk', 'Add 2 minutes', 'Comfortable shoes'),
 ]
 
