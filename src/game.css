@@ -1,0 +1,201 @@
+/* The training realm */
+.app-shell {
+  --game-accent: #a78bfa;
+  --game-bright: #c4b5fd;
+  --game-cyan: #6ee7f9;
+  --game-line: #30304b;
+  --game-surface: #17182a;
+}
+.app-shell :is(h1,h2,h3) { font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important; letter-spacing: -.035em; }
+.app-shell .welcome-row h1 { font-weight: 750; }
+.theme-dark {
+  --ink: #edeefa; --muted: #a5a8c3; --line: #303149; --paper: #17182a;
+  --green: #b8a4ff; --green-dark: #111225; --soft-green: #262340;
+  background: #0e0f1c; color: var(--ink);
+}
+.theme-dark .main-area {
+  background: radial-gradient(ellipse at 85% 0%, #1b1831 0%, transparent 38%), #0e0f1c;
+}
+.theme-dark .sidebar, .theme-dark .topbar { background: #121321; border-color: var(--line); }
+.theme-dark .sidebar { overflow-y: auto; }
+.theme-dark .brand-mark { background: linear-gradient(135deg,#ad91ff,#6956d8); box-shadow: 0 0 20px #8b6bfa40; }
+.theme-dark .brand-dot, .theme-dark h1 span { color: var(--game-accent); }
+.theme-dark .nav-item, .theme-dark .member-name, .theme-dark .sidebar-foot { color: #b3b4cb; }
+.theme-dark .nav-item.active, .theme-dark .member-item.selected { color: #ddd4ff; background: #292340; }
+.theme-dark .nav-item.active:before, .theme-dark .nav-marker, .theme-dark .online-dot { background: #a78bfa; }
+.theme-dark .family-quote, .theme-dark .invite-button, .theme-dark .theme-toggle { background: #1a1b2e; color: #d0c7ff; border-color: var(--line); }
+.theme-dark .family-quote p { color: #d1cdea; }
+.theme-dark .avatar { background: #302747; color: #d4c5ff; }
+.theme-dark .eyebrow, .theme-dark .family-label, .theme-dark .stat-label { color: #a5a6c1; }
+.theme-dark .breadcrumbs, .theme-dark .today-date, .theme-dark .lead { color: #a8aac2; }
+.theme-dark :is(.day-cell,.next-card,.family-peek,.family-card,.exercise-card,.progress-chart-card,.month-card,.agenda-card,.settings-section,.workout-modal,.demo-modal,.recommendation-card,.progress-fact,.invite-dialog-card) {
+  background-color: #17182a; border-color: var(--line);
+}
+.theme-dark :is(.day-cell.current,.workout-row.is-today,.settings-member.current,.session-exercise.checked) { background: #25223e; border-color: #58478a; }
+.theme-dark :is(.program-banner,.progression-callout,.family-note,.calendar-flex-note,.baseline-note,.setup-banner) { background: #211d36; color: #d8d1fa; }
+.theme-dark :is(.primary-button,.workout-action,.secondary-button) { border-color: #50436f; }
+.theme-dark .primary-button { background: #a78bfa; color: #151125; }
+.theme-dark .text-link, .theme-dark .subtle-link { color: #bba9ff; }
+.theme-dark .phase-pill, .theme-dark .level-small, .theme-dark .kind-tag { background: #292342; color: #cfc1ff; }
+.theme-dark .chart-wrap, .theme-dark .exercise-card-visual { background: #17182a; }
+.theme-dark .filter-row button.selected { background: #30264c; color: #e0d6ff; }
+.theme-dark .training-settings select, .theme-dark .training-settings input:not([type=checkbox]), .theme-dark .custom-equipment select { background: #222039; color: #f1ecff; }
+.theme-dark .setup-dialog { background: #17182a; color: #edeefa; }
+.theme-dark .safety-note, .theme-dark .game-note { color: #a5a8c3; }
+
+.game-welcome { margin-bottom: 20px; }
+.quest-hero {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 300px;
+  display: flex; align-items: center; border-radius: 15px;
+  background: #111326; border: 1px solid #514477; color: #f3f2ff;
+  box-shadow: 0 12px 36px #09091b24, inset 0 1px 0 #c4b5fd25;
+}
+.quest-hero-art { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 68%; overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 23%); }
+.quest-hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: right 22%; }
+.quest-hero-copy { position: relative; width: 58%; padding: 30px clamp(20px,3.2vw,42px); }
+.quest-kicker, .game-label, .quest-art-caption {
+  font-size: 10px; letter-spacing: .15em; font-weight: 750; line-height: 1.4;
+}
+.quest-kicker { display: inline-flex; align-items: center; gap: 8px; color: #c4b5fd; }
+.quest-pulse { width: 8px; height: 8px; border-radius: 50%; background: #9c83ff; box-shadow: 0 0 12px #a78bfa; }
+.quest-hero h2 { font-size: clamp(25px,3vw,41px); font-weight: 760; line-height: 1.08; margin: 14px 0 8px; color: #f4f2ff; }
+.quest-hero p { margin: 0; color: #c4c5e0; font-size: 14px; line-height: 1.5; }
+.theme-dark .quest-hero p { color: #c4c5e0; }
+.quest-meta { display: flex; flex-wrap: wrap; gap: 8px 15px; margin: 17px 0 19px; color: #d5d1ed; font-size: 12px; }
+.quest-meta span, .player-foot span { display: inline-flex; align-items: center; gap: 5px; }
+.quest-meta span:last-child { color: #8deaf7; font-weight: 700; }
+.quest-start {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 43px;
+  border: 1px solid #c5b6ff; border-radius: 8px; padding: 0 17px; background: linear-gradient(120deg,#c4b5fd,#9c82f6);
+  color: #171229; font: inherit; font-size: 14px; font-weight: 750; box-shadow: 0 4px 20px #8b5cf64a;
+}
+.quest-start:hover { filter: brightness(1.12); }
+.quest-stage { display: inline-block; margin: 8px 0 0 10px; font-size: 10px; color: #aaaac6; }
+.quest-art-caption { position: absolute; right: 14px; bottom: 12px; color: #d3c9ff; font-size: 8px; text-shadow: 0 1px 5px #09091b; }
+.player-panel {
+  display: grid; grid-template-columns: 52px minmax(0,1fr) auto auto; align-items: center; gap: 17px;
+  margin: 16px 0 31px; padding: 18px 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px;
+}
+.player-emblem, .achievement-icon {
+  display: grid; place-items: center; color: #cabdff; background: linear-gradient(145deg,#403165,#23203e);
+  border: 1px solid #6e559c; box-shadow: inset 0 0 16px #8b5cf630;
+}
+.player-emblem { width: 50px; height: 50px; border-radius: 14px; }
+.player-heading { display: flex; align-items: end; justify-content: space-between; gap: 8px; }
+.game-label { color: var(--muted); font-size: 9px; }
+.player-heading h2 { font-size: 20px; line-height: 1.2; margin: 3px 0 7px; }
+.player-heading h2 span { color: var(--game-accent); font-size: .82em; }
+.player-heading > strong { white-space: nowrap; font-size: 11px; color: var(--green); margin-bottom: 8px; }
+.xp-track, .badge-progress { height: 6px; overflow: hidden; border-radius: 10px; background: #77779830; }
+.xp-track i, .badge-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#8263ee,#b19aff,#6ee7f9); }
+.player-foot { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+.player-foot svg { color: var(--game-accent); }
+.player-badge, .player-week { border-left: 1px solid var(--line); padding-left: 17px; }
+.player-badge { display: grid; justify-items: center; gap: 3px; border-top: 0; border-bottom: 0; border-right: 0; background: transparent; color: var(--green); }
+.player-badge strong, .player-week strong { color: var(--ink); font-size: 17px; }
+.player-badge span, .player-week small { color: var(--muted); font-size: 10px; }
+.player-week { display: grid; gap: 4px; }
+.achievement-preview { margin: 28px 0; }
+.achievement-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.achievement-card { display: flex; align-items: flex-start; gap: 12px; padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.achievement-icon { width: 43px; height: 43px; flex: none; border-radius: 12px; }
+.achievement-card.locked .achievement-icon { background: #77778a20; border-color: #77778a45; color: var(--muted); box-shadow: none; }
+.achievement-copy { min-width: 0; flex: 1; }
+.achievement-state { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: var(--green); }
+.achievement-card.locked .achievement-state { color: var(--muted); }
+.achievement-copy h3 { font-size: 16px; margin: 4px 0; }
+.achievement-copy p { font-size: 12px; line-height: 1.45; margin: 0 0 10px; color: var(--muted); }
+.badge-progress { height: 4px; }
+.achievement-copy small { font-size: 10px; color: var(--muted); }
+.achievement-summary { display: flex; align-items: center; gap: 12px; padding: 16px; margin-bottom: 18px; background: var(--soft-green); color: var(--green); border: 1px solid var(--line); border-radius: 12px; }
+.achievement-summary div { display: grid; gap: 4px; }
+.achievement-summary span, .game-note { font-size: 13px; color: var(--muted); }
+.game-note { display: flex; align-items: center; gap: 8px; margin: 20px 0; }
+.theme-dark .week-row .day-cell { background: #17182a; border-color: var(--line); }
+.theme-dark .week-row .day-cell.current { background: #292342; border-color: #7962bf; }
+.theme-dark .day-dot.strength { background: #ab91ff; }
+.theme-dark .day-dot.cardio { background: #6ee7f9; }
+.theme-dark .day-dot.mobility, .theme-dark .day-dot.recovery { background: #8a91bf; }
+.theme-dark .day-state, .theme-dark .day-cell.current .day-number { color: #c9baff; }
+@media(max-width: 900px) {
+  .achievement-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .quest-hero-copy { width: 62%; }
+  .player-panel { gap: 12px; padding: 15px; }
+}
+@media(max-width: 600px) {
+  .game-welcome { margin-bottom: 15px; }
+  .quest-hero { display: block; min-height: 0; }
+  .quest-hero-art { width: 100%; height: 205px; inset: 0 0 auto; mask-image: linear-gradient(to bottom,#000 65%,transparent 100%); }
+  .quest-hero-art img { object-position: right 18%; }
+  .quest-hero-copy { width: 100%; padding: 168px 18px 19px; }
+  .quest-hero h2 { font-size: 28px; margin-top: 9px; }
+  .quest-hero p { font-size: 13px; }
+  .quest-meta { margin: 12px 0 14px; gap: 8px 12px; font-size: 11px; }
+  .quest-stage { display: block; margin: 8px 0 0; }
+  .quest-art-caption { top: 10px; bottom: auto; }
+  .player-panel { grid-template-columns: 40px minmax(0,1fr) auto; gap: 10px; margin: 12px 0 24px; padding: 12px; }
+  .player-emblem { width: 39px; height: 39px; border-radius: 10px; }
+  .player-emblem svg { width: 21px; }
+  .player-heading { display: block; }
+  .player-heading h2 { font-size: 17px; margin: 2px 0; }
+  .player-heading > strong { display: block; margin: 0 0 5px; }
+  .player-week { display: none; }
+  .player-badge { padding-left: 8px; }
+  .player-foot { gap: 5px 9px; font-size: 10px; }
+  .achievement-grid { grid-template-columns: 1fr; }
+  .achievement-card { padding: 13px; }
+}
+/* Keep the navigation consistent across screen sizes and themes. */
+.app-shell:not(.theme-dark) {
+  --green: #6551ad; --soft-green: #efebff; --line: #e2dff0;
+  --muted: #68667d;
+}
+.app-shell .mobile-menu-button, .app-shell .close-menu { display: none; }
+.theme-dark .mobile-nav { background: #151629; border-color: #303149; }
+.theme-dark .mobile-nav button { color: #a4a6c3; }
+.theme-dark .mobile-nav button.active { color: #c6b5ff; }
+.theme-dark .setup-banner .secondary-button { background: #2c2547; color: #ded4ff; }
+.quest-hero-art img { object-position: right top; }
+.theme-dark .family-person, .theme-dark .family-person small { color: #aeb0c8; }
+.theme-dark .day-number { color: #e1dff7; }
+.theme-dark .section-title h2, .theme-dark .next-card h2 { color: #e8e6fa; }
+.achievement-card.unlocked { border-color: #7861b6; }
+.achievement-card.unlocked .achievement-icon { box-shadow: 0 0 18px #956dff42; }
+@media(max-width: 760px) {
+  .app-shell .mobile-menu-button { display: grid; }
+  .app-shell .sidebar.open .close-menu { display: grid; }
+  .topbar .today-date { display: none; }
+  .topbar .breadcrumbs { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-left { min-width: 0; }
+}
+@media(max-width: 600px) {
+  .quest-hero-art img { object-position: right top; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .app-shell *, .app-shell *::before, .app-shell *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+.theme-dark :is(.workout-action,.agenda-play,.secondary-button) {
+  background: #25213b; border-color: #514477; color: #ded5ff;
+}
+.theme-dark :is(.program-label,.phase-progress > span,.phase-progress small,.workout-time,.workout-demo-tip,.stat-foot) { color: #a9a8c4; }
+.theme-dark .phase-track { background: #37324e; }
+.theme-dark .phase-track i { background: linear-gradient(90deg,#8767f3,#6ee7f9); }
+.theme-dark .recommendation-icon { background: #352951; color: #c8b5ff; }
+.theme-dark .toast { background: #30234e; color: #f1eaff; border: 1px solid #7058a4; }
+.theme-dark .toast svg { color: #c5b2ff; }
+.theme-dark .workout-row { border-color: var(--line); }
+.theme-dark .workout-info p, .theme-dark .workout-time, .theme-dark .session-info p { color: #aaaac6; }
+.theme-dark .exercise-art { background: #17182a; }
+.theme-dark .section-title h2 { color: #e8e6fa; }
+.week-row .day-cell { border-radius: 9px; }
+.quest-hero .quest-meta span:last-child svg { filter: drop-shadow(0 0 5px #6ee7f955); }
+body:has(.theme-dark) { background: #0e0f1c; }
+.auth-shell { background: radial-gradient(ellipse at 75% 0%,#30234e,transparent 45%),#0e0f1c; color: #edeefa; }
+.auth-shell .auth-card { background: #17182a; border-color: #39354f; box-shadow: 0 18px 60px #05051070; }
+.auth-shell .auth-card :is(label,.auth-intro) { color: #b8b8d0; }
+.auth-shell .auth-card input { background: #222039; color: #f1ecff; border-color: #49435e; }
+.auth-shell .brand-mark { background: linear-gradient(135deg,#ad91ff,#6956d8); }
+.auth-shell .primary-button { background: #a78bfa; color: #151125; }
+.auth-shell .auth-switch { color: #c6b5ff; }
+.auth-shell .auth-or { border-color: #39354f; }
+.auth-shell .auth-or span { background: #17182a; color: #a5a6c1; }

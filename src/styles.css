@@ -51,3 +51,76 @@
 .theme-dark .demo-adapt strong{color:#c5ddc5}
 .theme-dark .demo-adapt span{color:#d1d8cf}
 @media(max-width:760px){.exercise-art.small{width:82px;height:70px}}
+
+.training-settings { margin-top: 20px; }
+.training-settings fieldset { border: 0; padding: 0; margin: 16px 0 0; display: grid; gap: 13px; max-width: 560px; }
+.training-settings legend, .equipment-options strong { font-weight: 650; margin-bottom: 8px; }
+.training-settings label { display: grid; gap: 5px; font-size: 14px; }
+.training-settings select { background: var(--paper); color: var(--ink); border: 1px solid #9b9d9670; border-radius: 9px; padding: 10px; font: inherit; }
+.equipment-options { display: grid; gap: 8px; }
+.equipment-options label, .training-settings .training-check { display: flex; align-items: center; gap: 9px; }
+.training-settings input { accent-color: #58745c; }
+.training-settings small, .training-explanation { opacity: .8; line-height: 1.5; }
+.training-settings .primary-button { justify-self: start; }
+.training-status { display: flex; align-items: center; gap: 6px; }
+.training-explanation { font-size: 13px; max-width: 650px; }
+
+.session-guidance { margin: 0 24px 12px; font-size: 14px; line-height: 1.5; }
+.swap-control, .exercise-log-fields { margin-top: 10px; font-size: 13px; }
+.swap-control { display: grid; gap: 4px; }
+.swap-control select, .log-input-grid input, .log-input-grid select { color: inherit; background: transparent; border: 1px solid #9998; border-radius: 8px; padding: 7px; font: inherit; min-width: 0; }
+.exercise-log-fields summary { cursor: pointer; }
+.exercise-log-fields small { display: block; margin: 8px 0; opacity: .8; }
+.log-input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.log-input-grid label { display: grid; gap: 3px; }
+.previous-performance { font-size: 12px; }
+
+/* Keep the movement visible while following a workout on a phone. */
+.session-exercise { display: grid; grid-template-columns: 26px 180px minmax(0, 1fr) 36px; align-items: start; gap: 13px; padding: 18px 0; }
+.session-exercise .exercise-art:not(.small) { width: 180px; height: 130px; min-height: 0; border-radius: 8px; }
+.session-exercise .exercise-art-frames img { object-fit: contain; }
+.session-exercise .session-index, .session-exercise .exercise-check { margin-top: 3px; }
+.session-info { min-width: 0; }
+.session-info h3 { font: 20px/1.2 var(--serif); margin: 0 0 5px; }
+.session-info > span, .session-info p, .session-variation { font-size: 13px; line-height: 1.5; }
+.session-info p { margin: 7px 0; }
+.session-variation { margin-top: 6px; }
+.exercise-art-hint { font-size: 10px; padding: 5px; }
+.session-exercise .exercise-art-frames { padding-bottom: 13px; }
+.session-exercise .exercise-check { width: 34px; height: 34px; }
+.demo-stage.triple-demo { grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr); }
+@media (max-width: 600px) {
+  .session-exercise { grid-template-columns: minmax(0,1fr) 36px; gap: 10px; position: relative; padding: 17px 0; }
+  .session-exercise .exercise-art:not(.small) { grid-column: 1 / -1; grid-row: 1; width: 100%; height: 155px; min-height: 0; }
+  .session-exercise .session-index { position: absolute; z-index: 2; top: 23px; left: 7px; background: #f5f5ee; color: #344c39; border-radius: 12px; padding: 3px 7px; }
+  .session-exercise .session-info { grid-column: 1; }
+  .session-exercise .exercise-check { grid-column: 2; grid-row: 2; }
+  .session-info h3 { font-size: 20px; }
+  .demo-stage.triple-demo { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .triple-demo .demo-arrow { display: none; }
+  .triple-demo img { height: 125px; }
+}
+.performance-history { margin: 24px 0; }
+.performance-history details { padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.performance-history summary { cursor: pointer; }
+.performance-history p { margin: 7px 0; }
+
+.setup-backdrop { z-index: 55; }
+.setup-dialog { position: relative; width: min(570px, 100%); max-height: 92vh; overflow: auto; background: var(--paper); color: var(--ink); border-radius: 12px; padding: 20px 24px; }
+.setup-dialog .training-settings { margin: 0; padding: 0; border: 0; }
+.setup-close { position: absolute; right: 12px; top: 12px; }
+.setup-checklist { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+.setup-checklist span { display: inline-flex; align-items: center; gap: 5px; background: var(--soft-green); color: var(--green); border-radius: 20px; padding: 5px 9px; font-size: 12px; }
+.training-settings input:not([type="checkbox"]), .custom-equipment select { background: var(--paper); color: var(--ink); border: 1px solid #9b9d9670; border-radius: 8px; padding: 9px; font: inherit; min-width: 0; }
+.custom-equipment { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.custom-equipment .secondary-button { justify-self: start; }
+.equipment-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.setup-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--soft-green); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; }
+.setup-banner div { display: grid; gap: 4px; }
+.setup-banner span { font-size: 13px; }
+@media(max-width: 600px) {
+  .setup-backdrop { padding: 0; align-items: end; }
+  .setup-dialog { max-height: 94vh; border-radius: 15px 15px 0 0; padding: 22px 17px calc(18px + env(safe-area-inset-bottom)); }
+  .setup-banner { align-items: flex-start; flex-direction: column; }
+}
+.account-actions { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }

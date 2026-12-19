@@ -1,3 +1,4 @@
+import type { ExerciseDetails } from './exerciseDetails'
 export type MemberId = 'you' | 'wife' | 'parent-a' | 'parent-b'
 export type ExerciseKind = 'strength' | 'mobility' | 'balance' | 'cardio' | 'recovery'
 export type SessionState = 'planned' | 'completed' | 'skipped'
@@ -25,6 +26,10 @@ export interface Exercise {
   easier: string
   harder: string
   equipment: string
+  details?: ExerciseDetails
+  demoUrl?: string
+  trackingUnit?: 'reps' | 'seconds'
+  media?: { source: string; frames: 'pair' | 'hold' | 'triple' }
   illustration: 'squat' | 'mobility' | 'balance' | 'bridge' | 'walk' | 'push' | 'deadbug' | 'hip-hinge' | 'ankle-mobility' | 'hip-flexor' | 'calf-raise' | 'seated-hip'
 }
 
@@ -36,6 +41,19 @@ export interface WorkoutPlan {
   focus: string
   exercises: Exercise[]
   day: number
+  guidance?: string
+}
+
+export interface PerformanceEntry {
+  exerciseId: string
+  unit: 'reps' | 'seconds'
+  sets?: number
+  amount?: number
+  weight?: number
+  weightUnit: 'lb' | 'kg'
+  controlled?: boolean
+  comfortable?: boolean
+  supported?: boolean
 }
 
 export interface WorkoutLog {
@@ -45,6 +63,8 @@ export interface WorkoutLog {
   completedAt: string
   rpe?: number
   discomfort?: boolean
+  exerciseIds?: string[]
+  performance?: PerformanceEntry[]
 }
 
 export interface AppData {
@@ -66,7 +86,6 @@ const adultStrength = [
   ex('sit-to-stand', 'Sit to stand', 'strength', '2 × 8 reps', '4 min', 'Quads · glutes', 'Stand tall from a sturdy chair; lower with control.', 'squat', 'Use your hands lightly for support', 'Pause for 2 seconds before standing', 'Sturdy chair'),
   ex('bridge', 'Glute bridge', 'strength', '2 × 10 reps', '4 min', 'Glutes · hips', 'Press through your feet and lift hips only as high as comfortable.', 'bridge'),
   ex('calf-raise', 'Supported calf raise', 'strength', '2 × 10 reps', '3 min', 'Calves · ankles', 'Hold a counter or sturdy rail. Rise onto your toes smoothly; use a low step only if it feels stable.', 'calf-raise', 'Keep both feet on the floor and lift a little less', 'Use a low step to lower heels slightly, holding support', 'Counter; low step optional'),
-  ex('march', 'Standing march', 'balance', '2 × 30 sec', '3 min', 'Balance · coordination', 'Stay tall and lift one knee at a time beside a sturdy support.', 'balance', 'Keep toes on the floor and shift weight', 'Reduce hand support if steady', 'Counter or chair'),
   ex('hip-mobility', 'Seated hip rotation', 'mobility', '6 each side', '3 min', 'Hips · lower back', 'Sit on the floor with both legs comfortably bent. Gently turn your knees to one side, return to center, then switch; stay tall and do not force the range.', 'seated-hip', 'Sit on a firm chair and open one knee at a time', 'Pause briefly at each comfortable side', 'Floor space or firm chair'),
 ]
 
@@ -79,7 +98,7 @@ const activeStrength = [
 ]
 
 const movement = [
-  ex('warmup-march', 'Easy march', 'cardio', '3 min', '3 min', 'Warm up · circulation', 'Start at an easy pace and let your arms swing naturally.', 'walk'),
+  { ...ex('warmup-ankle', 'Ankle rocks', 'mobility', '8 each side', '3 min', 'Ankles · calves', 'Guide your front knee forward with the heel down.', 'ankle-mobility'), media: { source: 'ankle-rocks', frames: 'pair' as const } },
   ex('heel-toe', 'Supported balance walk', 'balance', '3 × 20 sec', '3 min', 'Balance · coordination', 'Walk slowly beside a counter, taking comfortable steps and staying close enough to reach support.', 'walk', 'Take shorter steps and keep both hands close to support', 'Reduce hand support only if you feel steady', 'Counter or wall'),
   ex('hip-hinge', 'Bodyweight good morning', 'mobility', '8 reps', '3 min', 'Hips · hamstrings · back', 'Stand tall with hands lightly behind your head. Soften your knees, push your hips back, keep your back long, then stand tall again.', 'hip-hinge', 'Make the hip movement smaller', 'Pause briefly when hips are back', 'None'),
   ex('walk', 'Brisk walk', 'cardio', '10–20 min', '12 min', 'Heart · legs · stamina', 'Choose a pace where talking is possible but feels purposeful.', 'walk', 'Shorten the walk', 'Add 2 minutes', 'Comfortable shoes'),
