@@ -7,10 +7,33 @@
     "animations": 269,
     "overlaps": 101,
     "canonical": 403,
-    "eligible": 76,
+    "eligible": 60,
     "frames": 415,
     "illustrationBytes": 11112168,
-    "demoBytes": 106413719
+    "demoBytes": 106413719,
+    "sourceRecords": {
+      "illustrations": 221,
+      "animations": 269,
+      "fitogetherGuidance": 101
+    },
+    "missingMetadata": {
+      "movementPattern": 162,
+      "difficulty": 182,
+      "impact": 182,
+      "trackingType": 319
+    },
+    "reviewStatus": {
+      "curated": 60,
+      "needsReview": 24,
+      "imported": 319
+    },
+    "workoutReadiness": {
+      "eligible": 60,
+      "missingMovementPattern": 0,
+      "missingDifficulty": 0,
+      "missingTrackingType": 0,
+      "missingSource": 0
+    }
   },
   "records": [
     {
@@ -215,7 +238,7 @@
       "id": "supported-calf-raise",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "calf-raises",
@@ -323,7 +346,7 @@
       "id": "single-leg-balance",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "single-leg-rdl",
@@ -341,13 +364,13 @@
       "id": "standing-chest-stretch",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "side-lying-quad-stretch",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "standing-calf-stretch",
@@ -359,7 +382,7 @@
       "id": "kneeling-lat-stretch",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "ninety-ninety-hip-stretch",
@@ -371,7 +394,7 @@
       "id": "split-squat",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "step-down",
@@ -401,31 +424,31 @@
       "id": "open-book",
       "illustration": null,
       "demo": "open-book-rotation",
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "hip-transitions",
       "illustration": null,
       "demo": "90-90-hip-switches",
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "shoulder-circles",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "wrist-circles",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "hamstring-stretch",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "figure-four-stretch",
@@ -437,25 +460,25 @@
       "id": "balance-reach",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "tandem-stance",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "lateral-step",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "fast-chair-stand",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "child-pose",
@@ -467,7 +490,7 @@
       "id": "easy-walk",
       "illustration": null,
       "demo": null,
-      "eligible": true
+      "eligible": false
     },
     {
       "id": "seated-ankle-circles",

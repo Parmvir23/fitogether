@@ -1,19 +1,18 @@
-# Home library preflight
+# Exercise catalog audit
 
-Before replacement the file-based catalog contained 781 records, 92 local guides and 84 planner movements. The verified project archive contains 1,460 entries including the source catalog, curation, scripts, static assets, schema migrations and dependency manifests. No database table stores the source catalog. No remote database reset, family, authentication or history change is involved.
+The generated catalog contains 403 canonical records. Full counts and record mappings are in [catalog-migration.json](catalog-migration.json).
 
-The weekly planner, mobility routines, plan cards, swaps, saved preferences, session drafts, logging and progression references use stable local IDs. Preserve in-scope IDs and remove the eight movements that require a pull-up bar, jump rope, cable station or cardio machine from new selections. Keep history readable by ID. Existing local accessibility variations such as supported balance and easy walking need their own guides.
+| Coverage | Records |
+| --- | ---: |
+| Open Exercise Illustrations WebP sequences | 221 (415 frames) |
+| TalktoFit interactive 3D exercises | 269 |
+| Both illustration and 3D | 101 |
+| 3D-only exercises with local preview frames | 168 of 168 |
+| Fitogether records with authored guidance | 101 |
+| Approved for workout generation | 60 |
 
-| Measure | Initial estimate |
-|---|---:|
-| Open Exercise Illustrations | 221 of 415 |
-| TalktoFit | 269 of 682 |
-| Candidate overlaps pending pose review | 95 |
-| Unique upstream movements | 395 |
-| Local supported variations without a direct upstream match | 14 |
-| Static CC0 coverage | 221 exercises, 11,112,168 bytes |
-| Interactive coverage | 269 pairs |
-| Static TalktoFit renders | up to 538 WebPs, around 6 MB |
-| Shared models, props and animations | at most the existing 113.16 MB |
+All 60 workout-approved records have reviewed guidance, equipment and muscle targets, a movement pattern, difficulty, tracking type and source metadata. Twenty-four Fitogether guides remain outside generated workouts: 16 lack recorded difficulty and 8 were not selected for the workout pool. Source fields remain unknown when the approved providers do not supply them. Across the full catalog, missing metadata counts are 162 movement patterns, 182 difficulty values, 182 impact values and 319 tracking types. These imported records remain browseable; none of these gaps are filled with guesses.
 
-Only simple benches are included. Adjustable and incline setups, commercial equipment and unresolved prop combinations are excluded. An identical slug is insufficient evidence of a match. Reconcile actual positions, load, support, posture and side before release. Final figures are in [the generated inventory](catalog-migration.json).
+The exercise catalog is stored in the app repository, not in a Supabase table. Supabase workout logs retain their exercise IDs; the library refresh does not reset authentication, profiles, friendships, preferences, or history. The existing workout references were checked against the eligible catalog, including equipment-specific swaps.
+
+Open Exercise Illustrations assets retain their CC0 license. TalktoFit assets retain MIT notices, including the separate MIT notice required for gym3d equipment meshes. The old hasaneyldrm dataset and its visual media are absent from the tracked project files.

@@ -8,7 +8,7 @@ export type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert'
 export interface ExerciseDetails {
   pattern: MovementPattern
   description: string
-  difficulty: Difficulty
+  difficulty: Difficulty | null
   aliases: string[]
   bodyRegion?: string
   primaryMuscles: string[]
@@ -152,7 +152,7 @@ const mistakes: Partial<Record<MovementPattern, string[]>> = {
   flexibility:['Bouncing or forcing a painful range.'],
   balance:['Moving away from support before feeling steady.'],
 }
-export function exerciseDetails(exercise: Pick<Exercise,'id'|'name'|'cue'|'kind'|'trackingUnit'>, legacyPattern = ''): ExerciseDetails {
+export function exerciseDetails(exercise: Pick<Exercise,'id'|'name'|'cue'|'kind'|'trackingUnit'>, legacyPattern = '', sourceDifficulty: Difficulty | null = null): ExerciseDetails {
   const fallback: Record<string, MovementPattern> = {
     push:'horizontal-push', pull:'horizontal-pull', shoulder:'shoulder', squat:'squat', hinge:'hinge',
     'single-leg':'lunge', core:'spinal-stability', ankle:'ankle', wrist:'wrist', spine:'spine-mobility',
@@ -160,7 +160,7 @@ export function exerciseDetails(exercise: Pick<Exercise,'id'|'name'|'cue'|'kind'
   }
   const pattern = (Object.entries(groups).find(([, ids]) => ids?.includes(exercise.id))?.[0] as MovementPattern | undefined)
     ?? fallback[legacyPattern] ?? (exercise.kind === 'cardio' ? 'conditioning' : 'functional')
-  const difficulty = (Object.entries(levels).find(([, ids]) => ids?.includes(exercise.id))?.[0] as Difficulty | undefined) ?? 'beginner'
+  const difficulty = sourceDifficulty ?? (Object.entries(levels).find(([, ids]) => ids?.includes(exercise.id))?.[0] as Difficulty | undefined) ?? null
   const link = links[exercise.id]
   const regressions = [...new Set([...(link?.easier ?? []), ...Object.entries(links).filter(([, v]) => v.harder?.includes(exercise.id)).map(([id]) => id)])]
   const progressions = [...new Set([...(link?.harder ?? []), ...Object.entries(links).filter(([, v]) => v.easier?.includes(exercise.id)).map(([id]) => id)])]

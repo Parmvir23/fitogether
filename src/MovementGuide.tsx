@@ -40,7 +40,7 @@ export function MovementGuide({ exercise, onClose }: { exercise: Exercise | Cata
     {local && details ? <>
       <ol className="catalog-steps">{details.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>
       <p>{details.breathing}</p>
-      {item.eligible && <p><strong>Your set</strong> · {local.prescription} · {local.equipment}</p>}
+      {item.eligible && <p><strong>{local === item.local ? 'Example set' : 'Your set'}</strong> · {local.prescription} · {local.equipment}</p>}
       <div className="demo-adapt"><div><strong>Easier</strong><span>{local.easier}</span></div><div><strong>Progress</strong><span>{local.harder}</span></div></div>
       <details className="guide-details"><summary>Technique, safety and references</summary>
         <p>{details.mistakes.join(' ')}</p><p>{details.jointConsiderations} {details.safety}</p><p>{details.rest}</p>

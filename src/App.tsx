@@ -1,32 +1,40 @@
+import { TrainingReviewPage } from './TrainingReviewPage'
+import { programForDate } from './adaptiveProgression'
 import type { CatalogItem } from './catalog'
-import { useEffect, useState } from 'react'
-import { Activity, ArrowRight, BarChart3, CalendarDays, Check, ChevronDown, CircleHelp, Clock3, Dumbbell, Footprints, Heart, House, Library, Menu, MoveUpRight, Play, ShieldCheck, Sparkles, X, Moon, Sun, Trophy } from 'lucide-react'
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { members, recommendProgress, type Exercise, type FamilyMember, type MemberId, type WorkoutLog, type WorkoutPlan, type PerformanceEntry } from './domain'
-import { buildTrainingWeek, defaultPreferences, exerciseLibrary, readPreferences, needsStrengthRecovery, trainingStage, weekStart, type TrainingPreferences } from './training'
+import { useEffect, useRef, useState } from 'react'
+import { Activity, ArrowRight, BarChart3, CalendarDays, Check, CircleHelp, Dumbbell, Footprints, Heart, House, Library, Menu, Play, ShieldCheck, Sparkles, X, Moon, Sun, Trophy } from 'lucide-react'
+import { members, type Exercise, type FamilyMember, type MemberId, type WorkoutLog, type WorkoutPlan } from './domain'
+import { defaultPreferences, exerciseLibrary, readPreferences, needsStrengthRecovery, trainingStage, weekStart, type TrainingPreferences } from './training'
 import { TrainingSettings } from './TrainingSettings'
+import { ProgramBuilder } from './ProgramBuilder'
+import { activateLocalProgram, publishLocalRevision, readLocalPrograms, saveLocalDraft } from './programStore'
+import { dateWeekNumber, generateTrainingProgram, internalSeed, isTrainingProgram, programWeekPlans, validateTrainingProgram, type TrainingProgram } from './trainingProgram'
 import { AppearanceSettings, PlayerAvatar } from './Avatar'
 import { ReportsPage } from './ReportsPage'
 import { ProfileMenu } from './ProfileMenu'
-import { MovementOverview, WorkoutSession } from './WorkoutSession'
-import { draftKey, readDraft, removeDraft, writeDraft } from './sessionDraft'
+import { WorkoutSession } from './WorkoutSession'
+import { draftKey, readDrafts, removeDraft, writeDraft } from './sessionDraft'
+import { canFinish, completedSets, newMovement, newWorkoutDraft, reportedSymptoms, type WorkoutDraft } from './workoutPerformance'
+import { fromCloudLog, readLocalLogs, saveCloudLog, saveLocalLog } from './workoutLogStore'
 import { availableQuestXp, gameProgress } from './game'
 import { AchievementPreview, AchievementsPage, PlayerPanel, QuestHero } from './GameUI'
 import { supabase } from './lib/supabase'
-import { MovementIllustration } from './MovementIllustration'
+import { WorkoutDashboard } from './WorkoutDashboard'
+import { planMinutes, prescribe, sessionsOverlap } from './sessionPlanning'
 import { MovementGuide } from './MovementGuide'
 import { ExerciseLibraryPage } from './ExerciseLibraryPage'
+import { TrainingProgress, defaultReportPeriod, type ReportingData } from './TrainingProgress'
+import { readPages } from './lib/supabase'
 import { ProgressBenchmarks } from './ProgressBenchmarks'
 import { MobilityPage, saveMobilityCloud } from './MobilityPage'
 import { localDay, type MobilityLog, type MobilitySession, type MobilityType } from './mobility'
 
-type Page = 'Today' | 'Mobility' | 'Workouts' | 'Reports' | 'Library' | 'Progress' | 'Achievements' | 'Calendar' | 'Settings'
+type Page = 'Today' | 'Mobility' | 'Workouts' | 'Program' | 'Training review' | 'Reports' | 'Library' | 'Progress' | 'Achievements' | 'Calendar' | 'Settings'
 const nav: { label: Page; icon: typeof House }[] = [
   { label: 'Today', icon: House }, { label: 'Workouts', icon: Dumbbell }, { label: 'Reports', icon: BarChart3 },
   { label: 'Mobility', icon: Sun }, { label: 'Library', icon: Library }, { label: 'Progress', icon: Activity }, { label: 'Achievements', icon: Trophy }, { label: 'Calendar', icon: CalendarDays }, { label: 'Settings', icon: CircleHelp },
 ]
 const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const fullDay = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const dailyQuotes = [
   { text: 'ਮਨਿ ਜੀਤੈ ਜਗੁ ਜੀਤੁ ॥', meaning: 'Conquer your mind, and you conquer the world.', source: 'Japji Sahib · Ang 6' },
   { text: 'ਮੰਦਾ ਕਿਸੈ ਨ ਆਖੀਐ; ਪੜਿ ਅਖਰੁ ਏਹੋ ਬੁਝੀਐ ॥', meaning: 'Call no one bad; understand this through wisdom.', source: 'Sri Guru Granth Sahib · Ang 473' },
@@ -34,15 +42,8 @@ const dailyQuotes = [
   { text: 'ਨਾਨਕ ਨਾਮ ਚੜ੍ਹਦੀ ਕਲਾ', meaning: 'Through the Naam, may spirits remain uplifted.', source: 'Ardas' },
 ]
 const dailyQuote = dailyQuotes[Math.floor(Date.now() / 86400000) % dailyQuotes.length]!
-const allExercises: Exercise[] = exerciseLibrary
 
-function Illustration({ exercise, compact = false, onOpen }: { exercise: Exercise; compact?: boolean; onOpen: (exercise: Exercise) => void }) {
-  return <button type="button" className="exercise-art" aria-label={`Open guide for ${exercise.name}`} onClick={() => onOpen(exercise)}>
-    <MovementIllustration id={exercise.id} name={exercise.name} compact={compact}/>
-  </button>
-}
-
-export interface CloudIdentity { familyId: string; memberKey: string }
+export interface CloudIdentity { familyId: string; memberKey: string; accountId: string }
 interface PrivateProfile { age: number | null; completed: boolean }
 function readLocalProfiles(): Partial<Record<MemberId, PrivateProfile>> {
   try {
@@ -67,10 +68,8 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
       return { ...m, name, initials: name.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() }
     } catch { return m }
   }))
-  const [logs, setLogs] = useState<WorkoutLog[]>(() => {
-  if (cloudIdentity) return []
-  try { const raw: unknown = JSON.parse(localStorage.getItem('fitogether-logs') ?? '[]'); return Array.isArray(raw) ? raw.filter((x): x is WorkoutLog => typeof x === 'object' && x !== null && 'memberId' in x && members.some((m) => m.id === x.memberId) && 'id' in x && typeof x.id === 'string' && 'completedAt' in x && typeof x.completedAt === 'string') : [] } catch { return [] }
-  })
+  const [logs, setLogs] = useState<WorkoutLog[]>(() => cloudIdentity ? [] : readLocalLogs())
+  const [logsReady, setLogsReady] = useState(!cloudIdentity)
   const [preferences, setPreferences] = useState<Partial<Record<MemberId, TrainingPreferences>>>(() => {
     if (cloudIdentity) return {}
     try {
@@ -78,16 +77,22 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
       return Object.fromEntries(members.filter(m => raw[m.id]).map(m => [m.id, readPreferences(raw[m.id])]))
     } catch { return {} }
   })
+  const [programDataReady, setProgramDataReady] = useState(!cloudIdentity)
+  const [trainingPrefsReady, setTrainingPrefsReady] = useState(!cloudIdentity)
+  const [reportPeriod,setReportPeriod] = useState(defaultReportPeriod)
+  const [mobilityReady,setMobilityReady] = useState(!cloudIdentity)
+  const [programDay, setProgramDay] = useState<number>()
+  const [programs, setPrograms] = useState<TrainingProgram[]>(() => cloudIdentity ? [] : readLocalPrograms(memberId))
   const [profiles, setProfiles] = useState<Partial<Record<MemberId, PrivateProfile>>>(() => cloudIdentity ? {} : readLocalProfiles())
   const [profileReady, setProfileReady] = useState(!cloudIdentity)
   const [profileError, setProfileError] = useState(false)
   const [showSetup, setShowSetup] = useState(false)
-  const [sessionPlan, setSessionPlan] = useState<WorkoutPlan | null>(null)
-  const [performance, setPerformance] = useState<PerformanceEntry[]>([])
+  const workoutDraftKey = draftKey(cloudIdentity?.familyId,memberId,cloudIdentity?.accountId)
+  const [drafts,setDrafts] = useState(() => readDrafts(workoutDraftKey))
+  const [workoutDraft,setWorkoutDraft] = useState<WorkoutDraft | null>(null)
+  const savingWorkout = useRef(false)
+  const [draftStorageError,setDraftStorageError] = useState(false)
   const [demoExercise, setDemoExercise] = useState<Exercise | CatalogItem | null>(null)
-  const [checked, setChecked] = useState<string[]>([])
-  const [discomfort, setDiscomfort] = useState(false)
-  const [rpe, setRpe] = useState(5)
   const mobilityKey = 'fitogether-mobility-v1:' + memberId
   const [mobilityHistory, setMobilityHistory] = useState<MobilityLog[]>(() => {
     if (cloudIdentity) return []
@@ -96,10 +101,12 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   useEffect(() => {
     if (!cloudIdentity || !supabase) return
     let active = true
-    void supabase.from('mobility_sessions').select('id,session_type,local_day,duration,regions,exercise_ids,completed_at').order('local_day').then(({ data, error }) => {
+    const client = supabase
+    void readPages((from,to) => client.from('mobility_sessions').select().order('local_day').order('id').range(from,to),()=>active).then(({ data, error }) => {
       if (!active) return
       if (error) { setNotice('Mobility history could not be loaded. Check the database migration.'); return }
-      setMobilityHistory((data ?? []).map(row => ({ id: row.id, type: row.session_type, day: row.local_day, minutes: row.duration, regions: row.regions, exerciseIds: row.exercise_ids, completedAt: row.completed_at })))
+      setMobilityReady(true)
+      setMobilityHistory((data ?? []).map(row => ({ id: row.id, type: row.session_type, day: row.local_day, minutes: row.duration, regions: row.regions, exerciseIds: row.exercise_ids, completedAt: row.completed_at, feedback:row.feedback ?? undefined })))
     })
     return () => { active = false }
   }, [cloudIdentity])
@@ -107,7 +114,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
     const completedAt = new Date().toISOString()
     const entry: MobilityLog = cloudIdentity ? await saveMobilityCloud(session) : {
       id: crypto.randomUUID(), type: session.type, day: localDay(), minutes: session.minutes, regions: session.regions,
-      exerciseIds: session.steps.map(s => s.exercise.id), completedAt
+      exerciseIds: session.steps.map(s => s.exercise.id), completedAt, feedback:session.feedback
     }
     const next = [...mobilityHistory.filter(h => h.type !== entry.type || h.day !== entry.day), entry]
     if (!cloudIdentity) localStorage.setItem(mobilityKey, JSON.stringify(next))
@@ -115,6 +122,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   }
   const openMobilityGuide = (id: string) => { const e = exerciseLibrary.find(x => x.id === id); if (e) setDemoExercise(e) }
   const [mobilityType, setMobilityType] = useState<MobilityType>('morning')
+  const [mobilityWorkout, setMobilityWorkout] = useState<WorkoutPlan>()
   const [returnWorkout, setReturnWorkout] = useState<string | null>(null)
   const [mobileMenu, setMobileMenu] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -139,14 +147,13 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   useEffect(() => {
     if (!cloudIdentity || !supabase) return
     let active = true
-    void supabase.from('workout_logs').select('id, member_key, workout_id, completed_at, rpe, discomfort, performance, exercise_ids').eq('family_id', cloudIdentity.familyId).eq('member_key', cloudIdentity.memberKey).order('completed_at').then(({ data, error }) => {
+    const client = supabase
+    void readPages((from,to) => client.from('workout_logs').select('*').eq('family_id',cloudIdentity.familyId)
+      .eq('member_key',cloudIdentity.memberKey).order('completed_at').order('id').range(from,to),()=>active).then(({data,error}) => {
       if (!active) return
       if (error) { setNotice(`Could not load your workouts: ${error.message}`); return }
-      const loaded: WorkoutLog[] = (data ?? []).flatMap((row) => {
-        if (!members.some((person) => person.id === row.member_key) || typeof row.id !== 'string' || typeof row.workout_id !== 'string' || typeof row.completed_at !== 'string') return []
-        return [{ id: row.id, memberId: row.member_key as MemberId, workoutId: row.workout_id, completedAt: row.completed_at, rpe: row.rpe ?? undefined, discomfort: row.discomfort, exerciseIds: Array.isArray(row.exercise_ids) ? row.exercise_ids as string[] : [], performance: Array.isArray(row.performance) ? row.performance as PerformanceEntry[] : [] }]
-      })
-      setLogs(loaded)
+      setLogs((data ?? []).flatMap(row => { const log = fromCloudLog(row); return log ? [log] : [] }))
+      setLogsReady(true)
     })
     return () => { active = false }
   }, [cloudIdentity])
@@ -162,7 +169,25 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
         if (person) loaded[person.id] = readPreferences(row.preferences)
       }
       setPreferences(loaded)
+      setTrainingPrefsReady(true)
     })
+    return () => { active = false }
+  }, [cloudIdentity])
+  useEffect(() => {
+    if (!cloudIdentity || !supabase) return
+    let active = true
+    const client = supabase
+    void readPages((from,to)=>client.from('training_programs').select('id, status, program_version, program')
+      .eq('family_id',cloudIdentity.familyId).eq('member_key',cloudIdentity.memberKey).order('id').range(from,to),()=>active)
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) { setNotice(error.code === 'PGRST205' ? 'The training program table is missing from Supabase.' : 'Saved programs could not load. Check your connection and reload.'); return }
+        setProgramDataReady(true)
+        setPrograms((data ?? []).flatMap(row => {
+          if (typeof row.id !== 'string' || !isTrainingProgram(row.program) || !['draft','active','archived'].includes(row.status) || !Number.isInteger(row.program_version)) return []
+          return [{ ...row.program, id:row.id, status:row.status, version:row.program_version }]
+        }))
+      })
     return () => { active = false }
   }, [cloudIdentity])
   useEffect(() => {
@@ -211,6 +236,35 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
     setNotice('Training profile saved.')
     window.setTimeout(() => setNotice(''), 3200)
   }
+  const saveProgramDraft = async (value: TrainingProgram) => {
+    if (cloudIdentity) {
+      if (!supabase || memberId !== cloudIdentity.memberKey) throw new Error('Only this profile owner can save a program.')
+      const draft = { ...value, status:'draft' as const }
+      const { error } = await supabase.rpc('save_training_program_draft', {
+        target_program_id:draft.id, target_member_key:memberId, target_generator_version:draft.generatorVersion,
+        target_program_version:draft.version, target_generation_seed:draft.seed,
+        target_settings_snapshot:draft.settingsSnapshot, target_program:draft,
+      })
+      if (error) throw new Error('Could not save program draft: ' + error.message)
+      setPrograms(current => [...current.filter(item => item.id !== draft.id && item.status !== 'draft'), draft])
+    } else setPrograms(saveLocalDraft(memberId, value))
+  }
+  const activateProgram = async (id: string) => {
+    if (cloudIdentity) {
+      if (!supabase || memberId !== cloudIdentity.memberKey) throw new Error('Only this profile owner can activate a program.')
+      const { error } = await supabase.rpc('activate_training_program', { target_program_id:id })
+      if (error) throw new Error('Could not activate program: ' + error.message)
+      setPrograms(current => current.map(item => item.id === id ? { ...item, status:'active', activatedAt:item.activatedAt ?? new Date().toISOString() } : item.status === 'active' ? { ...item, status:'archived' } : item))
+    } else setPrograms(activateLocalProgram(memberId, id))
+  }
+  const commitRevision = async (baseId: string, next: TrainingProgram) => {
+    if (cloudIdentity) {
+      if (!supabase || memberId !== cloudIdentity.memberKey) throw new Error('Only this profile owner can update the program.')
+      const {error} = await supabase.rpc('apply_training_program_revision',{target_parent_id:baseId,target_program:next,target_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone})
+      if (error) throw new Error(error.message)
+      setPrograms(current => [...current.filter(item => item.id !== next.id).map(item => item.id === baseId ? {...item,status:'archived' as const} : item),{...next,status:'active',activatedAt:new Date().toISOString()}])
+    } else setPrograms(publishLocalRevision(memberId,baseId,next))
+  }
   useEffect(() => {
     if (!reminderEnabled) return
     const checkReminder = () => {
@@ -231,21 +285,26 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   const today = new Date()
   const day = today.getDay()
   const prefs = preferences[memberId] ?? defaultPreferences
-  useEffect(() => {
-    if (sessionPlan) writeDraft(draftKey(cloudIdentity?.familyId, memberId, sessionPlan.id), prefs, sessionPlan, checked, performance, rpe, discomfort)
-  }, [sessionPlan, memberId, cloudIdentity?.familyId, prefs, checked, performance, rpe, discomfort])
-  const weekPlans = buildTrainingWeek(prefs, logs, memberId, today)
+  const activeProgram = programs.find(program => program.status === 'active') ?? null
+  const draftProgram = programs.find(program => program.status === 'draft') ?? null
+  const activeProgramValid = !!activeProgram && validateTrainingProgram(activeProgram, prefs, logs.filter(log => log.memberId === memberId)).length === 0
+  const previewProgram = activeProgram || !programDataReady || !trainingPrefsReady ? undefined : generateTrainingProgram(prefs,logs,memberId,internalSeed,today)
+  const planForDate = (date: Date) => {
+    const active = activeProgram && activeProgramValid ? programForDate(activeProgram,programs,date) : undefined
+    return programWeekPlans(active ?? previewProgram?.program, date).map(plan => active ? plan : { ...plan, programId:undefined, programVersion:undefined })
+  }
+  const weekPlans = planForDate(today)
+  const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1)
   const getPlan = (weekday: number): WorkoutPlan => weekPlans[weekday]!
-  const todaysPlan = getPlan(day)
-  const activePlan = sessionPlan
+  const todaysPlanValue = getPlan(day)
+  const todaysPlan = todaysPlanValue.exercises.length ? todaysPlanValue : undefined
+  const activePlan = workoutDraft?.execution.plan
   const stage = trainingStage(logs, memberId, today)
   const memberLogs = logs.filter((log) => log.memberId === member.id)
   const player = gameProgress(memberLogs, today)
   const weekLogs = memberLogs.filter((log) => new Date(log.completedAt).getTime() >= startOfWeek(today).getTime())
-  const recent = memberLogs.filter(l => l.workoutId.startsWith('training-')).slice(-3)
-  const recommendation = recent.some(l => l.discomfort)
-    ? { label: 'Hold this stage', detail: 'You reported discomfort. Choose a comfortable variation and seek guidance if symptoms persist.', safe: false }
-    : { label: `Stage ${stage + 1} of 4`, detail: 'Your next week adjusts after at least two comfortable strength days in a week. Keep effort manageable.', safe: stage > 0 }
+  const trainingReport: ReportingData = {logs:memberLogs,mobility:mobilityHistory,programs,now:today,period:reportPeriod,onPeriod:setReportPeriod,
+    ready:logsReady && mobilityReady && programDataReady}
   const saveName = async (name: string) => {
     const cleaned = name.trim()
     if (!cleaned || cleaned.length > 80) throw new Error('Enter a name up to 80 characters.')
@@ -256,53 +315,81 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
     } else localStorage.setItem('fitogether-player-name-' + memberId, cleaned)
     setProfileMembers(current => current.map(person => ({ ...person, name: cleaned, initials: cleaned.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() })))
   }
-  const saveLog = async () => {
-    if (!activePlan || checked.length < activePlan.exercises.length) return
-    const completedAt = new Date().toISOString()
-    const exerciseIds = activePlan.exercises.map(e => e.id)
-    if (cloudIdentity && supabase) {
-      if (memberId !== cloudIdentity.memberKey) throw new Error('Sign in to your own profile.')
-      const { data: { user }, error: authError } = await supabase.auth.getUser()
-      if (authError || !user) throw new Error('Please sign in again to save your workout.')
-      const { data, error } = await supabase.from('workout_logs').insert({ created_by: user.id, family_id: cloudIdentity.familyId, member_key: cloudIdentity.memberKey, workout_id: activePlan.id, completed_at: completedAt, rpe, discomfort, performance, exercise_ids: exerciseIds }).select('id').single()
-      if (error) throw new Error(error.message)
-      const record: WorkoutLog = { id: data.id, memberId, workoutId: activePlan.id, completedAt, rpe, discomfort, exerciseIds, performance }
-      setLogs((current) => [...current, record])
-    } else {
-      const record: WorkoutLog = { id: crypto.randomUUID(), memberId, workoutId: activePlan.id, completedAt, rpe, discomfort, exerciseIds, performance }
-      const next = [...logs, record]; setLogs(next); localStorage.setItem('fitogether-logs', JSON.stringify(next))
+  const updateWorkoutDraft = (next: WorkoutDraft) => {
+    setWorkoutDraft(next)
+    try {
+      writeDraft(workoutDraftKey,next)
+      setDrafts(readDrafts(workoutDraftKey))
+      setDraftStorageError(false)
+    } catch { setDraftStorageError(true) }
+  }
+  const closeWorkout = () => {
+    if (draftStorageError) {
+      setNotice('This browser could not save the draft. Keep the session open or finish and save it.')
+      return
     }
-    const after = gameProgress([...memberLogs, { id: 'pending', memberId, workoutId: activePlan.id, completedAt, rpe, discomfort, performance }], new Date())
-    const earned = after.xp - player.xp
-    const unlocked = after.achievements.filter(a => a.current >= a.goal && !player.achievements.some(b => b.id === a.id && b.current >= b.goal))
-    const rewards = [earned > 0 ? `+${earned} XP` : '', after.level > player.level ? `Level ${after.level} reached` : '', ...unlocked.map(a => `Badge: ${a.name}`)].filter(Boolean)
-    removeDraft(draftKey(cloudIdentity?.familyId, memberId, activePlan.id))
-    setSessionPlan(null); setChecked([]); setPerformance([])
-    setNotice(`Quest complete${rewards.length ? ' · ' + rewards.join(' · ') : ''}`)
-    window.setTimeout(() => setNotice(''), 6500)
+    setWorkoutDraft(null)
+  }
+  const saveLog = async () => {
+    if (savingWorkout.current || !workoutDraft || !canFinish(workoutDraft.execution)) throw new Error('Review the workout before saving.')
+    savingWorkout.current = true
+    const {execution,id,rpe} = workoutDraft
+    const plan = execution.plan
+    const exerciseIds = execution.movements.filter(item => completedSets(item).length).map(item => item.exercise.id)
+    const record: WorkoutLog = {id,memberId,workoutId:plan.id,workoutKind:plan.kind,sessionType:plan.sessionType,
+      completedAt:new Date().toISOString(),rpe,discomfort:reportedSymptoms(execution),exerciseIds,
+      programId:plan.programId,programVersion:plan.programVersion,execution}
+    try {
+      const result = cloudIdentity ? await saveCloudLog(record,cloudIdentity) : await saveLocalLog(record)
+      setLogs(current => current.some(log => log.id === result.record.id) ? current : [...current,result.record])
+      if (result.created) {
+        const after = gameProgress([...memberLogs,result.record],new Date())
+        const earned = after.xp - player.xp
+        const unlocked = after.achievements.filter(a => a.current >= a.goal && !player.achievements.some(b => b.id === a.id && b.current >= b.goal))
+        const rewards = [earned > 0 ? `+${earned} XP` : '', after.level > player.level ? `Level ${after.level} reached` : '', ...unlocked.map(a => `Badge: ${a.name}`)].filter(Boolean)
+        setNotice(`Quest complete${rewards.length ? ' · ' + rewards.join(' · ') : ''}`)
+      } else setNotice('This workout was already saved.')
+      try { removeDraft(workoutDraftKey,plan.id); setDrafts(readDrafts(workoutDraftKey)) } catch { /* The saved workout remains authoritative. */ }
+      setWorkoutDraft(null)
+      window.setTimeout(() => setNotice(''),6500)
+    } finally { savingWorkout.current = false }
   }
   const begin = (id?: string) => {
     setNotice('')
+    if (!logsReady || !trainingPrefsReady || !programDataReady) { setNotice('Your workout history and training settings must load before starting.'); return }
     if (cloudIdentity && memberId !== cloudIdentity.memberKey) { setNotice('Sign in to your own profile to log a workout.'); return }
-    const plan = weekPlans.find(p => p.id === id) ?? todaysPlan
-    if (plan.kind === 'strength' && needsStrengthRecovery(logs, memberId)) { setNotice('You trained strength recently. Choose a mobility or recovery session today.'); return }
-    if (!plan.exercises.length) { setNotice('No compatible exercises are available. Review your preferences in the library.'); return }
-    const draft = readDraft(draftKey(cloudIdentity?.familyId, memberId, plan.id), prefs, plan)
-    setSessionPlan(draft?.plan ?? plan)
-    setChecked(draft?.checked ?? []); setPerformance(draft?.performance ?? [])
-    setDiscomfort(draft?.discomfort ?? false); setRpe(draft?.rpe ?? 5)
+    const plan = id ? weekPlans.find(item => item.id === id) : todaysPlan
+    const sessionId = id ?? plan?.id
+    if (memberLogs.some(log => log.workoutId === sessionId)) { setNotice('This workout was already saved.'); return }
+    const draft = readDrafts(workoutDraftKey).find(item => item.execution.plan.id === sessionId)
+    if (draft) { updateWorkoutDraft(draft); return }
+    if (!plan?.exercises.length) { setNotice('This is a planned rest day. Choose a scheduled training day or open mobility.'); return }
+    const recentOverlap = plan.sessionType ? memberLogs.some(log => {
+      const elapsed = Date.now() - Date.parse(log.completedAt)
+      if (elapsed < 0 || elapsed >= 24 * 60 * 60 * 1000) return false
+      if (log.discomfort || (log.rpe ?? 0) >= 8) return true
+      if (log.workoutKind !== 'strength') return false
+      const historicalProgram = programs.find(item => item.id === log.programId)
+      const previous = log.sessionType ?? historicalProgram?.weeks[0]?.sessions.find(item => item.day === Number(log.workoutId.split('-').slice(-1)[0]))?.sessionType
+      return sessionsOverlap(plan.sessionType, previous)
+    }) || needsStrengthRecovery(memberLogs.filter(log => !log.workoutKind),memberId)
+      : needsStrengthRecovery(logs,memberId)
+    if (plan.kind === 'strength' && recentOverlap) { setNotice('You trained strength recently. Choose a mobility or recovery session today.'); return }
+    updateWorkoutDraft(newWorkoutDraft(plan))
   }
-  const swapExercise = (oldId: string, next: Exercise) => {
-    setSessionPlan(current => current ? { ...current, exercises: current.exercises.map(e => e.id === oldId ? next : e) } : current)
-    setChecked(current => current.filter(id => id !== oldId))
-    setPerformance(current => current.filter(e => e.exerciseId !== oldId))
+  const swapExercise = (index: number, next: Exercise) => {
+    if (!workoutDraft) return
+    const {execution} = workoutDraft
+    const movement = execution.movements[index]
+    if (!movement || movement.resolved || movement.sets.some(set => set.status === 'completed' || (set.status === 'removed' && set.amount !== undefined) || !!set.sensation)) return
+    const replacement = execution.plan.sessionType ? prescribe(next,prefs,movement.target.count) : next
+    const updated = execution.movements.map((item,i) => i === index ? newMovement(item.original,replacement) : item)
+    if (execution.plan.sessionType && planMinutes(updated.map(item => item.exercise)) > prefs.minutes) {
+      setNotice('That substitution would exceed your session length.')
+      return
+    }
+    updateWorkoutDraft({...workoutDraft,execution:{...execution,movements:updated}})
   }
-  const skipExercise = (id: string) => {
-    setSessionPlan(current => current && current.exercises.length > 1 ? { ...current, exercises: current.exercises.filter(e => e.id !== id) } : current)
-    setChecked(current => current.filter(x => x !== id))
-    setPerformance(current => current.filter(e => e.exerciseId !== id))
-  }
-  const logPerformance = (entry: PerformanceEntry) => setPerformance(current => [...current.filter(e => e.exerciseId !== entry.exerciseId), entry])
   const complete = (id: string) => logs.some((log) => log.memberId === memberId && log.workoutId === id)
 
   const signOut = async () => {
@@ -327,14 +414,30 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
         {profileError && <div className="setup-banner" role="alert"><div><strong>Database setup needed</strong><span>Apply the private training profiles migration in Supabase, then reload.</span></div></div>}
         {page === 'Today' && profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId) && !profiles[memberId]?.completed &&
           <div className="setup-banner"><div><strong>Finish your training setup</strong><span>Choose your fitness level, equipment and session length.</span></div><button className="secondary-button" onClick={() => setShowSetup(true)}>Open checklist <ArrowRight size={15}/></button></div>}
-        {page === 'Today' && <TodayPage preferences={preferences} onChooseAvatar={() => { setPage('Settings'); window.setTimeout(() => document.getElementById('appearance-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }} member={member} personalLogs={memberLogs} stage={stage} player={player} day={day} getPlan={getPlan} plan={todaysPlan} logs={weekLogs} completed={todaysPlan ? complete(todaysPlan.id) : false} onStart={() => todaysPlan && begin(todaysPlan.id)} onNavigate={setPage} onPlan={begin} mobilityHistory={mobilityHistory} onMobility={type => { setReturnWorkout(null); setMobilityType(type); setPage('Mobility') }}/>}
-        {page === 'Workouts' && <WorkoutsPage view={prefs.workoutView} getPlan={getPlan} stage={stage} onSettings={() => setPage('Settings')} day={day} onStart={begin} complete={complete} onExerciseOpen={setDemoExercise}/>}
-        {page === 'Reports' && <ReportsPage member={member} avatarId={prefs.avatarId} logs={memberLogs} cloud={!!cloudIdentity}/>}
+        {page === 'Today' && <TodayPage preferences={preferences} onChooseAvatar={() => { setPage('Settings'); window.setTimeout(() => document.getElementById('appearance-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }} member={member} nextPlan={planForDate(tomorrow)[tomorrow.getDay()]!} personalLogs={memberLogs} stage={stage} player={player} day={day} getPlan={getPlan} plan={todaysPlan} logs={weekLogs} completed={todaysPlan ? complete(todaysPlan.id) : false} onStart={() => todaysPlan && begin(todaysPlan.id)} onNavigate={setPage} onPlan={begin} mobilityHistory={mobilityHistory} onMobility={type => { setReturnWorkout(null); setMobilityWorkout(undefined); setMobilityType(type); setPage('Mobility') }}/>}
+        {activeProgram && (page === 'Today' || page === 'Workouts' || page === 'Progress' || page === 'Reports') &&
+          <div className="setup-banner"><div><strong>Your training review</strong><span>Review your own results and next week’s plan.</span></div>
+            <button className="secondary-button" onClick={() => setPage('Training review')}>Open review <ArrowRight size={15}/></button></div>}
+        {page === 'Training review' && activeProgram && logsReady && trainingPrefsReady && programDataReady &&
+          <TrainingReviewPage program={activeProgram} programs={programs} member={memberId} logs={memberLogs} prefs={prefs} onSaveSettings={savePreferences}
+            onCommit={commitRevision} onBack={() => setPage('Workouts')} onBuilder={() => setPage('Program')}/>}
+        {page === 'Training review' && !(activeProgram && logsReady && trainingPrefsReady && programDataReady) &&
+          <p role="status">Your active program and workout history must load before review.</p>}
+        {page === 'Workouts' && drafts.some(draft => !complete(draft.execution.plan.id)) && <section className="settings-section">
+          <h2>In progress on this device</h2>
+          {drafts.filter(draft => !complete(draft.execution.plan.id)).map(draft => <button key={draft.id} className="secondary-button" onClick={() => begin(draft.execution.plan.id)}>Resume {draft.execution.plan.title}</button>)}
+        </section>}
+        {page === 'Workouts' && <WorkoutDashboard today={today} getPlan={getPlan} activeWeek={activeProgram && activeProgramValid ? Math.min(4, dateWeekNumber(today,activeProgram.startDate) + 1) : undefined} complete={complete} onStart={begin} onPreviewExercise={setDemoExercise} onProgram={day => { setProgramDay(day); setPage('Program') }} onSettings={() => setPage('Settings')} onMobility={() => { setReturnWorkout(null); setMobilityWorkout(undefined); setMobilityType('morning'); setPage('Mobility') }} issue={previewProgram?.errors[0] ?? (activeProgram && !activeProgramValid ? 'Review your program after changing your training settings.' : undefined)}/>}
+        {page === 'Program' && (!programDataReady || !trainingPrefsReady) && <p role="status">{notice || 'Loading your training profile and programs…'}</p>}
+        {page === 'Program' && programDataReady && trainingPrefsReady && <ProgramBuilder key={memberId} memberId={memberId} profileScope={cloudIdentity?.familyId} initialDay={programDay} prefs={prefs} logs={memberLogs} draft={draftProgram} active={activeProgram} archived={programs.filter(program => program.status === 'archived')} onBack={() => setPage('Workouts')} onEditProfile={() => setPage('Settings')} onSaveDraft={saveProgramDraft} onActivate={activateProgram} onExerciseOpen={exercise => setDemoExercise(exercise)}/>}
+        {page === 'Reports' && <ReportsPage member={member} avatarId={prefs.avatarId} logs={memberLogs} cloud={!!cloudIdentity} training={trainingReport} onTraining={() => setPage('Progress')}/>}
         {page === 'Library' && <ExerciseLibraryPage prefs={prefs} logs={memberLogs} onSave={savePreferences} onOpen={setDemoExercise} cloud={!!cloudIdentity}/>}
-        {page === 'Mobility' && <MobilityPage key={mobilityType} initialType={mobilityType} prefs={prefs} logs={memberLogs} history={mobilityHistory} onComplete={completeMobility} onOpen={openMobilityGuide} onSavePreferences={savePreferences} onReturn={returnWorkout ? () => { const id = returnWorkout; setReturnWorkout(null); setPage('Workouts'); begin(id) } : undefined}/>}
+        {page === 'Mobility' && <MobilityPage key={mobilityType} initialType={mobilityType} scheduled={mobilityWorkout ?? todaysPlan} initialTiming={mobilityWorkout ? (returnWorkout ? 'before' : 'after') : 'standalone'} prefs={prefs} logs={memberLogs} history={mobilityHistory} onComplete={completeMobility} onOpen={openMobilityGuide} onSavePreferences={savePreferences} onReturn={returnWorkout ? () => { const id = returnWorkout; setReturnWorkout(null); setPage('Workouts'); begin(id) } : undefined}/>}
         {page === 'Achievements' && <AchievementsPage progress={player}/>}
-        {page === 'Progress' && <><ProgressBenchmarks key={memberId} cloud={!!cloudIdentity} member={memberId} mobility={mobilityHistory}/><ProgressPage member={member} logs={memberLogs} recommendation={recommendation} player={player} onAchievements={() => setPage('Achievements')}/></>}
-        {page === 'Calendar' && <CalendarPage getPlan={getPlan} day={day} onStart={begin} complete={complete}/>}
+        {page === 'Progress' && <TrainingProgress data={trainingReport} member={member} avatarId={prefs.avatarId} player={player} onAchievements={() => setPage('Achievements')}>
+          <ProgressBenchmarks key={memberId} cloud={!!cloudIdentity} member={memberId}/>
+        </TrainingProgress>}
+        {page === 'Calendar' && <CalendarPage today={today} getDatePlan={date => planForDate(date)[date.getDay()]!} day={day} onStart={begin} complete={complete}/>}
         {page === 'Settings' && <><SettingsPage member={member} onSaveName={saveName} logs={memberLogs} reminderEnabled={reminderEnabled} reminderTime={reminderTime} onReminderEnabled={async (enabled) => { if (enabled && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); setReminderEnabled(enabled); localStorage.setItem('fitogether-bedtime-reminder', enabled ? 'on' : 'off') }} onReminderTime={(time) => { setReminderTime(time); localStorage.setItem('fitogether-bedtime-time', time) }} appearance={<AppearanceSettings key={'appearance' + memberId + JSON.stringify(prefs)} value={prefs} editable={profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId)} onSave={async value => { await savePreferences(value); setNotice('Appearance saved.'); window.setTimeout(() => setNotice(''), 3200) }}/>}/><TrainingSettings key={memberId + JSON.stringify(prefs) + String(profiles[memberId]?.age)} name={member.name} value={prefs} age={profiles[memberId]?.age ?? null} editable={profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId)} onSave={saveTrainingProfile} stage={stage}/>
           {cloudIdentity && <section className="settings-section account-actions"><h2>Account</h2><button className="secondary-button" onClick={() => void signOut()}>Sign out</button></section>}</>}
       </div>
@@ -345,7 +448,14 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
       <TrainingSettings key={memberId + JSON.stringify(prefs) + String(profiles[memberId]?.age)} name={member.name} value={prefs} age={profiles[memberId]?.age ?? null} editable={!cloudIdentity || cloudIdentity.memberKey === memberId} onSave={saveTrainingProfile} stage={stage} setup/>
       <button className="auth-switch" onClick={() => setShowSetup(false)}>Do this later</button>
     </section></div>}
-    {activePlan && <WorkoutSession plan={activePlan} member={member} checked={checked} setChecked={setChecked} rpe={rpe} setRpe={setRpe} discomfort={discomfort} setDiscomfort={setDiscomfort} onClose={() => setSessionPlan(null)} onFinish={saveLog} onExerciseOpen={setDemoExercise} prefs={prefs} stage={stage} onSwap={swapExercise} performance={performance} onPerformance={logPerformance} history={memberLogs} onSavePreferences={savePreferences} onSkip={skipExercise} onMobility={type => { setReturnWorkout(type === 'morning' ? activePlan.id : null); setSessionPlan(null); setMobilityType(type); setPage('Mobility') }}/>}
+    {activePlan && workoutDraft && <WorkoutSession draft={workoutDraft} onChange={updateWorkoutDraft} onClose={closeWorkout}
+      onFinish={saveLog} storageError={draftStorageError} onExerciseOpen={setDemoExercise} prefs={prefs} onSwap={swapExercise} history={memberLogs}
+      onSavePreferences={savePreferences} onMobility={type => {
+        if (type === 'morning' && draftStorageError) { closeWorkout(); return }
+        setReturnWorkout(type === 'morning' ? activePlan.id : null); setMobilityWorkout(activePlan)
+        setWorkoutDraft(null); setMobilityType(type); setPage('Mobility')
+      }}/>}
+
     {demoExercise && <MovementGuide key={demoExercise.id} exercise={demoExercise} onClose={() => setDemoExercise(null)}/>}
     {notice && <div className="toast" role="status">{notice.startsWith('Quest complete') ? <Sparkles size={17}/> : <Check size={17}/ >}{notice}<button onClick={() => setNotice('')} aria-label="Dismiss"><X size={15}/></button></div>}
   </div>
@@ -353,7 +463,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
 
 function startOfWeek(date: Date) { return weekStart(date) }
 function SectionTitle({ overline, title, action }: { overline?: string; title: string; action?: React.ReactNode }) { return <div className="section-title"> <div>{overline && <div className="eyebrow">{overline}</div>}<h2>{title}</h2></div>{action}</div> }
-function TodayPage({ preferences, onChooseAvatar, member, personalLogs, stage, player, day, getPlan, plan, logs, completed, onStart, onNavigate, onPlan, mobilityHistory, onMobility }: { mobilityHistory: MobilityLog[]; onMobility: (type: MobilityType) => void; preferences: Partial<Record<MemberId, TrainingPreferences>>; onChooseAvatar: () => void; member: FamilyMember; personalLogs: WorkoutLog[]; stage: number; player: ReturnType<typeof gameProgress>; day: number; getPlan: (day: number) => WorkoutPlan; plan?: WorkoutPlan; logs: WorkoutLog[]; completed: boolean; onStart: () => void; onNavigate: (page: Page) => void; onPlan: (id: string) => void }) {
+function TodayPage({ preferences, onChooseAvatar, member, personalLogs, stage, player, day, getPlan, nextPlan, plan, logs, completed, onStart, onNavigate, onPlan, mobilityHistory, onMobility }: { mobilityHistory: MobilityLog[]; onMobility: (type: MobilityType) => void; preferences: Partial<Record<MemberId, TrainingPreferences>>; onChooseAvatar: () => void; member: FamilyMember; personalLogs: WorkoutLog[]; stage: number; player: ReturnType<typeof gameProgress>; day: number; getPlan: (day: number) => WorkoutPlan; nextPlan: WorkoutPlan; plan?: WorkoutPlan; logs: WorkoutLog[]; completed: boolean; onStart: () => void; onNavigate: (page: Page) => void; onPlan: (id: string) => void }) {
   const week = [1, 2, 3, 4, 5, 6, 0]
   return <>
     <div className="welcome-row game-welcome"><div><div className="eyebrow">PLAYER HUB</div><h1>Training hub<span>.</span></h1><p className="lead">Welcome back, {member.name}. Your next quest is ready.</p></div><button className="text-link" onClick={() => onNavigate('Reports')}>Friends & reports <ArrowRight size={16}/></button></div>
@@ -361,7 +471,7 @@ function TodayPage({ preferences, onChooseAvatar, member, personalLogs, stage, p
       <button onClick={() => onMobility('morning')}>Morning Reset</button>
       <button onClick={() => onMobility('evening')}>Evening Unwind</button>
     </div>
-    <QuestHero avatarId={preferences[member.id]?.avatarId ?? null} onChooseAvatar={onChooseAvatar} plan={plan} stage={stage} completed={completed} reward={plan ? availableQuestXp(plan.id, personalLogs.filter(l => l.memberId === member.id)) : 0} onStart={onStart} onProgress={() => onNavigate('Progress')}/>
+    <QuestHero avatarId={preferences[member.id]?.avatarId ?? null} onChooseAvatar={onChooseAvatar} plan={plan} stage={stage} completed={completed} reward={plan ? availableQuestXp(plan.id, personalLogs, new Date(), plan.kind) : 0} onStart={onStart} onProgress={() => onNavigate('Progress')}/>
     <section className="daily-mobility" aria-label="Daily mobility">
       {(['morning','evening'] as const).map(type => <button key={type} className="next-card" onClick={() => onMobility(type)}>
         <span className="eyebrow">{type === 'morning' ? 'DYNAMIC MOBILITY' : 'STATIC FLEXIBILITY'}</span>
@@ -371,63 +481,17 @@ function TodayPage({ preferences, onChooseAvatar, member, personalLogs, stage, p
     </section>
     <p className="daily-status" role="status">Today: {Number(personalLogs.some(l => localDay(new Date(l.completedAt)) === localDay())) + (['morning','evening'] as const).filter(type => mobilityHistory.some(h => h.type === type && h.day === localDay())).length} of 3 activities completed</p>
     <PlayerPanel avatarId={preferences[member.id]?.avatarId} progress={player} weeklyCount={logs.length} weeklyGoal={member.weeklyGoal} onAchievements={() => onNavigate('Achievements')}/>
-    <section className="week-section"><SectionTitle overline="THE WEEK AHEAD" title="Your rhythm" action={<button className="text-link" onClick={() => onNavigate('Calendar')}>See calendar <ArrowRight size={16}/></button>}/><div className="week-row">{week.map((weekdayIndex, offset) => { const date = weekStart(new Date()); date.setDate(date.getDate() + offset); const p = getPlan(weekdayIndex); const isToday = weekdayIndex === day; return <button key={`${weekdayIndex}-${offset}`} className={`day-cell ${isToday ? 'current' : ''} ${p ? '' : 'rest'}`} onClick={() => p ? onPlan(p.id) : onNavigate('Calendar')}><span className="day-name">{weekday[weekdayIndex]}</span><span className="day-number">{date.getDate()}</span><span className={`day-dot ${p ? p.kind : 'rest-dot'}`}>{p ? <span/> : '·'}</span><span className="day-type">{p ? p.kind === 'strength' ? 'Strength' : p.kind === 'balance' ? 'Balance' : p.kind === 'cardio' ? 'Move' : 'Mobility' : 'Rest'}</span><span className="day-state">{isToday ? completed ? 'DONE' : 'TODAY' : completeInWeek(logs, p?.id) ? 'DONE' : ''}</span></button> })}</div></section>
+    <section className="week-section"><SectionTitle overline="THE WEEK AHEAD" title="Your rhythm" action={<button className="text-link" onClick={() => onNavigate('Calendar')}>See calendar <ArrowRight size={16}/></button>}/><div className="week-row">{week.map((weekdayIndex, offset) => { const date = weekStart(new Date()); date.setDate(date.getDate() + offset); const p = getPlan(weekdayIndex); const hasSession = p.exercises.length > 0; const isToday = weekdayIndex === day; return <button key={`${weekdayIndex}-${offset}`} className={`day-cell ${isToday ? 'current' : ''} ${hasSession ? '' : 'rest'}`} onClick={() => hasSession ? onPlan(p.id) : onNavigate('Calendar')}><span className="day-name">{weekday[weekdayIndex]}</span><span className="day-number">{date.getDate()}</span><span className={`day-dot ${hasSession ? p.kind : 'rest-dot'}`}>{hasSession ? <span/> : '·'}</span><span className="day-type">{hasSession ? p.kind === 'strength' ? 'Strength' : p.kind === 'balance' ? 'Balance' : p.kind === 'cardio' ? 'Move' : 'Mobility' : 'Rest'}</span><span className="day-state">{isToday ? completed ? 'DONE' : hasSession ? 'TODAY' : 'REST' : hasSession && completeInWeek(logs, p.id) ? 'DONE' : ''}</span></button> })}</div></section>
     <AchievementPreview progress={player} onOpen={() => onNavigate('Achievements')}/>
-    <section className="lower-grid"><div className="next-card"><div className="section-title compact"><div><div className="eyebrow">UP NEXT</div><h2>{getPlan((day + 1) % 7)?.title ?? 'Recovery day'}</h2></div><span className="next-date">{weekday[(day + 1) % 7]}</span></div><p>{getPlan((day + 1) % 7)?.focus ?? 'Rest and reset'}</p><button className="subtle-link" onClick={() => onNavigate('Workouts')}>View your workouts <ArrowRight size={15}/></button></div><div className="family-peek"><div className="section-title compact"><div><div className="eyebrow">PLAYER NETWORK</div><h2>Friends & reports</h2></div><button className="icon-button" onClick={() => onNavigate('Reports')} aria-label="Open reports"><ArrowRight size={17}/></button></div><p>See your friends’ streaks and progress, or connect with a new friend.</p><button className="subtle-link" onClick={() => onNavigate('Reports')}>View reports <ArrowRight size={15}/></button></div></section>
+    <section className="lower-grid"><div className="next-card"><div className="section-title compact"><div><div className="eyebrow">UP NEXT</div><h2>{nextPlan.title}</h2></div><span className="next-date">{weekday[(day + 1) % 7]}</span></div><p>{nextPlan.focus}</p><button className="subtle-link" onClick={() => onNavigate('Workouts')}>View your workouts <ArrowRight size={15}/></button></div><div className="family-peek"><div className="section-title compact"><div><div className="eyebrow">PLAYER NETWORK</div><h2>Friends & reports</h2></div><button className="icon-button" onClick={() => onNavigate('Reports')} aria-label="Open reports"><ArrowRight size={17}/></button></div><p>See your friends’ streaks and progress, or connect with a new friend.</p><button className="subtle-link" onClick={() => onNavigate('Reports')}>View reports <ArrowRight size={15}/></button></div></section>
     <div className="safety-note"><Heart size={15}/><span>Move at a pace that feels right. Stop if you feel sharp pain, dizziness, or unusual discomfort.</span><button onClick={() => onNavigate('Settings')}>Safety notes</button></div>
   </>
 }
 function completeInWeek(logs: WorkoutLog[], id?: string) { return !!id && logs.some((log) => log.workoutId === id) }
 
-function WorkoutsPage({ getPlan, stage, onSettings, day, onStart, complete, onExerciseOpen, view }: {
-  getPlan: (day: number) => WorkoutPlan; stage: number; onSettings: () => void; day: number
-  onStart: (id: string) => void; complete: (id: string) => boolean; onExerciseOpen: (exercise: Exercise) => void; view: 'cards' | 'list'
-}) {
-  const [expanded, setExpanded] = useState<number | null>(null)
-  return <>
-    <div className="welcome-row"><div><div className="eyebrow">QUEST BOARD</div><h1>Weekly quests<span>.</span></h1><p className="lead">Choose a session and follow its movement guides.</p></div><span className="phase-pill">STAGE {stage + 1} <span>·</span> TRAINING</span></div>
-    <div className="program-banner"><div><span className="program-label">TRAINING PATH</span><h2>Build your foundation</h2><p>Strength, mobility and conditioning adapt to your settings and logged effort.</p></div>
-      <div className="phase-progress"><span>PROGRAM PROGRESS</span><div className="phase-track"><i style={{ width: `${(stage + 1) * 25}%` }}/></div><small>Stage {stage + 1} of 4</small><button className="text-link" onClick={onSettings}>Edit training settings <ArrowRight size={15}/></button></div></div>
-    <SectionTitle overline="THIS WEEK" title="Quest schedule" action={<button className="text-link" onClick={onSettings}>Change view <ArrowRight size={15}/></button>}/>
-    <p className="workout-demo-tip">Open movements to preview their demonstrations.</p>
-    <div className="workout-list">{[1, 2, 3, 4, 5, 6, 0].map(index => {
-      const plan = getPlan(index)
-      return <div key={index} className="workout-group">
-        <div className={`workout-row ${index === day ? 'is-today' : ''}`}>
-          <div className="workout-day"><span>{weekday[index]}</span><small>{index === day ? 'TODAY' : ''}</small></div>
-          <Illustration compact exercise={plan.exercises[0] ?? allExercises[0]!} onOpen={onExerciseOpen}/>
-          <div className="workout-info"><h3>{plan.title}</h3><p>{plan.focus}</p>
-            <button className="movement-expand" aria-expanded={expanded === index} onClick={() => setExpanded(expanded === index ? null : index)}>{expanded === index ? 'Hide movements' : `View ${plan.exercises.length} movements`} <ChevronDown size={14}/></button></div>
-          <div className="workout-time"><Clock3 size={14}/>{plan.duration} min</div>
-          <button className={`workout-action ${complete(plan.id) ? 'finished' : ''}`} disabled={complete(plan.id)} onClick={() => onStart(plan.id)}>{complete(plan.id) ? <><Check size={16}/>Done</> : <><Play size={14}/>Start</>}</button>
-        </div>
-        {expanded === index && <div className="movement-preview"><MovementOverview exercises={plan.exercises} view={view} onSelect={i => { const exercise = plan.exercises[i]; if (exercise) onExerciseOpen(exercise) }}/></div>}
-      </div>
-    })}</div>
-    <div className="progression-callout"><Sparkles size={20}/><div><strong>How your plan grows</strong><p>Controlled, comfortable movements and manageable effort guide small increases. Discomfort holds or reduces the stage.</p></div><button className="text-link" onClick={() => document.getElementById('progression-details')?.scrollIntoView({ behavior: 'smooth' })}>Learn more <ArrowRight size={15}/></button></div>
-    <div id="progression-details" className="progression-detail"><h3>Steady progress, not pressure.</h3><p>Log effort after each session. Log control and comfort on two distinct strength days at 6/10 effort or easier before the stage increases. Individual movements also need their own readiness records. You can repeat a week, take an easier variation, or rest whenever you need.</p></div>
-  </>
-}
-
-function ProgressPage({ member, logs, recommendation, player, onAchievements }: { member: FamilyMember; logs: WorkoutLog[]; recommendation: ReturnType<typeof recommendProgress>; player: ReturnType<typeof gameProgress>; onAchievements: () => void }) {
-  const chartData = Array.from({ length: 8 }, (_, index) => { const date = new Date(); date.setDate(date.getDate() - (7 - index) * 7); const start = startOfWeek(date); return { week: `W${index + 1}`, sessions: logs.filter((log) => new Date(log.completedAt) >= start && new Date(log.completedAt) < new Date(start.getTime() + 7 * 86400000)).length } })
-  return <><div className="welcome-row"><div><div className="eyebrow">YOUR JOURNEY</div><h1>Look how far you’ve come<span>.</span></h1><p className="lead">Your training history and player milestones.</p></div><span className="phase-pill">LEVEL {player.level}</span></div><PlayerPanel progress={player} weeklyCount={logs.filter(l => new Date(l.completedAt) >= weekStart(new Date())).length} weeklyGoal={member.weeklyGoal} onAchievements={onAchievements}/><div className="progress-overview"><div className="progress-chart-card"><div className="chart-head"><div><div className="eyebrow">QUEST HISTORY · LAST 8 WEEKS</div><h2>Your rhythm</h2></div><span className="chart-unit">sessions / week</span></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 10, right: 4, left: -26, bottom: 0 }}><defs><linearGradient id="sessions" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a78bfa" stopOpacity={0.22}/><stop offset="90%" stopColor="#a78bfa" stopOpacity={0.01}/></linearGradient></defs><XAxis dataKey="week" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#92938c' }}/><YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#92938c' }}/><Tooltip contentStyle={{ border: '1px solid #e4e4db', borderRadius: 10, boxShadow: 'none' }}/><Area type="monotone" dataKey="sessions" stroke="#a78bfa" strokeWidth={2.5} fill="url(#sessions)"/></AreaChart></ResponsiveContainer></div></div><div className="recommendation-card"><span className={`recommendation-icon ${recommendation.safe ? 'safe' : ''}`}><Sparkles size={19}/></span><div className="eyebrow">NEXT SMALL STEP</div><h2>{recommendation.label}</h2><p>{recommendation.detail}</p><span className="no-score">Your program adapts to your actual sessions.</span></div></div><div className="progress-facts"><div className="progress-fact"><span className="eyebrow">PERSONAL RECORDS</span><h3>{logs.length ? `${logs.length} sessions logged` : 'Your first session awaits'}</h3><p>Every completed workout adds to your own history.</p></div><div className="progress-fact"><span className="eyebrow">RECENT ACTIVITY</span><h3>{logs.length ? new Date(logs[logs.length - 1]!.completedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : 'Nothing logged yet'}</h3><p>{logs.length ? 'Keep building your baseline at a comfortable pace.' : 'Complete a workout to start your progress timeline.'}</p></div><div className="progress-fact"><span className="eyebrow">NEXT CHECK-IN</span><h3>In 4 weeks</h3><p>Repeat a simple baseline check when you feel ready.</p></div></div><div className="progress-history"><SectionTitle overline="YOUR HISTORY" title="Recent sessions"/>{logs.length ? [...logs].reverse().slice(0, 6).map((log) => <div className="history-row" key={log.id}><span className="history-check"><Check size={15}/></span><span className="history-title">{log.workoutId.startsWith('training-') ? `Training · ${fullDay[Number(log.workoutId.split('-').slice(-1)[0])] ?? 'Session'}` : log.workoutId.split('-').join(' ')}</span><span className="history-date">{new Date(log.completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span><span className="history-effort">Effort {log.rpe ?? '—'}/10</span>{log.discomfort && <span className="discomfort-flag">Discomfort noted</span>}</div>) : <div className="empty-inline">Your completed sessions will appear here.</div>}</div>{logs.some(log => log.exerciseIds?.length || log.performance?.length) && <section className="performance-history">
-    <SectionTitle overline="MOVEMENT LOG" title="Movements and loads"/>
-    {[...logs].reverse().filter(log => log.exerciseIds?.length || log.performance?.length).slice(0, 6).map(log => {
-      const ids = log.exerciseIds?.length ? log.exerciseIds : (log.performance ?? []).map(e => e.exerciseId)
-      return <details key={log.id}><summary>{new Date(log.completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · {ids.length} movements</summary>
-        {ids.map(id => {
-          const entry = log.performance?.find(e => e.exerciseId === id)
-          return <p key={id}><strong>{allExercises.find(e => e.id === id)?.name ?? id}</strong>{entry?.sets !== undefined ? ` · ${entry.sets} sets` : ''}{entry?.amount !== undefined ? ` · ${entry.amount} ${entry.unit}` : ''}{entry?.weight !== undefined ? ` · ${entry.weight} ${entry.weightUnit}` : ''}</p>
-        })}
-      </details>
-    })}
-  </section>}<div className="baseline-note"><MoveUpRight size={17}/><span>We don’t combine strength, mobility, and consistency into one health score. Each kind of progress deserves its own measure.</span></div></>
-}
-
-function CalendarPage({ getPlan, day, onStart, complete }: { getPlan: (day: number) => WorkoutPlan; day: number; onStart: (id: string) => void; complete: (id: string) => boolean }) {
-  const first = new Date(); first.setDate(1); const offset = first.getDay(); const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
-  return <><div className="welcome-row"><div><div className="eyebrow">MAKE SPACE TO MOVE</div><h1>Your calendar<span>.</span></h1><p className="lead">A flexible plan, not a test you have to pass.</p></div><div className="month-title">{new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div></div><div className="calendar-layout"><section className="month-card"><div className="month-grid">{weekday.map((d) => <span className="weekday-label" key={d}>{d}</span>)}{Array.from({ length: offset }, (_, i) => <span key={`blank-${i}`} />)}{Array.from({ length: daysInMonth }, (_, i) => { const date = i + 1; const selected = date === new Date().getDate(); const weekDay = new Date(new Date().getFullYear(), new Date().getMonth(), date).getDay(); const plan = getPlan(weekDay); return <div key={date} className={`month-day ${selected ? 'selected' : ''}`}><span>{date}</span>{plan && <i className={plan.kind}/>}</div>})}</div><div className="calendar-legend"><span><i className="strength"/>Strength</span><span><i className="mobility"/>Movement</span><span><i className="rest-dot"/>Recovery</span></div></section><section className="agenda-card"><div className="eyebrow">THIS WEEK</div><h2>Coming up</h2>{Array.from({ length: 7 - (day + 6) % 7 }, (_, i) => (day + i) % 7).map((weekdayIndex) => { const plan = getPlan(weekdayIndex); return <div className="agenda-row" key={weekdayIndex}><span className="agenda-day">{weekday[weekdayIndex]}</span><span className={`agenda-mark ${plan?.kind ?? 'rest-dot'}`}/><div className="agenda-info"><strong>{plan?.title ?? 'Recovery day'}</strong><small>{plan ? `${plan.duration} min · ${plan.focus}` : 'Rest and reset'}</small></div>{plan && complete(plan.id) ? <Check className="agenda-done" size={16}/> : plan && <button className="agenda-play" onClick={() => onStart(plan.id)} aria-label={`Start ${plan.title}`}><Play size={13}/></button>}</div>})}</section></div><div className="calendar-flex-note"><Footprints size={18}/><span>Missed a session? Pick up with the next planned workout. There’s no need to stack sessions or catch up.</span></div></>
+function CalendarPage({ getDatePlan, today, day, onStart, complete }: { getDatePlan: (date: Date) => WorkoutPlan; today:Date; day: number; onStart: (id: string) => void; complete: (id: string) => boolean }) {
+  const first = new Date(today.getTime()); first.setDate(1); const offset = first.getDay(); const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
+  return <><div className="welcome-row"><div><div className="eyebrow">MAKE SPACE TO MOVE</div><h1>Your calendar<span>.</span></h1><p className="lead">A flexible plan, not a test you have to pass.</p></div><div className="month-title">{new Date(today.getTime()).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div></div><div className="calendar-layout"><section className="month-card"><div className="month-grid">{weekday.map((d) => <span className="weekday-label" key={d}>{d}</span>)}{Array.from({ length: offset }, (_, i) => <span key={`blank-${i}`} />)}{Array.from({ length: daysInMonth }, (_, i) => { const date = i + 1; const selected = date === new Date(today.getTime()).getDate(); const plan = getDatePlan(new Date(today.getFullYear(),today.getMonth(),date,12)); return <div key={date} className={`month-day ${selected ? 'selected' : ''}`}><span>{date}</span>{plan.exercises.length > 0 && <i className={plan.kind} title={plan.title}/>}</div>})}</div><div className="calendar-legend"><span><i className="strength"/>Strength</span><span><i className="mobility"/>Movement</span><span><i className="rest-dot"/>Recovery</span></div></section><section className="agenda-card"><div className="eyebrow">THIS WEEK</div><h2>Coming up</h2>{Array.from({ length: 7 - (day + 6) % 7 }, (_, i) => (day + i) % 7).map((weekdayIndex) => { const date = new Date(today); date.setDate(date.getDate() + (weekdayIndex - day + 7) % 7); const plan = getDatePlan(date); const hasSession = plan.exercises.length > 0; return <div className="agenda-row" key={weekdayIndex}><span className="agenda-day">{weekday[weekdayIndex]}</span><span className={`agenda-mark ${hasSession ? plan.kind : 'rest-dot'}`}/><div className="agenda-info"><strong>{plan.title}</strong><small>{hasSession ? `${plan.estimatedMinutes ?? plan.duration} min · ${plan.focus}` : 'Rest and reset'}</small></div>{hasSession && complete(plan.id) ? <Check className="agenda-done" size={16}/> : hasSession && <button className="agenda-play" onClick={() => onStart(plan.id)} aria-label={`Start ${plan.title}`}><Play size={13}/></button>}</div>})}</section></div><div className="calendar-flex-note"><Footprints size={18}/><span>Missed a session? Pick up with the next planned workout. There’s no need to stack sessions or catch up.</span></div></>
 }
 
 function ProfileName({ member, onSave }: { member: FamilyMember; onSave: (name: string) => Promise<void> }) {

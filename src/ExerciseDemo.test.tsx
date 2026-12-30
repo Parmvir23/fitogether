@@ -41,7 +41,6 @@ it('gives each guide a visual and keeps new guides outside workout selection', (
   expect(new Set(guideLibrary.map(e => e.id)).size).toBe(guideLibrary.length)
   for (const e of guideLibrary) {
     expect(exerciseFrames(e.id).length).toBeGreaterThan(0)
-    if (!ids.has(e.id)) expect(e.demonstration?.id).toBe(e.id)
   }
   expect(guideLibrary.find(e => e.id === 'single-leg-balance')?.demonstration).toBeUndefined()
   expect(ids.has('band-curl')).toBe(false)

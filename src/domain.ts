@@ -29,6 +29,18 @@ export interface Exercise {
   details?: ExerciseDetails
   demonstration?: { id: keyof typeof import('./demoCatalog.json').clips }
   trackingUnit?: 'reps' | 'seconds'
+  workSets?: number
+  plannedSeconds?: number
+  loadGuide?: string
+  progressionTarget?: {
+    unit?: import('./workoutPerformance').ResultUnit
+    resistance?: import('./workoutPerformance').Resistance
+    amount?: number
+    originalRange?: [number,number]
+    load?: { value:number; unit:'lb'|'kg' }
+    band?: string
+    technique?: string
+  }
 }
 
 export interface WorkoutPlan {
@@ -40,6 +52,14 @@ export interface WorkoutPlan {
   exercises: Exercise[]
   day: number
   guidance?: string
+  estimatedMinutes?: number
+  sessionType?: import('./training').SessionType
+  optionalExercises?: Exercise[]
+  warmup?: string
+  cooldown?: string
+  restPeriod?: string
+  programId?: string
+  programVersion?: number
 }
 
 export interface PerformanceEntry {
@@ -61,8 +81,13 @@ export interface WorkoutLog {
   completedAt: string
   rpe?: number
   discomfort?: boolean
+  workoutKind?: ExerciseKind
+  sessionType?: WorkoutPlan['sessionType']
   exerciseIds?: string[]
   performance?: PerformanceEntry[]
+  execution?: import('./workoutPerformance').WorkoutExecution
+  programId?: string | null
+  programVersion?: number | null
 }
 
 export interface AppData {

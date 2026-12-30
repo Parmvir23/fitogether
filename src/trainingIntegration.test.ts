@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest'
+import type { WorkoutLog } from './domain'
+import { availableQuestXp, gameProgress } from './game'
+import { copyProgramDraft, generateTrainingProgram, programWeekPlans, validateTrainingProgram } from './trainingProgram'
+import { defaultPreferences, permitted, readPreferences, type TrainingPreferences } from './training'
+
+const opening = new Date(2026,11,29,12)
+const prefs: TrainingPreferences = {...defaultPreferences, equipment:['dumbbells','band','anchor'], minutes:40}
+
+describe('training integration', () => {
+  it('projects actual program weeks and does not paint training before its opening week', () => {
+    const program = generateTrainingProgram(prefs,[],'you','integration',opening).program!
+    program.weeks[1]!.sessions[0] = {...program.weeks[1]!.sessions[0]!,title:'Week two session'}
+    expect(programWeekPlans(program,new Date(2026,11,22,12)).every(day => day.exercises.length === 0)).toBe(true)
+    expect(programWeekPlans(program,new Date(2026,11,28,12))[1]?.title).toBe('Full-body strength')
+    expect(programWeekPlans(program,new Date(2027,0,4,12))[1]).toMatchObject({
+      title:'Week two session',id:'training-2027-01-04-1',programId:program.id,programVersion:program.version,
+    })
+  })
+
+  it('uses logged kind for XP and preserves fallback scoring for historical IDs', () => {
+    const date = new Date(2026,11,29,12)
+    const record: WorkoutLog = { id:'new', memberId:'you',workoutId:'training-2026-12-28-2',completedAt:date.toISOString(),workoutKind:'strength' }
+    expect(availableQuestXp(record.workoutId,[],date,'strength')).toBe(50)
+    expect(gameProgress([record],date).xp).toBe(50)
+    expect(gameProgress([{...record,workoutKind:undefined}],date).xp).toBe(45)
+    expect(gameProgress([{...record,workoutKind:'balance'}],date).xp).toBe(35)
+  })
+
+  it('carries reviewed replacement preferences into the active generator without bypassing exclusions', () => {
+    const rules = { 'goblet-squat': {replacementId:'bodyweight-squat'} }
+    const get = (settings: TrainingPreferences) => generateTrainingProgram(settings,[],'you','integration',opening).program!.weeks[0]!.sessions
+    expect(get({...prefs,exerciseRules:rules})[0]!.exercises[0]?.id).toBe('bodyweight-squat')
+    expect(get({...prefs,exerciseRules:rules,excludedExerciseIds:['bodyweight-squat']})[0]!.exercises[0]?.id).toBe('goblet-squat')
+  })
+
+  it('keeps revised program snapshots independent and validates settings changes', () => {
+    const original = generateTrainingProgram(prefs,[],'you','integration',opening).program!
+    const revised = copyProgramDraft(original,'revised',2)
+    expect(revised.weeks[0]!.sessions[0]).toMatchObject({programId:'revised',programVersion:2})
+    expect(original.weeks[0]!.sessions[0]?.programId).toBe(original.id)
+    expect(validateTrainingProgram(original,{...prefs,primaryGoal:'muscle'})).toContain('The saved program uses a different goal or experience level.')
+  })
+
+  it('gives the same draft ID before and after a saved settings round trip', () => {
+    const original = generateTrainingProgram(prefs,[],'you','test',opening).program!
+    const reloaded = generateTrainingProgram(readPreferences(JSON.parse(JSON.stringify(prefs))),[],'you','test',opening).program!
+    expect(reloaded.id).toBe(original.id)
+  })
+
+  it('uses a movement-focused secondary goal in a hybrid schedule', () => {
+    const program = generateTrainingProgram({...prefs,split:'hybrid',secondaryGoals:['mobility']},[],'you','test',opening).program!
+    expect(program.weeks[0]?.sessions.map(session => session.sessionType)).toEqual(['full','mobility','full'])
+  })
+
+  it('exercises a goal, split, equipment and experience matrix without invalid generated sessions', () => {
+    let generated = 0
+    let refused = 0
+    for (const primaryGoal of ['general','strength','muscle','mobility','balance','cardio','healthy-aging'] as const)
+      for (const level of ['starting','regular','experienced'] as const)
+        for (const [split,trainingDays] of [
+          ['full',[1,3,5]], ['upperLower',[2,3,5,6]], ['ppl',[2,3,4]], ['hybrid',[1,2,4,6]], ['full',[1,2,3]],
+        ] as const)
+          for (const equipment of [[],['band','anchor'],['dumbbells','bench','step']] as TrainingPreferences['equipment'][]) {
+            const profile = {...prefs, primaryGoal,level,split,trainingDays:[...trainingDays],weeklyFrequency:trainingDays.length,equipment}
+            const result = generateTrainingProgram(profile,[],'you','integration',opening)
+            if (!result.program) { expect(result.errors[0]).toBeTruthy(); refused++; continue }
+            generated++
+            expect(validateTrainingProgram(result.program,profile,[])).toEqual([])
+            for (const session of result.program.weeks[0]!.sessions) {
+              expect(session.duration).toBeLessThanOrEqual(profile.minutes)
+              expect(session.exercises.every(exercise => permitted(exercise,profile,[]))).toBe(true)
+            }
+          }
+    expect(generated + refused).toBe(315)
+    expect(generated).toBeGreaterThan(140)
+    expect(refused).toBeGreaterThan(60)
+    console.log(`Training matrix: ${generated} generated, ${refused} rejected with an explanation`)
+  })
+})

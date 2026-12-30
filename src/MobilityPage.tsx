@@ -1,103 +1,256 @@
-import { useEffect, useState } from 'react'
-import type { WorkoutLog } from './domain'
-import { localDay, makeMobility, regionOptions, type MobilityLength, type MobilityLog, type MobilitySession, type MobilityType, type Region } from './mobility'
-import { alternativesFor, type TrainingPreferences } from './training'
+import { useEffect, useRef, useState } from 'react'
+import { Activity, Check, Clock3, Footprints, Hand, Moon, MoveUpRight, Shield, Sun, Target } from 'lucide-react'
+import type { WorkoutLog, WorkoutPlan } from './domain'
+import {
+  generateMobility, localDay, mobilityAlternatives, mobilityRoutines, movementModes, regionLabels, regionOptions,
+  routineIds, stepLabel, type MobilityFeedback, type MobilityLog, type MobilityOptions, type MobilitySession,
+  type MobilityStep, type MobilityType, type MovementMode, type Region, type Support,
+} from './mobility'
+import { availableEquipment, equipmentOptions, type Equipment, type TrainingPreferences } from './training'
 import { MovementIllustration } from './MovementIllustration'
+import { exerciseFrames } from './exerciseMedia'
 import { ExerciseActions } from './ExerciseActions'
 import { supabase } from './lib/supabase'
+import './mobility-dashboard.css'
 
-export function MobilityPage({ prefs, logs, history, onComplete, onOpen, onSavePreferences, onReturn, initialType = 'morning' }: {
+const routineIcons = { morning:Sun, evening:Moon, full:Activity, hips:MoveUpRight, spine:Activity, ankles:Footprints, wrists:Hand, core:Shield, balance:Target }
+const feedbackOptions: MobilityFeedback[] = ['easy','comfortable','challenging']
+const supports: Support[] = ['wall','chair','rail']
+const supportNames: Record<Support,string> = { wall:'Wall', chair:'Sturdy chair', rail:'Stable rail' }
+
+type Props = {
   initialType?: MobilityType; prefs: TrainingPreferences; logs: WorkoutLog[]; history: MobilityLog[]
-  onComplete: (session: MobilitySession) => Promise<void>; onOpen: (id: string) => void; onSavePreferences: (p: TrainingPreferences) => Promise<void>; onReturn?: () => void
-}) {
-  const [type, setType] = useState<MobilityType>(initialType)
-  const [length, setLength] = useState<MobilityLength>('standard')
-  const [regions, setRegions] = useState<Region[]>([])
+  scheduled?: WorkoutPlan; initialTiming?: MobilityOptions['timing']; onComplete: (session: MobilitySession) => Promise<void>; onOpen: (id: string) => void
+  onSavePreferences: (p: TrainingPreferences) => Promise<void>; onReturn?: () => void
+}
+export function MobilityPage({ prefs, logs, history, scheduled, initialTiming = 'standalone', onComplete, onOpen, onSavePreferences, onReturn, initialType = 'morning' }: Props) {
+  const [type, setType] = useState(initialType)
+  const [minutes, setMinutes] = useState<number>(mobilityRoutines[initialType].minutes)
+  const [regions, setRegions] = useState<Region[]>()
+  const [mode, setMode] = useState<MovementMode | ''>('')
+  const [timing, setTiming] = useState<MobilityOptions['timing']>(initialTiming)
+  const [removedEquipment, setRemovedEquipment] = useState<Equipment[]>([])
+  const [support, setSupport] = useState<Support[]>(supports)
   const [session, setSession] = useState<MobilitySession | null>(null)
-  const [index, setIndex] = useState(0)
-  const [remaining, setRemaining] = useState(0)
-  const [running, setRunning] = useState(false)
+  const [message, setMessage] = useState('')
+  const summary = useRef<HTMLHeadingElement>(null)
+  const resumeFocus = useRef(false)
+  const routine = mobilityRoutines[type]
+  const equipment = availableEquipment(prefs)
+  const options: MobilityOptions = {
+    minutes, regions, mode:mode || undefined, timing, scheduled, history, support,
+    equipment:equipment.filter(item => !removedEquipment.includes(item)),
+  }
+  const preview = generateMobility(type,options,prefs,logs)
+
+  useEffect(() => {
+    if (!session && resumeFocus.current) {
+      summary.current?.focus()
+      resumeFocus.current = false
+    }
+  },[session])
+
+  const returnToPreview = () => { resumeFocus.current = true; setSession(null) }
+  if (session) return <GuidedMobility session={session} options={options} prefs={prefs} logs={logs} onOpen={onOpen}
+    onExit={returnToPreview} onSave={async completed => {
+      await onComplete(completed)
+      setMessage('Mobility session saved.')
+      returnToPreview()
+    }}/>
+
+  const latest = [...history].sort((a,b) => b.completedAt.localeCompare(a.completedAt)).slice(0,12)
+  const selectedRegions: readonly Region[] = regions ?? routine.regions
+  return <div className="mobility-hub">
+    <header className="welcome-row"><div><h1>Mobility<span>.</span></h1><p className="lead">Choose a routine for how you want to move today.</p></div>
+      {onReturn && <button className="secondary-button" onClick={onReturn}>Return to workout</button>}
+    </header>
+    <div className="mobility-routine-grid" aria-label="Mobility routines">
+      {routineIds.map(id => {
+        const Icon = routineIcons[id]
+        const done = history.some(entry => entry.type === id && entry.day === localDay())
+        return <button type="button" key={id} className="mobility-routine-card" aria-pressed={type === id}
+          aria-label={mobilityRoutines[id].name} aria-describedby={`mobility-description-${id}`}
+          onClick={() => {
+            setType(id); setMinutes(mobilityRoutines[id].minutes); setRegions(undefined); setMode(''); setMessage('')
+            requestAnimationFrame(() => summary.current?.focus())
+          }}>
+          <Icon size={19} aria-hidden="true"/>
+          <strong>{mobilityRoutines[id].name}</strong>
+          <span id={`mobility-description-${id}`}>{mobilityRoutines[id].description}</span>
+          {done && <small><Check size={13}/> Completed today</small>}
+        </button>
+      })}
+    </div>
+    <section className="settings-section mobility-detail" aria-labelledby="mobility-selection">
+      <div className="mobility-detail-header">
+        <div><h2 id="mobility-selection" ref={summary} tabIndex={-1}>{routine.name}</h2>
+          <p className="mobility-estimate"><Clock3 size={15}/>{preview.minutes} min · {preview.steps.length} movements</p></div>
+        <button className="primary-button" disabled={!preview.steps.length} onClick={() => { setMessage(''); setSession(preview) }}>Start session</button>
+      </div>
+      {type === 'evening' && <p>{preview.preparationSeconds ? 'This session starts with easy movement.' : 'If you’re cold, move easily before you start.'} Keep each stretch gentle.</p>}
+      {scheduled?.kind === 'strength' && scheduled.exercises.length > 0 && <p>Today’s workout is {scheduled.title}. Choose “Before training” for dynamic preparation.</p>}
+      {message && <p role="status">{message}</p>}
+      {!preview.steps.length && <p role="status">No reviewed movements match these settings. Try clearing a filter or choosing another routine.</p>}
+      {!!preview.uncovered.length && <p className="mobility-gap">No compatible movement for {preview.uncovered.map(region => regionLabels[region]).join(', ')} in this selection.</p>}
+      <details className="mobility-customize"><summary>Customize session</summary>
+        <div className="mobility-config">
+          <label>Time available<select value={minutes} onChange={e => setMinutes(Number(e.target.value))}>
+            {[...new Set([3,5,8,10,12,15,20,25,mobilityRoutines[type].minutes])].sort((a,b) => a-b).map(value => <option key={value} value={value}>{value} minutes</option>)}
+          </select></label>
+          <label>When<select value={timing} onChange={e => setTiming(e.target.value as MobilityOptions['timing'])}>
+            <option value="standalone">Standalone</option><option value="before">Before training</option><option value="after">After training</option>
+          </select></label>
+          <label>Movement type<select value={mode} onChange={e => setMode(e.target.value as MovementMode | '')}>
+            <option value="">All for this routine</option>
+            {mobilityRoutines[type].modes.map(key => <option value={key} key={key}>{movementModes[key]}</option>)}
+          </select></label>
+        </div>
+        <fieldset><legend>Target regions</legend><div className="mobility-filters">
+          {regionOptions.map(region => <label key={region}>
+            <input type="checkbox" checked={selectedRegions.includes(region)} onChange={e => {
+              setRegions(e.target.checked ? [...selectedRegions,region] : selectedRegions.filter(value => value !== region))
+            }}/>{regionLabels[region]}
+          </label>)}
+        </div><button className="subtle-link" onClick={() => setRegions(undefined)}>Use routine defaults</button></fieldset>
+        <fieldset><legend>Equipment and support for this session</legend><div className="mobility-filters">
+          {supports.map(item => <label key={item}><input type="checkbox" checked={support.includes(item)} onChange={e => setSupport(e.target.checked ? [...support,item] : support.filter(value => value !== item))}/>{supportNames[item]}</label>)}
+          {equipment.map(item => <label key={item}><input type="checkbox" checked={!removedEquipment.includes(item)}
+            onChange={e => setRemovedEquipment(e.target.checked ? removedEquipment.filter(value => value !== item) : [...removedEquipment,item])}/>{equipmentOptions.find(option => option.id === item)?.label}</label>)}
+        </div></fieldset>
+      </details>
+      <details className="mobility-customize"><summary>Preview movements</summary>
+        <ol className="mobility-steps">
+          {preview.steps.map(step => <li key={step.exercise.id}>
+            <button className="subtle-link" onClick={() => onOpen(step.exercise.id)}>{step.exercise.name}</button>
+            <small>{movementModes[step.mode]} · {stepLabel(step)}{step.support ? ` · ${supportNames[step.support]}` : ''}</small>
+            <details><summary>Exercise preferences</summary><ExerciseActions exercise={step.exercise} prefs={prefs} logs={logs} onSave={onSavePreferences}/></details>
+          </li>)}
+        </ol>
+      </details>
+    </section>
+    <section className="settings-section mobility-history" aria-labelledby="mobility-history">
+      <h2 id="mobility-history">Session history</h2>
+      {latest.length ? <ul>{latest.map(entry => <li key={entry.id}>
+        <div><strong>{mobilityRoutines[entry.type]?.name ?? 'Mobility session'}</strong>
+          <span>{entry.minutes} min · {entry.exerciseIds.length} movements{entry.feedback ? ` · ${entry.feedback}` : ''}</span></div>
+        <time dateTime={entry.day}>{new Date(entry.day + 'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</time>
+      </li>)}</ul> : <p>Your completed routines will appear here.</p>}
+    </section>
+  </div>
+}
+
+function GuidedMobility({ session, options, prefs, logs, onOpen, onExit, onSave }: {
+  session: MobilitySession; options: MobilityOptions; prefs: TrainingPreferences; logs: WorkoutLog[]
+  onOpen: Props['onOpen']; onExit: () => void; onSave: Props['onComplete']
+}) {
+  const [queue, setQueue] = useState(session.steps)
+  const [completed, setCompleted] = useState<MobilityStep[]>([])
+  const [index, setIndex] = useState(session.preparationSeconds ? -1 : 0)
+  const [prepared, setPrepared] = useState(false)
+  const [side, setSide] = useState(0)
+  const [left, setLeft] = useState(session.preparationSeconds || queue[0]?.amount || 0)
+  const [deadline, setDeadline] = useState<number | null>(null)
+  const [feedback, setFeedback] = useState<MobilityFeedback | ''>('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const [changes, setChanges] = useState<Record<string, string>>({})
-  const base = makeMobility(type, length, regions, prefs, logs)
-  const preview: MobilitySession = { ...base, steps: base.steps.flatMap(s => {
-    const change = changes[s.exercise.id]
-    if (change === 'skip') return []
-    if (!change) return [s]
-    const alternative = alternativesFor(s.exercise, prefs, 0, base.steps.map(x => x.exercise.id), logs).find(x => x.id === change)
-    return alternative ? [{ ...s, exercise: alternative }] : [s]
-  }) }
-  preview.minutes = Math.round(preview.steps.reduce((n,s) => n + s.seconds, 0) / 60)
-  const step = session?.steps[index]
+  const heading = useRef<HTMLHeadingElement>(null)
+  const preparing = index < 0
+  const step = queue[index]
+  useEffect(() => { heading.current?.focus() }, [index,step?.exercise.id])
   useEffect(() => {
-    if (!running) return
-    const deadline = Date.now() + remaining * 1000
+    if (deadline === null) return
     const timer = window.setInterval(() => {
-      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
-      setRemaining(left)
-      if (!left) setRunning(false)
-    }, 250)
+      const seconds = Math.max(0,Math.ceil((deadline - Date.now()) / 1000))
+      setLeft(seconds)
+      if (seconds === 0) setDeadline(null)
+    },100)
     return () => window.clearInterval(timer)
-    // A new deadline is created only when resuming or changing steps.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, index])
-  const start = () => {
-    if (!preview.steps.length) return
-    setSession(preview); setIndex(0); setRemaining(preview.steps[0]!.seconds); setRunning(false); setMessage('')
+  },[deadline])
+
+  function resetTimer(next?: MobilityStep) {
+    setDeadline(null)
+    setLeft(next?.amount ?? 0)
   }
-  const next = async () => {
-    if (!session) return
-    setRunning(false)
-    const following = session.steps[index + 1]
-    if (following) { setIndex(index + 1); setRemaining(following.seconds); return }
-    setBusy(true)
-    try { await onComplete(session); setSession(null); setMessage('Mobility session saved.') }
-    catch { setMessage('Could not save this session. Please try again.') }
-    finally { setBusy(false) }
+  function advance(skip = false) {
+    if (!step) return
+    if (!skip && step.perSide && side === 0) {
+      setSide(1); resetTimer(step); return
+    }
+    if (!skip) setCompleted(previous => [...previous,step])
+    setSide(0); setIndex(index + 1); resetTimer(queue[index + 1])
   }
-  if (session && step) return <section className="settings-section mobility-session" aria-label="Guided mobility session">
-    <div className="eyebrow">{session.type === 'morning' ? 'MORNING RESET' : 'EVENING UNWIND'} · {index + 1} OF {session.steps.length}</div>
-    <progress value={index} max={session.steps.length} aria-label="Session progress"/>
-    <h2>{step.exercise.name}</h2>
-    <MovementIllustration id={step.exercise.id} name={step.exercise.name}/><p>{step.warmup ? 'Warm up gently before stretching.' : step.exercise.cue}</p>
-    {!step.warmup && <button className="secondary-button" onClick={() => onOpen(step.exercise.id)}>View movement guide</button>}
-    <div className="mobility-timer" role="timer">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2,'0')}</div>
-    <div className="action-fields">
-      <button className="primary-button" disabled={!remaining || busy} onClick={() => setRunning(v => !v)}>{running ? 'Pause timer' : 'Start timer'}</button>
-      <button className="secondary-button" disabled={busy} onClick={() => void next()}>{index + 1 === session.steps.length ? 'Finish & save' : 'Done, next movement'}</button>
-      <button className="secondary-button" disabled={busy} onClick={() => { setRunning(false); setSession(null); setMessage('') }}>Exit session</button>
-    </div>
-    {message && <p role="status">{message}</p>}
+  const save = async () => {
+    if (!completed.length || busy) return
+    setBusy(true); setMessage('')
+    try {
+      await onSave({ ...session, steps:completed,
+        minutes:Math.ceil(((prepared ? session.preparationSeconds ?? 0 : 0) + completed.reduce((seconds,item) => seconds + item.seconds,0)) / 60), feedback:feedback || undefined })
+    } catch { setMessage('Could not save the session. Try again.'); setBusy(false) }
+  }
+  const toggleTimer = () => {
+    if (deadline === null) {
+      setDeadline(Date.now() + left * 1000)
+    } else {
+      setLeft(Math.max(0,Math.ceil((deadline - Date.now()) / 1000)))
+      setDeadline(null)
+    }
+  }
+  const finishPreparation = (done: boolean) => { setPrepared(done); setIndex(0); resetTimer(queue[0]) }
+  const alternatives = step && side === 0 ? mobilityAlternatives(step,{...session,steps:queue},options,prefs,logs) : []
+  return <section className="settings-section mobility-session" aria-label="Guided mobility session">
+    <div className="eyebrow">{mobilityRoutines[session.type].name} · {preparing ? 'Warm-up' : step ? `Step ${index + 1} of ${queue.length}` : 'Review'}</div>
+    <progress value={Math.max(index,0)} max={queue.length} aria-label="Session progress"/>
+    <h2 ref={heading} tabIndex={-1}>{preparing ? 'Easy movement warm-up' : step?.exercise.name ?? 'Session summary'}</h2>
+    {preparing ? <>
+      <p>Walk easily or move gently at a comfortable pace before the stretches.</p>
+      <div className="mobility-timer" role="timer" aria-label="Time remaining">{Math.floor(left / 60)}:{String(left % 60).padStart(2,'0')}</div>
+      {left === 0 && <p role="status">Time is up.</p>}
+      <div className="mobility-controls">
+        <button className="secondary-button" disabled={!left} onClick={toggleTimer}>{deadline === null ? 'Start or resume timer' : 'Pause timer'}</button>
+        <button className="primary-button" onClick={() => finishPreparation(true)}>Finish warm-up</button>
+        <button className="secondary-button" onClick={() => finishPreparation(false)}>Skip warm-up</button>
+        <button className="secondary-button" onClick={onExit}>Exit session</button>
+      </div>
+    </> : step ? <>
+      {!!exerciseFrames(step.exercise.id).length && <MovementIllustration id={step.exercise.id} name={step.exercise.name}/>}
+      <p>{step.exercise.cue}</p>
+      <p><strong>{stepLabel(step)}</strong>{step.perSide && <span role="status"> · Side {side + 1} of 2</span>}{step.support && ` · Use a ${supportNames[step.support].toLowerCase()}`}</p>
+      <button className="secondary-button" onClick={() => {
+        if (deadline !== null) {
+          setLeft(Math.max(0,Math.ceil((deadline - Date.now()) / 1000))); setDeadline(null)
+        }
+        onOpen(step.exercise.id)
+      }}>View movement guide</button>
+      {step.unit === 'seconds' && <div className="mobility-timer" role="timer" aria-label="Time remaining">{Math.floor(left / 60)}:{String(left % 60).padStart(2,'0')}</div>}
+      {step.unit === 'seconds' && left === 0 && <p role="status">Time is up.</p>}
+      <div className="mobility-controls">
+        {step.unit === 'seconds' && <button className="secondary-button" disabled={!left} onClick={toggleTimer}>{deadline === null ? (left < step.amount ? 'Resume timer' : 'Start timer') : 'Pause timer'}</button>}
+        <button className="primary-button" onClick={() => advance()}>{step.perSide && side === 0 ? 'Complete side' : 'Complete movement'}</button>
+        <button className="secondary-button" onClick={() => advance(true)}>Skip movement</button>
+        <button className="secondary-button" onClick={onExit}>Exit session</button>
+      </div>
+      {!!alternatives.length && <label className="mobility-substitution">Substitute movement
+        <select value="" onChange={event => {
+          const alternative = alternatives.find(item => item.exercise.id === event.target.value)
+          if (alternative) { setQueue(queue.map((item,i) => i === index ? alternative : item)); resetTimer(alternative) }
+        }}><option value="">Choose a reviewed alternative</option>
+          {alternatives.map(item => <option key={item.exercise.id} value={item.exercise.id}>{item.exercise.name}</option>)}
+        </select>
+      </label>}
+    </> : <>
+      <p>{completed.length} of {queue.length} movements completed</p>
+      <label className="mobility-substitution">How did it feel? (optional)
+        <select value={feedback} onChange={e => setFeedback(e.target.value as MobilityFeedback | '')}>
+          <option value="">Leave blank</option>{feedbackOptions.map(item => <option key={item} value={item}>{item}</option>)}
+        </select>
+      </label>
+      <div className="mobility-controls">
+        <button className="primary-button" disabled={!completed.length || busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Finish & save'}</button>
+        <button className="secondary-button" disabled={busy} onClick={onExit}>Exit session</button>
+      </div>
+    </>}
+    {message && <p role="alert">{message}</p>}
   </section>
-  return <>
-    <div className="welcome-row"><div><div className="eyebrow">DAILY MOVEMENT</div><h1>Mobility<span>.</span></h1><p className="lead">Independent sessions for training days and rest days.</p></div></div>
-    {onReturn && <button className="secondary-button" onClick={onReturn}>Return to workout</button>}
-    <section className="settings-section action-fields">
-      {!!Object.keys(changes).length && <button className="secondary-button" onClick={() => setChanges({})}>Reset today’s changes</button>}
-      <div className="filter-row">{(['morning','evening'] as const).map(t => <button key={t} className={type === t ? 'selected' : ''} onClick={() => { setType(t); setChanges({}) }}>{t === 'morning' ? 'Morning Reset' : 'Evening Unwind'}</button>)}</div>
-      <p>{type === 'morning' ? 'Gentle dynamic movement and activation.' : 'Gentle warm-up followed by comfortable static stretches.'}</p>
-      <p role="status">{history.some(h => h.type === type && h.day === localDay()) ? 'Completed today' : 'Not completed today'}</p>
-      <label>Session length<select value={length} onChange={e => { setLength(e.target.value as MobilityLength); setChanges({}) }}>
-        <option value="express">Express</option><option value="standard">Standard</option><option value="extended">Extended</option>
-      </select></label>
-      <fieldset><legend>Target regions (all if none selected)</legend>{regionOptions.map(r => <label key={r}><input type="checkbox" checked={regions.includes(r)} onChange={e => { setRegions(v => e.target.checked ? [...v,r] : v.filter(x => x !== r)); setChanges({}) }}/> {r}</label>)}</fieldset>
-      <h2>{preview.minutes} minutes</h2>
-      {preview.steps.map((s,i) => <div key={i} className="suggestion-item"><strong>{s.exercise.name}</strong> · {s.seconds} sec
-        {!s.warmup && <><button className="subtle-link" onClick={() => onOpen(s.exercise.id)}> View guide</button>
-          <details><summary>Adapt for today</summary>
-            <button className="secondary-button" onClick={() => setChanges(v => ({ ...v, [s.exercise.id]: 'skip' }))}>Skip today</button>
-            <label>Replace today<select value="" onChange={e => setChanges(v => ({ ...v, [s.exercise.id]: e.target.value }))}>
-              <option value="">Choose a compatible movement</option>{alternativesFor(s.exercise, prefs, 0, preview.steps.map(x => x.exercise.id), logs).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-            </select></label>
-            <ExerciseActions exercise={s.exercise} prefs={prefs} logs={logs} onSave={onSavePreferences}/>
-          </details></>}
-      </div>)}
-      {!preview.steps.length && <p>No compatible movements are available with your current preferences.</p>}
-      <button className="primary-button" disabled={!preview.steps.some(s => !s.warmup)} onClick={start}>Start session</button>
-      {message && <p role="status">{message}</p>}
-    </section>
-  </>
 }
 
 export async function saveMobilityCloud(session: MobilitySession): Promise<MobilityLog> {
@@ -105,10 +258,12 @@ export async function saveMobilityCloud(session: MobilitySession): Promise<Mobil
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) throw new Error('Sign in to save')
   const completedAt = new Date().toISOString()
+  const day = localDay(new Date(completedAt))
+  const exerciseIds = session.steps.map(step => step.exercise.id)
   const { data, error } = await supabase.from('mobility_sessions').upsert({
-    user_id: user.id, session_type: session.type, local_day: localDay(), duration: session.minutes,
-    regions: session.regions, exercise_ids: session.steps.map(s => s.exercise.id), completed_at: completedAt
-  }, { onConflict: 'user_id,session_type,local_day' }).select('id').single()
+    user_id:user.id, session_type:session.type, local_day:day, duration:session.minutes,
+    regions:session.regions, exercise_ids:exerciseIds, completed_at:completedAt, ...(session.feedback ? {feedback:session.feedback} : {}),
+  },{onConflict:'user_id,session_type,local_day'}).select('id').single()
   if (error) throw error
-  return { id: data.id, type: session.type, day: localDay(), minutes: session.minutes, regions: session.regions, exerciseIds: session.steps.map(s => s.exercise.id), completedAt }
+  return {id:data.id,type:session.type,day,minutes:session.minutes,regions:session.regions,exerciseIds,completedAt,feedback:session.feedback}
 }

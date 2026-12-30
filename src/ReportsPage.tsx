@@ -4,6 +4,8 @@ import { PlayerAvatar } from './Avatar'
 import { normalizeAvatarId, type AvatarId } from './avatars'
 import { gameProgress } from './game'
 import type { FamilyMember, WorkoutLog } from './domain'
+import { TrainingRangeControl, TrainingSummary, useTrainingReport, type ReportingData } from './TrainingProgress'
+import { inRange, type DateRange } from './trainingMetrics'
 import { supabase } from './lib/supabase'
 
 interface DayActivity { day: string; xp: number }
@@ -32,8 +34,8 @@ function recentDays() {
     return { key: localDay(date), label: date.toLocaleDateString('en-US', { weekday: 'short' }) }
   })
 }
-function ReportCard({ name, avatarId, sessions, progress, self, activeDays, children }: {
-  name: string; avatarId?: AvatarId | null; sessions: number; progress: ReturnType<typeof gameProgress>; self: boolean; activeDays: string[]; children?: React.ReactNode
+function ReportCard({ name, avatarId, sessions, progress, self, activeDays, range, children }: {
+  name: string; avatarId?: AvatarId | null; sessions: number; progress: ReturnType<typeof gameProgress>; self: boolean; activeDays: string[]; range?: DateRange; children?: React.ReactNode
 }) {
   const initials = name.trim().split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase()
   return <article className="report-card">
@@ -43,8 +45,9 @@ function ReportCard({ name, avatarId, sessions, progress, self, activeDays, chil
     <div className="report-stats">
       <div><strong><Flame size={17}/> {progress.streak}</strong><span>Current streak</span></div>
       <div><strong>{progress.bestStreak}</strong><span>Best streak</span></div>
-      <div><strong>{sessions}</strong><span>Sessions</span></div>
+      <div><strong>{sessions}</strong><span>Lifetime sessions</span></div>
     </div>
+    {range && <p>{new Set(activeDays.filter(day=>inRange(day,range))).size} active days in the selected range</p>}
     <div className="report-level"><span>Level {progress.level} · {progress.rank}</span><strong>{progress.xp} XP</strong></div>
     <div className="xp-track"><i style={{ width: `${Math.min(100, progress.levelXp / progress.needed * 100)}%` }}/></div>
     <div className="report-week"><span className="eyebrow">LAST 7 DAYS</span>
@@ -56,9 +59,10 @@ function ReportCard({ name, avatarId, sessions, progress, self, activeDays, chil
   </article>
 }
 
-export function ReportsPage({ member, avatarId, logs, cloud }: {
-  member: FamilyMember; avatarId?: AvatarId | null; logs: WorkoutLog[]; cloud: boolean
+export function ReportsPage({ member, avatarId, logs, cloud, training, onTraining }: {
+  member: FamilyMember; avatarId?: AvatarId | null; logs: WorkoutLog[]; cloud: boolean; training:ReportingData; onTraining:()=>void
 }) {
+  const {today,range,metrics} = useTrainingReport(training,member.id)
   const [reports, setReports] = useState<PlayerReport[]>([])
   const [uid, setUid] = useState('')
   const [loading, setLoading] = useState(cloud)
@@ -105,8 +109,14 @@ export function ReportsPage({ member, avatarId, logs, cloud }: {
     catch { setMessage('Select and copy the code shown below.') }
   }
   return <>
-    <div className="welcome-row"><div><div className="eyebrow">PLAYER NETWORK</div><h1>Reports<span>.</span></h1><p className="lead">Your streak and progress, alongside your friends.</p></div>
+    <div className="welcome-row"><div><div className="eyebrow">PLAYER NETWORK</div><h1>Reports<span>.</span></h1><p className="lead">Your private training report and shared player activity.</p></div>
       {cloud && <button className="secondary-button" disabled={loading} onClick={() => void reload()}><RefreshCw size={15}/> Refresh</button>}</div>
+    <div className="training-progress">
+      <TrainingRangeControl period={training.period} today={today} onChange={training.onPeriod}/>
+      {!range ? <p role="status">Choose an ordered date range ending today or earlier, up to 366 days.</p>
+        : metrics ? <TrainingSummary metrics={metrics} range={range} onOpen={onTraining}/>
+        : <p role="status">Waiting for your private training history.</p>}
+    </div>
     {cloud ? <section className="settings-section friend-controls">
       <div className="eyebrow">FRIENDS</div><h2>Connect with a friend</h2>
       <p>Share an invite code or enter one from a friend. Accepted friends can see your streak, level, XP and session count.</p>
@@ -119,16 +129,16 @@ export function ReportsPage({ member, avatarId, logs, cloud }: {
     </section> : <div className="family-note"><UserPlus size={18}/><span>Sign in with Supabase configured to connect with friends. Local mode shows your own report.</span></div>}
     {error && <p role="alert" className="appearance-error">Could not update reports: {error}. If this is a new setup, apply the individual friends migration.</p>}
     {message && <p role="status">{message}</p>}
-    <div className="section-title"><div><div className="eyebrow">SHARED PROGRESS</div><h2>Player reports</h2></div></div>
+    <div className="section-title"><div><div className="eyebrow">SHARED GAME ACTIVITY</div><h2>Player activity</h2></div></div>
     {loading ? <p>Loading reports…</p> : cloud && reports.length ? <div className="report-grid">
       {[...reports].sort((a,b) => Number(b.account_id === uid) - Number(a.account_id === uid)).map(report => <ReportCard key={report.account_id}
         name={report.display_name} avatarId={normalizeAvatarId(report.avatar_id)} sessions={Number(report.sessions)}
-        progress={reportProgress(Array.isArray(report.activity) ? report.activity : [])} activeDays={(Array.isArray(report.activity) ? report.activity : []).map(d => d.day)} self={report.account_id === uid}>
+        progress={reportProgress(Array.isArray(report.activity) ? report.activity : [])} activeDays={(Array.isArray(report.activity) ? report.activity : []).map(d => d.day)} self={report.account_id === uid} range={range}>
         {report.account_id !== uid && <div className="report-actions">{removing === report.account_id
           ? <><span>Remove this friend?</span><button className="secondary-button" disabled={busy} onClick={() => setRemoving('')}>Cancel</button>
             <button className="secondary-button" disabled={busy} onClick={() => void action('remove', report.account_id)}>Remove</button></>
           : <button className="text-link" onClick={() => setRemoving(report.account_id)}><UserMinus size={15}/> Remove friend</button>}</div>}
       </ReportCard>)}
-    </div> : <div className="report-grid"><ReportCard name={member.name} avatarId={avatarId} sessions={logs.length} progress={gameProgress(logs)} activeDays={logs.map(log => localDay(new Date(log.completedAt)))} self/></div>}
+    </div> : <div className="report-grid"><ReportCard name={member.name} avatarId={avatarId} sessions={logs.length} progress={gameProgress(logs)} activeDays={logs.map(log => localDay(new Date(log.completedAt)))} range={range} self/></div>}
   </>
 }

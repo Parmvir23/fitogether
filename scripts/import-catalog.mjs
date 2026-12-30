@@ -79,14 +79,22 @@ function add(id, local, artId, demo) {
   const max = Math.max(...muscles.map(m=>m.share))
   const primary = art?.muscles.primary ?? muscles.filter(m=>m.share===max).map(m=>m.name)
   const secondary = art?.muscles.secondary ?? muscles.filter(m=>m.share!==max).map(m=>m.name)
-  const eligible = local?.eligible ?? false
+  const eligible = Boolean(local?.eligible && local.trackingUnit && (art?.level || local.difficulty) && (art?.movementPattern || local.pattern))
+  const sources = [
+    ...(art ? [{ provider:'open-exercise-illustrations', id:art.id, role:'illustration', revision, license:'CC0-1.0', licenseFile:'public/exercises/movement-sequences/LICENSE' }] : []),
+    ...(asset ? [{ provider:'talktofit-3d-exercises', id:demo, role:'animation', revision:inventory.revision, license:'MIT', licenseFile:'src/third-party/talktofit/LICENSE' }] : []),
+  ]
+  const guidanceSource = local || rules.steps[demo] ? { provider:'fitogether', id:local?.id ?? demo } : null
+  if (guidanceSource) sources.push({ provider:'fitogether', id:guidanceSource.id, role:'guidance', revision:null, license:null, licenseFile:null })
   catalog.push({
     id, name, normalizedName:normalize(name), aliases, equipment, primary, secondary,
     category:art?.category ?? asset?.category ?? local.kind, region:null,
-    movementPattern:art?.movementPattern ?? null, difficulty:art?.level ?? null,
+    movementPattern:art?.movementPattern ?? local?.pattern ?? null, difficulty:art?.level ?? null,
     impact:art?.impact ?? null, unilateral:art?.unilateral ?? null,
+    trackingType:local?.trackingUnit ?? null, sources, guidanceSource,
     art:art ? { id:art.id, frames:art.frames } : null, demo:demo ?? null,
-    local, steps:rules.steps[demo] ?? null, eligible, review:eligible?'curated':'browse',
+    local, steps:rules.steps[demo] ?? null, eligible,
+    review:eligible?'curated':local?'needs-review':'imported',
   })
 }
 for (const seed of seeds) {
@@ -102,6 +110,17 @@ const summary = {
   revision, demoRevision:inventory.revision, sourceRows:exercises.length, illustrations:selected.length, animations:clips.length,
   overlaps:catalog.filter(e=>e.art && e.demo).length, canonical:catalog.length, eligible:catalog.filter(e=>e.eligible).length,
   frames:files.size, illustrationBytes:[...files.values()].reduce((n,b)=>n+b.length,0), demoBytes:inventory.bytes,
+  sourceRecords:{ illustrations:catalog.filter(e=>e.sources.some(s=>s.provider==='open-exercise-illustrations')).length,
+    animations:catalog.filter(e=>e.sources.some(s=>s.provider==='talktofit-3d-exercises')).length,
+    fitogetherGuidance:catalog.filter(e=>e.guidanceSource).length },
+  missingMetadata:Object.fromEntries(['movementPattern','difficulty','impact','trackingType'].map(field=>[field,catalog.filter(e=>e[field]==null).length])),
+  reviewStatus:{ curated:catalog.filter(e=>e.review==='curated').length,
+    needsReview:catalog.filter(e=>e.review==='needs-review').length, imported:catalog.filter(e=>e.review==='imported').length },
+  workoutReadiness:{ eligible:catalog.filter(e=>e.eligible).length,
+    missingMovementPattern:catalog.filter(e=>e.eligible&&!e.movementPattern).length,
+    missingDifficulty:catalog.filter(e=>e.eligible&&!e.difficulty).length,
+    missingTrackingType:catalog.filter(e=>e.eligible&&!e.trackingType).length,
+    missingSource:catalog.filter(e=>e.eligible&&!e.sources.length).length },
 }
 log(summary)
 const excluded = exercises.filter(e=>!usedImages.has(e.id)).map(({id,equipment})=>({id,equipment}))

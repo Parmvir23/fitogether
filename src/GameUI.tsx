@@ -18,13 +18,13 @@ export function QuestHero({ plan, stage, completed, reward, onStart, onProgress,
       <h2>{plan?.title ?? 'Recovery day'}</h2>
       <p>{plan?.focus ?? 'Take a comfortable rest day.'}</p>
       <div className="quest-meta">
-        <span><Activity size={15}/> {plan?.duration ?? 15} min</span>
+        {plan && <span><Activity size={15}/> {plan.duration} min</span>}
         <span><Dumbbell size={15}/> {plan?.exercises.length ?? 0} movements</span>
-        <span><Zap size={15}/> {completed ? 'Quest logged' : reward > 0 ? `+${reward} XP` : 'Daily XP earned'}</span>
+        <span><Zap size={15}/> {completed ? 'Quest logged' : reward > 0 ? `+${reward} XP` : plan ? 'Daily XP earned' : 'Rest day'}</span>
       </div>
-      <button className="quest-start" onClick={completed ? onProgress : onStart}>
+      {plan && <button className="quest-start" onClick={completed ? onProgress : onStart}>
         {completed ? <><Check size={17}/> Quest complete</> : <><Play size={16} fill="currentColor"/> Start quest</>}
-      </button>
+      </button>}
       <span className="quest-stage">Training stage {stage + 1} / 4</span>
     </div>
     <button className="avatar-change" onClick={onChooseAvatar}>{avatar ? 'Change avatar' : 'Choose avatar'}</button>

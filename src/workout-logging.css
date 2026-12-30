@@ -1,0 +1,26 @@
+.workout-logger .guided-progress progress { width:100%; accent-color:var(--green); }
+.workout-logger h3 { margin:0 0 8px; }
+.logging-target { display:flex; gap:12px; align-items:center; margin-bottom:10px; }
+.logging-target p { margin:3px 0; font-size:.88rem; }
+.logging-thumbnail { flex:none; width:68px; height:60px; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--paper); overflow:hidden; cursor:pointer; }
+.logging-thumbnail img { width:100%; max-height:56px; object-fit:contain; }
+.logging-fieldset { padding:0; margin:0; min-width:0; border:0; }
+.set-toolbar,.set-pills,.logging-rest { display:flex; flex-wrap:wrap; align-items:center; gap:7px 9px; }
+.set-toolbar { margin:8px 0; }
+.set-toolbar h4 { margin:0 auto 0 0; }
+.set-pills button { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:8px 10px; cursor:pointer; }
+.set-pills button[aria-pressed=true] { border-color:#9a7ced; background:color-mix(in srgb,#9a7ced 20%,var(--paper)); }
+.set-inputs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:9px 0; }
+.set-inputs label,.set-feedback label { display:grid; gap:4px; min-width:0; font-size:.85rem; }
+.set-inputs input,.set-inputs select,.set-feedback select { width:100%; min-width:0; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:8px; font-size:16px; }
+.set-feedback { margin:5px 0; padding:6px 0; }
+.set-feedback summary { cursor:pointer; }
+.logging-rest { padding:7px 16px; background:var(--paper); border-top:1px solid var(--line); }
+.logging-rest [role=timer] { margin-right:auto; font-variant-numeric:tabular-nums; }
+@media(max-width:600px) {
+  .set-inputs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .workout-logger .guided-footer button { flex:1; }
+}
+.logging-movement-list { padding-inline-start:18px; }
+.logging-movement-list.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; }
+.logging-movement-list.cards li { padding:6px; border:1px solid var(--line); border-radius:8px; list-style-position:inside; }
