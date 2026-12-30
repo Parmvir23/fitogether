@@ -1,0 +1,315 @@
+{
+  "equipment": {
+    "dumbbell": "Dumbbells",
+    "bench": "Bench",
+    "band": "Resistance bands",
+    "mini-band": "Mini band",
+    "plyo-box": "Platform",
+    "step": "Platform",
+    "wall": "Wall",
+    "kettlebell": "Kettlebells"
+  },
+  "local": {
+    "front-plank": "plank",
+    "standing-calf-stretch": "wall-calf-stretch",
+    "single-leg-bridge": "single-leg-glute-bridge",
+    "shoulder-taps": "plank-shoulder-tap",
+    "shoulder-circles": null,
+    "figure-four-stretch": "figure-four-stretch",
+    "child-pose": "childs-pose",
+    "dumbbell-hammer-curl": "hammer-curls",
+    "dumbbell-curl": "biceps-curl",
+    "band-curl": "band-bicep-curl",
+    "dumbbell-lateral-raise": "lateral-raises",
+    "single-leg-rdl": "single-leg-romanian-deadlift",
+    "band-squat": null
+  },
+  "pairs": {
+    "archer-push-up": "archer-push-up",
+    "band-lateral-raise": "band-lateral-raise",
+    "band-overhead-press": "band-overhead-press",
+    "bear-crawl": "bear-crawl",
+    "bird-dog": "bird-dog",
+    "bodyweight-squat": "bodyweight-squat",
+    "box-jump": "box-jump",
+    "broad-jump": "broad-jump",
+    "copenhagen-plank": "copenhagen-plank",
+    "cossack-squat": "cossack-squat",
+    "cross-body-hammer-curl": "cross-body-hammer-curl",
+    "crunches": "crunches",
+    "dead-bug": "dead-bug",
+    "decline-push-up": "decline-push-up",
+    "dumbbell-deadlift": "dumbbell-deadlift",
+    "dumbbell-pullover": "dumbbell-pullover",
+    "dumbbell-push-press": "dumbbell-push-press",
+    "dumbbell-reverse-lunge": "dumbbell-reverse-lunge",
+    "dumbbell-shrug": "dumbbell-shrug",
+    "dumbbell-side-bend": "dumbbell-side-bend",
+    "dumbbell-squat": "dumbbell-squat",
+    "dumbbell-thruster": "dumbbell-thruster",
+    "dumbbell-upright-row": "dumbbell-upright-row",
+    "dumbbell-wrist-curl": "dumbbell-wrist-curl",
+    "fire-hydrants": "fire-hydrants",
+    "glute-bridge": "glute-bridge",
+    "hollow-body-hold": "hollow-body-hold",
+    "incline-push-up": "incline-push-up",
+    "kettlebell-goblet-squat": "kettlebell-goblet-squat",
+    "kettlebell-romanian-deadlift": "kettlebell-romanian-deadlift",
+    "kettlebell-sumo-deadlift": "kettlebell-sumo-deadlift",
+    "kettlebell-swing": "kettlebell-swing",
+    "kettlebell-windmill": "kettlebell-windmill",
+    "pike-push-up": "pike-push-up",
+    "pistol-squat": "pistol-squat",
+    "push-up": "push-up",
+    "reverse-crunch": "reverse-crunch",
+    "seated-calf-raise": "seated-calf-raise",
+    "seated-dumbbell-curl": "seated-dumbbell-curl",
+    "shadow-boxing": "shadow-boxing",
+    "single-leg-glute-bridge": "single-leg-glute-bridge",
+    "sissy-squat": "sissy-squat",
+    "sit-up": "sit-up",
+    "tuck-jump": "tuck-jump",
+    "v-up": "v-up",
+    "wall-sit": "wall-sit",
+    "wide-push-up": "wide-push-up",
+    "zottman-curl": "zottman-curl",
+    "arm-circles": "arm-circles-front-back",
+    "band-bicep-curl": "band-curl",
+    "band-dislocates": "band-shoulder-dislocates",
+    "bench-dip": "bench-dips",
+    "biceps-curl": "dumbbell-curl",
+    "bicycle-crunch": "bicycle-crunches",
+    "box-squat": "bodyweight-box-squat",
+    "bulgarian-split-squat": "dumbbell-bulgarian-split-squat",
+    "burpees": "burpee",
+    "cat-cow": "cat-camel",
+    "concentration-curl": "dumbbell-concentration-curl",
+    "diamond-push-up": "diamond-push-ups",
+    "donkey-kicks": "quadruped-bent-knee-hip-extension",
+    "dragon-flag": "bench-dragon-flag",
+    "dumbbell-chest-press": "dumbbell-bench-press",
+    "dumbbell-floor-press": "floor-press",
+    "dumbbell-fly": "dumbbell-chest-fly",
+    "dumbbell-reverse-wrist-curl": "dumbbell-wrist-extension",
+    "dumbbell-row": "dumbbell-single-arm-row",
+    "dumbbell-skull-crusher": "dumbbell-skullcrusher",
+    "farmers-walk": "dumbbell-farmer-carry",
+    "frog-pumps": "frog-pump",
+    "front-raises": "dumbbell-front-raise",
+    "goblet-squat": "dumbbell-goblet-squat",
+    "hammer-curls": "dumbbell-hammer-curl",
+    "high-knees": "high-knees-running",
+    "jump-squat": "jump-squats",
+    "jumping-jacks": "jumping-jack",
+    "kettlebell-row": "kettlebell-single-arm-row",
+    "knee-push-up": "bodyweight-knee-push-ups",
+    "lateral-raises": "dumbbell-lateral-raise",
+    "leg-raises": "lying-straight-leg-raise",
+    "mountain-climbers": "mountain-climber",
+    "plank": "front-plank-on-elbows",
+    "rear-delt-fly": "dumbbell-rear-delt-fly",
+    "reverse-lunge": "bodyweight-reverse-lunge",
+    "russian-twists": "bodyweight-russian-twist",
+    "side-plank": "elbow-side-plank",
+    "single-arm-overhead-press": "single-arm-dumbbell-overhead-press",
+    "squat-thrust": "squat-thrusts",
+    "step-ups": "bodyweight-step-up",
+    "suitcase-carry": "dumbbell-suitcase-carry",
+    "superman": "supermans",
+    "thoracic-rotations": "quadruped-thoracic-rotation",
+    "turkish-get-up": "kettlebell-turkish-get-up",
+    "wall-tibialis-raise": "tibialis-raise",
+    "bodyweight-good-mornings": "hip-hinge-drill",
+    "single-leg-romanian-deadlift": "single-leg-dumbbell-romanian-deadlift",
+    "side-lying-leg-raise": "bodyweight-hip-abduction",
+    "kettlebell-press": "single-arm-kettlebell-military-press-to-side",
+    "squat-to-stand": "bodyweight-squat-to-stand",
+    "banded-glute-bridge": "band-glute-bridge",
+    "scap-push-ups": "push-up-plus"
+  },
+  "setup": {
+    "bodyweight-hip-thrust": [
+      "Bench"
+    ],
+    "reverse-hyperextension": [
+      "Bench"
+    ],
+    "dumbbell-wrist-curl": [
+      "Bench"
+    ],
+    "dumbbell-reverse-wrist-curl": [
+      "Bench"
+    ],
+    "kettlebell-row": [
+      "Bench"
+    ],
+    "neck-extension": [
+      "Bench"
+    ],
+    "wall-tibialis-raise": [
+      "Wall"
+    ],
+    "band-external-rotation": [
+      "Band anchor"
+    ],
+    "band-chest-press": [
+      "Band anchor"
+    ],
+    "band-lat-pulldown": [
+      "Band anchor"
+    ],
+    "band-pallof-press": [
+      "Band anchor"
+    ],
+    "band-leg-extension": [
+      "Bench",
+      "Band anchor"
+    ],
+    "band-glute-kickback": [
+      "Band anchor"
+    ],
+    "band-lying-leg-curl": [
+      "Band anchor"
+    ],
+    "band-internal-rotation": [
+      "Band anchor"
+    ],
+    "band-tricep-pushdown": [
+      "Band anchor"
+    ],
+    "band-ankle-dorsiflexion": [
+      "Band anchor"
+    ],
+    "seated-knee-extension": [
+      "Chair"
+    ],
+    "leg-swings": [
+      "Stable support"
+    ],
+    "single-leg-calf-raise": [
+      "Stable support"
+    ]
+  },
+  "names": {
+    "oei-band-squat": "Mini-band squat above knees",
+    "ttf-band-row": "Standing bent-over band row",
+    "ttf-band-external-rotation": "Two-arm band external rotation",
+    "ttf-kettlebell-row": "Bent-over kettlebell row",
+    "ttf-bulgarian-split-squat": "Bodyweight Bulgarian split squat",
+    "oei-arnold-press": "Seated Arnold press",
+    "ttf-arnold-press": "Standing Arnold press",
+    "oei-seated-hamstring-stretch": "Floor-seated hamstring stretch"
+  },
+  "localEquipment": {
+    "fast-chair-stand": [
+      "Chair"
+    ],
+    "box-squat": [
+      "Chair"
+    ],
+    "supported-calf-raise": [
+      "Stable support"
+    ],
+    "tandem-stance": [
+      "Stable support"
+    ],
+    "single-leg-balance": [
+      "Stable support"
+    ],
+    "balance-reach": [
+      "Stable support"
+    ],
+    "hamstring-stretch": [
+      "Chair"
+    ],
+    "calf-raises": [
+      "Stable support"
+    ],
+    "step-down": [
+      "Stable support"
+    ]
+  },
+  "localClips": {
+    "open-book": "open-book-rotation",
+    "hip-transitions": "90-90-hip-switches",
+    "seated-ankle-circles": "seated-ankle-circles",
+    "seated-shoulder-rolls-scapular-retraction": "seated-shoulder-rolls-scapular-retraction",
+    "hand-plank": "hand-plank",
+    "band-squat": "band-squat"
+  },
+  "steps": {
+    "seated-chin-tuck-neck-retraction": [
+      "Sit upright on a stable bench and look ahead.",
+      "Draw your chin straight back, then return to the starting position."
+    ],
+    "seated-pelvic-tilt-anterior-posterior": [
+      "Sit with your feet planted and hands resting on your thighs.",
+      "Gently tilt your pelvis forward and back while keeping your feet still."
+    ],
+    "seated-thoracic-extension-chest-opener": [
+      "Sit upright and plant both feet.",
+      "Lift your chest gently through your upper back, then return to neutral."
+    ],
+    "seated-lateral-neck-flexion-hold": [
+      "Sit tall and relax your shoulders.",
+      "Tilt one ear toward the same shoulder without pulling on your head. Return to center and repeat on the other side."
+    ],
+    "heel-and-toe-walks": [
+      "Start on a clear level path.",
+      "Take short steps on your heels with your toes raised, then take short steps on the balls of your feet."
+    ],
+    "walking-knee-hugs": [
+      "Stand tall and lift one knee toward your chest.",
+      "Bring your hands around the lifted leg, release and step forward. Alternate legs."
+    ],
+    "single-leg-balance": [
+      "Stand tall and shift your weight onto one foot.",
+      "Lift the other foot clear of the floor and hold, then lower and switch sides. This variation is unsupported."
+    ],
+    "single-leg-balance-reach": [
+      "Balance on one foot and soften the standing knee.",
+      "Reach the free foot away and return with control. Repeat on the opposite side. This variation is unsupported."
+    ],
+    "frog-rock-backs": [
+      "Start on hands and knees and widen your knees within a comfortable range.",
+      "Shift your hips back slowly, then return to the starting position."
+    ],
+    "half-kneeling-hip-flexor-rock": [
+      "Start with one knee on a mat and the other foot flat in front.",
+      "Keep your torso upright as you rock forward and back. Switch sides."
+    ],
+    "shadow-boxing": [
+      "Take a staggered stance and bring your hands up to guard.",
+      "Punch into open space, returning each hand to guard before the next punch."
+    ],
+    "high-knees-running": [
+      "Stand tall with room to move.",
+      "Alternate lifting your knees in a running rhythm, swinging the opposite arm forward."
+    ],
+    "pogo-hops": [
+      "Stand with feet parallel.",
+      "Make small two-foot hops using the ankles and land lightly between hops."
+    ],
+    "skater-bound": [
+      "Start with weight on one leg.",
+      "Bound sideways onto the other foot and steady yourself before reversing direction."
+    ],
+    "kettlebell-suitcase-carry": [
+      "Hold a kettlebell at one side.",
+      "Walk upright with level shoulders. Set the bell down and repeat on the other side."
+    ],
+    "kettlebell-farmers-carry": [
+      "Stand with one kettlebell in each hand.",
+      "Walk forward with the bells beside you, keeping your torso upright."
+    ],
+    "bodyweight-squat-to-stand": [
+      "Bend forward and lower your hips into a comfortable squat.",
+      "Lift your chest and extend your legs to return to standing."
+    ]
+  },
+  "equipmentOverrides": {
+    "band-squat": [
+      "Mini band"
+    ]
+  }
+}

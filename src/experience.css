@@ -144,14 +144,14 @@ details summary { cursor: pointer; }
 .suggestion-item details { margin-top: 8px; }
 .mobility-timer { font-variant-numeric: tabular-nums; font-size: clamp(42px,12vw,80px); font-weight: 700; text-align: center; padding: 20px; }
 .mobility-session progress { width: 100%; accent-color: var(--green); margin: 12px 0; }
-.pose-pair { display: flex; width: 100%; align-items: center; justify-content: center; gap: 5px; background: #e9eef5; color: #394b62; padding: 5px; border-radius: 8px; }
+.pose-pair { display: flex; width: 100%; align-items: center; gap: 5px; background: #0b0d10; color: #eee; padding: 5px; border-radius: 8px; }
 .pose-pair > span { display: grid; min-width: 0; flex: 1; text-align: center; }
-.pose-pair svg { display: block; width: 100%; height: auto; }
+.pose-pair > span > img { position: static; display: block; width: 100%; height: auto; object-fit: contain; padding: 0; filter: none; }
 .pose-pair small { font-size: 11px; }
 .reference-art { display: grid; place-items: center; min-height: 90px; color: var(--muted); }
 .guided-demo .pose-pair { max-width: 560px; margin: auto; }
 .movement-overview.list .pose-pair { width: 65px; flex: none; }
-.movement-overview.list .pose-pair > span:last-child, .movement-overview.list .pose-pair small { display: none; }
+.movement-overview.list .pose-pair small { display: none; }
 @media (max-width: 600px) {
   .daily-mobility { grid-template-columns: 1fr; gap: 8px; }
   .library-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -180,3 +180,8 @@ details summary { cursor: pointer; }
   .avatar-hero .quest-hero-art img { object-position: center top; padding: 4px; }
   .avatar-hero .quest-hero-copy { padding-top: 202px; }
 }
+
+/* Keep a single full-size pose on cards, with both positions in the guide. */
+.exercise-card .exercise-art.guide-art,
+.exercise-card .guide-art .exercise-art-frames { background: #0b0d10; }
+.exercise-card .guide-art .exercise-art-frames img { object-fit: contain; filter: none; padding: 0; }

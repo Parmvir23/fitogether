@@ -10,7 +10,7 @@ export function ExerciseActions({ exercise, prefs, logs, onSave, onSkip }: {
   const [reason, setReason] = useState(rule.reason ?? '')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const options = alternativesFor(exercise, { ...prefs, exerciseRules: { ...prefs.exerciseRules, [exercise.id]: { ...rule, excluded: false } } }, 0, [], logs)
+  const options = alternativesFor(exercise, { ...prefs, exerciseRules: { ...prefs.exerciseRules, [exercise.id]: { ...rule, excluded: false } } }, [], logs)
   const save = async (change: Partial<ExerciseRule>) => {
     setBusy(true); setMessage('')
     try {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './lib/supabase'
-import { localDay, type MobilityLog } from './mobility'
+import { localDay } from './mobility'
 
 type Kind = 'single-leg-balance' | 'ankle-knee-to-wall' | 'chair-stands'
 type Side = 'left' | 'right' | 'both'
@@ -10,7 +10,7 @@ const labels: Record<Kind, string> = {
   'ankle-knee-to-wall': 'Ankle knee-to-wall (cm)',
   'chair-stands': 'Chair stands (reps)',
 }
-export function ProgressBenchmarks({ cloud, member, mobility }: { cloud: boolean; member: string; mobility: MobilityLog[] }) {
+export function ProgressBenchmarks({ cloud, member }: { cloud: boolean; member: string }) {
   const key = 'fitogether-benchmarks-v1:' + member
   const [items, setItems] = useState<Benchmark[]>(() => {
     if (cloud) return []
@@ -53,8 +53,8 @@ export function ProgressBenchmarks({ cloud, member, mobility }: { cloud: boolean
     finally { setBusy(false) }
   }
   return <section className="settings-section action-fields">
-    <h2>Mobility & balance progress</h2>
-    <p>Morning sessions: {mobility.filter(m => m.type === 'morning').length} · Evening sessions: {mobility.filter(m => m.type === 'evening').length}</p>
+    <h2>Mobility and balance benchmarks</h2>
+    <p>Latest measurements across all dates.</p>
     <details><summary>Record a personal benchmark</summary>
       <form className="action-fields" onSubmit={e => void save(e)}>
         <p>Use the same comfortable setup each time. Keep a stable support within reach for balance.</p>

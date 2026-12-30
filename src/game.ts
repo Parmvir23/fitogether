@@ -1,7 +1,9 @@
-import type { WorkoutLog } from './domain'
+import { completedSets } from './workoutPerformance'
+import type { ExerciseKind, WorkoutLog } from './domain'
 
 type QuestKind = 'strength' | 'cardio' | 'mobility' | 'recovery' | 'other'
-export function questKind(id: string): QuestKind {
+export function questKind(id: string, kind?: ExerciseKind): QuestKind {
+  if (kind) return kind === 'balance' ? 'mobility' : kind
   if (id.startsWith('training-')) {
     const day = Number(id.split('-').slice(-1)[0])
     if ([1, 3, 5].includes(day)) return 'strength'
@@ -19,15 +21,15 @@ const xpByKind: Record<QuestKind, number> = { strength: 50, cardio: 45, mobility
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
-export function questXp(id: string) { return xpByKind[questKind(id)] }
-export function availableQuestXp(id: string, logs: WorkoutLog[], now = new Date()) {
+export function questXp(id: string, kind?: ExerciseKind) { return xpByKind[questKind(id,kind)] }
+export function availableQuestXp(id: string, logs: WorkoutLog[], now = new Date(), kind?: ExerciseKind) {
   const today = dayKey(now)
   const earned = logs.reduce((best, log) => {
     const date = new Date(log.completedAt)
     return Number.isFinite(date.getTime()) && date <= now && dayKey(date) === today
-      ? Math.max(best, questXp(log.workoutId)) : best
+      ? Math.max(best, questXp(log.workoutId,log.workoutKind)) : best
   }, 0)
-  return Math.max(0, questXp(id) - earned)
+  return Math.max(0, questXp(id,kind) - earned)
 }
 export interface Achievement {
   id: string
@@ -44,7 +46,7 @@ export function gameProgress(logs: WorkoutLog[], now = new Date()) {
   const days = new Map<string, number>()
   for (const log of valid) {
     const key = dayKey(new Date(log.completedAt))
-    days.set(key, Math.max(days.get(key) ?? 0, questXp(log.workoutId)))
+    days.set(key, Math.max(days.get(key) ?? 0, questXp(log.workoutId,log.workoutKind)))
   }
   const xp = [...days.values()].reduce((a, b) => a + b, 0)
   let level = 1
@@ -72,12 +74,12 @@ export function gameProgress(logs: WorkoutLog[], now = new Date()) {
   if (!days.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1)
   let streak = 0
   while (days.has(dayKey(cursor))) { streak++; cursor.setDate(cursor.getDate() - 1) }
-  const countKind = (kind: QuestKind) => new Set(valid.filter(l => questKind(l.workoutId) === kind).map(l => dayKey(new Date(l.completedAt)))).size
+  const countKind = (kind: QuestKind) => new Set(valid.filter(l => questKind(l.workoutId,l.workoutKind) === kind).map(l => dayKey(new Date(l.completedAt)))).size
   const strength = countKind('strength')
   const cardio = countKind('cardio')
   const mobility = countKind('mobility')
   const recovery = countKind('recovery')
-  const logged = valid.filter(l => l.performance?.some(p => p.sets !== undefined || p.amount !== undefined || p.weight !== undefined)).length
+  const logged = valid.filter(l => l.execution?.movements.some(movement => completedSets(movement).length) || l.performance?.some(p => p.sets !== undefined || p.amount !== undefined || p.weight !== undefined)).length
   const distinctMoves = new Set(valid.flatMap(l => l.exerciseIds ?? [])).size
   const metrics = { days: days.size, strength, cardio, mobility, recovery, streak: bestStreak, logged, moves: distinctMoves, level }
   const milestones: Array<[string, string, string, keyof typeof metrics, number]> = [

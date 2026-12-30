@@ -1,6 +1,22 @@
 import { useState } from 'react'
 import { Check, Circle, Dumbbell, Plus, X } from 'lucide-react'
-import { availableEquipment, equipmentOptions, movementPatterns, type BarAbility, type Equipment, type EquipmentItem, type TrainingPreferences, type TrainingLevel } from './training'
+import { availableEquipment, splitOptions, sessionTypes, type SessionType, type TrainingSplit, equipmentOptions, exerciseLibrary, movementPatterns, validateTrainingProfile, type Equipment, type EquipmentItem, type TrainingGoal, type TrainingLocation, type LimitedArea, type TrainingPreferences, type TrainingLevel } from './training'
+
+import { scheduleSessions, sessionNames } from './sessionPlanning'
+
+const goalOptions: { id: TrainingGoal; label: string }[] = [
+  { id:'strength',label:'Strength' }, { id:'muscle',label:'Muscle development' }, { id:'general',label:'General fitness' },
+  { id:'mobility',label:'Mobility' }, { id:'balance',label:'Balance and coordination' }, { id:'cardio',label:'Cardiovascular fitness' },
+  { id:'healthy-aging',label:'Healthy aging and independence' },
+]
+const dayOptions = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+const areaOptions: { id: LimitedArea; label: string }[] = [
+  { id:'knees',label:'Knees' }, { id:'hips',label:'Hips' }, { id:'back',label:'Back' },
+  { id:'shoulders',label:'Shoulders' }, { id:'ankles',label:'Ankles' }, { id:'wrists',label:'Wrists' },
+]
+const locationOptions: { id: TrainingLocation; label: string }[] = [
+  { id:'home',label:'Home' }, { id:'gym',label:'Gym' }, { id:'outdoors',label:'Outdoors' }, { id:'mixed',label:'Mixed locations' },
+]
 
 export function TrainingSettings({ name, value, age, editable, onSave, stage, setup = false }: {
   name: string
@@ -18,6 +34,7 @@ export function TrainingSettings({ name, value, age, editable, onSave, stage, se
   const [levelReviewed, setLevelReviewed] = useState(!setup)
   const [timeReviewed, setTimeReviewed] = useState(!setup)
   const [bodyweightOnly, setBodyweightOnly] = useState(false)
+  const [excludeChoice, setExcludeChoice] = useState('')
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
   const change = (next: TrainingPreferences) => { setDraft(next); setStatus('') }
@@ -41,22 +58,36 @@ export function TrainingSettings({ name, value, age, editable, onSave, stage, se
     if (parsedAge !== null && (!Number.isInteger(parsedAge) || parsedAge < 18 || parsedAge > 120)) {
       setStatus('Enter an age between 18 and 120, or leave it blank.'); return
     }
+    const profileErrors = validateTrainingProfile(draft)
+    if (profileErrors.length) { setStatus(profileErrors[0]!); return }
     setBusy(true); setStatus('')
     try { await onSave(draft, parsedAge); setStatus('Training preferences saved.') }
     catch (error) { setStatus(error instanceof Error ? error.message : 'Could not save preferences.') }
     finally { setBusy(false) }
   }
   const available = availableEquipment(draft)
+  const setFrequency = (frequency: number) => {
+    const preferred = [...draft.trainingDays]
+    for (const day of [1,3,5,2,4,6,0]) if (preferred.length < frequency && !preferred.includes(day)) preferred.push(day)
+    change({ ...draft, weeklyFrequency: frequency, trainingDays: preferred.slice(0, frequency) })
+  }
+  const toggleTrainingDay = (day: number) => {
+    const trainingDays = draft.trainingDays.includes(day)
+      ? draft.trainingDays.filter(item => item !== day)
+      : draft.trainingDays.length < 5 ? [...draft.trainingDays, day] : draft.trainingDays
+    change({ ...draft, trainingDays, weeklyFrequency: Math.max(1, trainingDays.length) })
+  }
   return <section className={`settings-section training-settings ${setup ? 'setup-form' : ''}`}>
     <div className="eyebrow">{setup ? 'YOUR SETUP CHECKLIST' : `PERSONAL PROGRAM · STAGE ${stage + 1} OF 4`}</div>
     <h2>{setup ? 'Set up your training' : 'Training preferences'}</h2>
-    <p>Set up {name}’s weekly plan. You can change these choices any time.</p>
+    <p>Set up {name}’s individual training profile. Age never determines exercise difficulty.</p>
     {setup && <div className="setup-checklist">
       {[
         { label: 'Age (optional)', done: !!ageInput },
         { label: 'Fitness level', done: levelReviewed },
         { label: 'Equipment', done: !!availableEquipment(draft).length || bodyweightOnly || !!draft.equipmentItems.length },
         { label: 'Session length', done: timeReviewed },
+        { label: 'Training days', done: draft.trainingDays.length === draft.weeklyFrequency },
       ].map(item => <span key={item.label}>{item.done ? <Check size={14}/> : <Circle size={14}/>} {item.label}</span>)}
     </div>}
     {!editable && <p className="auth-message">Only this profile’s signed-in owner can edit its preferences.</p>}
@@ -74,13 +105,52 @@ export function TrainingSettings({ name, value, age, editable, onSave, stage, se
           <option value="experienced">Experienced</option>
         </select>
       </label>
-      <label>Training goal
-        <select value={draft.goal} onChange={e => change({ ...draft, goal: e.target.value as TrainingPreferences['goal'] })}>
-          <option value="balanced">Balanced fitness</option><option value="strength">Strength</option><option value="mobility">Mobility</option><option value="conditioning">Conditioning</option>
+      <label>Primary training goal
+        <select value={draft.primaryGoal} onChange={e => change({ ...draft, primaryGoal: e.target.value as TrainingGoal, secondaryGoals: draft.secondaryGoals.filter(g => g !== e.target.value) })}>
+          {goalOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
         </select>
       </label>
+      <details><summary>Secondary goals</summary>{goalOptions.filter(option => option.id !== draft.primaryGoal).map(option => <label className="training-check" key={option.id}>
+        <input type="checkbox" checked={draft.secondaryGoals.includes(option.id)} onChange={e => change({ ...draft, secondaryGoals: e.target.checked ? [...draft.secondaryGoals, option.id] : draft.secondaryGoals.filter(g => g !== option.id) })}/>{option.label}
+      </label>)}</details>
+      <label>Training location
+        <select value={draft.location} onChange={e => change({ ...draft, location: e.target.value as TrainingLocation })}>
+          {locationOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+        </select>
+      </label>
+      <label>Sessions per week
+        <select value={draft.weeklyFrequency} onChange={e => setFrequency(Number(e.target.value))}>{[1,2,3,4,5].map(n => <option key={n} value={n}>{n} days</option>)}</select>
+      </label>
+      <div className="training-days"><strong>Preferred days</strong><small>Choose exactly {draft.weeklyFrequency} days. The plan keeps recovery between strength sessions.</small>
+        <div>{dayOptions.map((day, index) => <label className="training-check" key={day}><input type="checkbox" checked={draft.trainingDays.includes(index)} onChange={() => toggleTrainingDay(index)}/>{day}</label>)}</div>
+      </div>
+      <label>Workout split
+        <select value={draft.split ?? 'auto'} onChange={e => change({ ...draft, split:e.target.value as TrainingSplit })}>
+          {Object.entries(splitOptions).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </label>
+      <small>Full body fits spaced days. Upper / lower can work on adjacent days. Push / pull / legs needs at least three days.</small>
+      {draft.split === 'custom' && draft.trainingDays.map(day => <label key={day}>{dayOptions[day]} session
+        <select value={draft.customDays?.[day] ?? ''} onChange={e => change({ ...draft, customDays:{ ...draft.customDays, [day]:e.target.value as SessionType } })}>
+          <option value="">Choose a session</option>
+          {sessionTypes.map(type => <option key={type} value={type}>{sessionNames[type]}</option>)}
+        </select>
+      </label>)}
+      {scheduleSessions(draft).error && <p role="status">{scheduleSessions(draft).error}</p>}
       <details><summary>Movement limitations</summary><small>Exclude patterns that are currently unsuitable for you. You can change this any time.</small>
         {movementPatterns.map(pattern => <label className="training-check" key={pattern}><input type="checkbox" checked={draft.limitedPatterns.includes(pattern)} onChange={e => change({ ...draft, limitedPatterns: e.target.checked ? [...draft.limitedPatterns, pattern] : draft.limitedPatterns.filter(p => p !== pattern) })}/> {pattern.replace(/-/g, ' ')}</label>)}
+        <strong className="training-subhead">Areas to protect</strong><small>Select areas you want the planner to leave out. This does not diagnose or treat a condition.</small>
+        {areaOptions.map(area => <label className="training-check" key={area.id}><input type="checkbox" checked={draft.limitedAreas.includes(area.id)} onChange={e => change({ ...draft, limitedAreas: e.target.checked ? [...draft.limitedAreas, area.id] : draft.limitedAreas.filter(a => a !== area.id) })}/>{area.label}</label>)}
+      </details>
+      <label className="training-check pain-report"><input type="checkbox" checked={draft.painReported} onChange={e => change({ ...draft, painReported: e.target.checked })}/> I currently have pain or a significant movement limitation</label>
+      {draft.painReported && <p className="pain-program-note" role="status">Program generation is paused while this is selected. Fitogether does not prescribe exercises to treat pain. Consider guidance from a qualified professional.</p>}
+      <details><summary>Preferred movement patterns</summary><small>These patterns receive priority when several suitable exercises fit your goal.</small>
+        {movementPatterns.map(pattern => <label className="training-check" key={pattern}><input type="checkbox" checked={draft.preferredPatterns.includes(pattern)} onChange={e => change({ ...draft, preferredPatterns: e.target.checked ? [...draft.preferredPatterns, pattern] : draft.preferredPatterns.filter(p => p !== pattern) })}/>{pattern.replace(/-/g, ' ')}</label>)}
+      </details>
+      <details><summary>Exercises to avoid</summary><label>Choose an exercise
+        <select value={excludeChoice} onChange={e => setExcludeChoice(e.target.value)}><option value="">Choose an exercise</option>{exerciseLibrary.filter(e => !draft.excludedExerciseIds.includes(e.id)).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select>
+      </label><button type="button" className="secondary-button" disabled={!excludeChoice} onClick={() => { change({ ...draft, excludedExerciseIds: [...draft.excludedExerciseIds, excludeChoice] }); setExcludeChoice('') }}>Add to avoid list</button>
+        {draft.excludedExerciseIds.map(id => { const exercise = exerciseLibrary.find(e => e.id === id); return exercise ? <div className="equipment-item" key={id}><span>{exercise.name}</span><button type="button" className="icon-button" aria-label={`Remove ${exercise.name} from avoid list`} onClick={() => change({ ...draft, excludedExerciseIds: draft.excludedExerciseIds.filter(item => item !== id) })}><X size={15}/></button></div> : null })}
       </details>
       <label>Preferred session length
         <select value={timeReviewed ? draft.minutes : ''} onChange={e => { setTimeReviewed(true); change({ ...draft, minutes: Number(e.target.value) }) }}>
@@ -105,18 +175,9 @@ export function TrainingSettings({ name, value, age, editable, onSave, stage, se
         {draft.equipmentItems.map(item => <div className="equipment-item" key={item.id}><span>{item.name} · {equipmentOptions.find(e => e.id === item.type)?.label ?? 'Other'}</span><button type="button" className="icon-button" aria-label={`Remove ${item.name}`} onClick={() => change({ ...draft, equipmentItems: draft.equipmentItems.filter(e => e.id !== item.id) })}><X size={15}/></button></div>)}
         <small>Other items are saved for reference and do not change the plan.</small>
       </div>
-      {available.includes('pullup-bar') && <label>Comfortable with a secure pull-up bar
-        <select value={draft.barAbility} onChange={e => change({ ...draft, barAbility: e.target.value as BarAbility })}>
-          <option value="none">Not using it yet</option><option value="hang">Supported hangs only</option><option value="pullups">At least 3 controlled pull-ups</option>
-        </select>
-      </label>}
-      <label className="training-check"><input type="checkbox" checked={draft.impact} onChange={e => change({ ...draft, impact: e.target.checked })}/> Include jumping when a rope is available</label>
-      <label className="training-check"><input type="checkbox" checked={draft.power} onChange={e => change({ ...draft, power: e.target.checked })}/> Include quick chair stands when ready</label>
-      <label className="training-check"><input type="checkbox" checked={draft.hiit} onChange={e => change({ ...draft, hiit: e.target.checked })}/> Include HIIT (vigorous intervals) when ready</label>
-      <small>Start with conversational intervals. Vigorous intervals also require two controlled, comfortable sessions of the selected conditioning movements.</small>
       <button className="primary-button" type="button" onClick={() => void save()}><Dumbbell size={16}/> {busy ? 'Saving…' : setup ? 'Finish setup' : 'Save preferences'}</button>
     </fieldset>
     {status && <p role="status" className="training-status"><Check size={15}/> {status}</p>}
-    <p className="training-explanation">After a week with at least two strength training days rated 6/10 or easier and no discomfort, the next week adds a small amount of work. Discomfort holds or reduces the stage.</p>
+    <p className="training-explanation">Your active program keeps its saved prescriptions. Review or rebuild it after changing your training profile.</p>
   </section>
 }

@@ -3,11 +3,12 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import App from './App'
 
-interface CloudIdentity { familyId: string; memberKey: string }
+import type { CloudIdentity } from './App'
 
 export default function AuthGate() {
   const [session, setSession] = useState<Session | null>(null)
   const [identity, setIdentity] = useState<CloudIdentity | null>(null)
+  const [identityError,setIdentityError] = useState(false)
   const [checking, setChecking] = useState(true)
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in')
   const [email, setEmail] = useState('')
@@ -19,25 +20,33 @@ export default function AuthGate() {
   useEffect(() => {
     const client = supabase
     if (!client) { setChecking(false); return }
-    let alive = true
-    const load = async (next: Session | null) => {
-      if (!alive) return
+    let active = true
+    let account: string | undefined
+    let timer: ReturnType<typeof setTimeout>
+    const { data: { subscription } } = client.auth.onAuthStateChange((event,next) => {
+      if (event === 'TOKEN_REFRESHED' || (event === 'SIGNED_IN' && account === next?.user.id)) return
+      account = next?.user.id
+      clearTimeout(timer)
       setSession(next)
-      if (!next) { setIdentity(null); setChecking(false); return }
-      setChecking(true)
-      const { data, error } = await client.from('family_members').select('family_id, member_key').eq('account_id', next.user.id).maybeSingle()
-      if (!alive) return
-      setIdentity(error || !data ? null : { familyId: data.family_id, memberKey: data.member_key })
-      setChecking(false)
-    }
-    void client.auth.getSession().then(({ data }) => load(data.session))
-    const { data: { subscription } } = client.auth.onAuthStateChange((_event, next) => { void load(next) })
-    return () => { alive = false; subscription.unsubscribe() }
+      setIdentity(null)
+      setIdentityError(false)
+      setChecking(!!next)
+      if (!next) return
+      const owner = next.user.id
+      timer = setTimeout(async () => {
+        const { data,error } = await client.from('family_members').select('family_id, member_key').eq('account_id',owner).maybeSingle()
+        if (!active || account !== owner) return
+        setIdentity(error || !data ? null : {familyId:data.family_id,memberKey:data.member_key,accountId:owner})
+        setIdentityError(!!error)
+        setChecking(false)
+      },0)
+    })
+    return () => { active = false; clearTimeout(timer); subscription.unsubscribe() }
   }, [])
 
   if (!supabase) return <App />
   if (checking) return <main className="auth-shell"><section className="auth-card"><span className="brand-mark"><span>F</span></span><p>Checking your player profile…</p></section></main>
-  if (session && identity) return <App cloudIdentity={identity} />
+  if (session && identity) return <App key={identity.accountId + identity.familyId + identity.memberKey} cloudIdentity={identity} />
 
   const submitAuth = async (event: React.FormEvent<HTMLFormElement>) => {
     const client = supabase
@@ -60,7 +69,8 @@ export default function AuthGate() {
   }
 
   return <main className="auth-shell"><section className="auth-card"><div className="auth-brand"><span className="brand-mark">F</span><span>fitogether<span className="brand-dot">.</span></span></div>
-    {session ? <><div className="eyebrow">ONE LAST STEP</div><h1>Create your profile<span>.</span></h1>
+    {session && identityError ? <><h1>Could not load your profile</h1><button className="primary-button" onClick={() => window.location.reload()}>Retry</button></>
+    : session ? <><div className="eyebrow">ONE LAST STEP</div><h1>Create your profile<span>.</span></h1>
       <p className="auth-intro">Choose your player name. You can connect with friends in Reports after setup.</p>
       <form onSubmit={createProfile} className="auth-form"><label>Player name<input value={name} onChange={event => setName(event.target.value)} placeholder="Your name" maxLength={80} required/></label>
         <button className="primary-button" disabled={busy || !name.trim()}>Create profile</button></form></>
