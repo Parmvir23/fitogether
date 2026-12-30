@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, Circle, Dumbbell, Plus, X } from 'lucide-react'
-import { availableEquipment, equipmentOptions, movementPatterns, type BarAbility, type Equipment, type EquipmentItem, type TrainingPreferences, type TrainingLevel } from './training'
+import { availableEquipment, equipmentOptions, movementPatterns, type Equipment, type EquipmentItem, type TrainingPreferences, type TrainingLevel } from './training'
 
 export function TrainingSettings({ name, value, age, editable, onSave, stage, setup = false }: {
   name: string
@@ -105,12 +105,7 @@ export function TrainingSettings({ name, value, age, editable, onSave, stage, se
         {draft.equipmentItems.map(item => <div className="equipment-item" key={item.id}><span>{item.name} · {equipmentOptions.find(e => e.id === item.type)?.label ?? 'Other'}</span><button type="button" className="icon-button" aria-label={`Remove ${item.name}`} onClick={() => change({ ...draft, equipmentItems: draft.equipmentItems.filter(e => e.id !== item.id) })}><X size={15}/></button></div>)}
         <small>Other items are saved for reference and do not change the plan.</small>
       </div>
-      {available.includes('pullup-bar') && <label>Comfortable with a secure pull-up bar
-        <select value={draft.barAbility} onChange={e => change({ ...draft, barAbility: e.target.value as BarAbility })}>
-          <option value="none">Not using it yet</option><option value="hang">Supported hangs only</option><option value="pullups">At least 3 controlled pull-ups</option>
-        </select>
-      </label>}
-      <label className="training-check"><input type="checkbox" checked={draft.impact} onChange={e => change({ ...draft, impact: e.target.checked })}/> Include jumping when a rope is available</label>
+      <label className="training-check"><input type="checkbox" checked={draft.impact} onChange={e => change({ ...draft, impact: e.target.checked })}/> Allow mountain climbers when ready</label>
       <label className="training-check"><input type="checkbox" checked={draft.power} onChange={e => change({ ...draft, power: e.target.checked })}/> Include quick chair stands when ready</label>
       <label className="training-check"><input type="checkbox" checked={draft.hiit} onChange={e => change({ ...draft, hiit: e.target.checked })}/> Include HIIT (vigorous intervals) when ready</label>
       <small>Start with conversational intervals. Vigorous intervals also require two controlled, comfortable sessions of the selected conditioning movements.</small>

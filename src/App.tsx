@@ -1,3 +1,4 @@
+import type { CatalogItem } from './catalog'
 import { useEffect, useState } from 'react'
 import { Activity, ArrowRight, BarChart3, CalendarDays, Check, ChevronDown, CircleHelp, Clock3, Dumbbell, Footprints, Heart, House, Library, Menu, MoveUpRight, Play, ShieldCheck, Sparkles, X, Moon, Sun, Trophy } from 'lucide-react'
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -12,8 +13,7 @@ import { draftKey, readDraft, removeDraft, writeDraft } from './sessionDraft'
 import { availableQuestXp, gameProgress } from './game'
 import { AchievementPreview, AchievementsPage, PlayerPanel, QuestHero } from './GameUI'
 import { supabase } from './lib/supabase'
-import { exerciseDemo } from './exerciseMedia'
-import { hasIllustration, MovementIllustration } from './MovementIllustration'
+import { MovementIllustration } from './MovementIllustration'
 import { MovementGuide } from './MovementGuide'
 import { ExerciseLibraryPage } from './ExerciseLibraryPage'
 import { ProgressBenchmarks } from './ProgressBenchmarks'
@@ -37,13 +37,8 @@ const dailyQuote = dailyQuotes[Math.floor(Date.now() / 86400000) % dailyQuotes.l
 const allExercises: Exercise[] = exerciseLibrary
 
 function Illustration({ exercise, compact = false, onOpen }: { exercise: Exercise; compact?: boolean; onOpen: (exercise: Exercise) => void }) {
-  if (hasIllustration(exercise.id)) return <button className="exercise-art" onClick={() => onOpen(exercise)}><MovementIllustration id={exercise.id} name={exercise.name}/></button>
-  if (exercise.demoUrl) return <button className="exercise-art" onClick={() => onOpen(exercise)}>Open demonstration</button>
-  const demo = exerciseDemo(exercise)
-  const singleImage = demo.start === demo.end
-  return <button type="button" className={`exercise-art ${compact ? 'small' : ''}`} aria-label={`Open demonstration for ${exercise.name}`} onClick={() => onOpen(exercise)}>
-    <span className={`exercise-art-frames ${compact || singleImage ? 'single-frame' : ''}`}><img src={demo.start} alt="" loading="lazy"/>{!compact && !singleImage && <img src={demo.end} alt="" loading="lazy"/>}</span>
-    <span className="exercise-art-hint">View movement</span>
+  return <button type="button" className="exercise-art" aria-label={`Open guide for ${exercise.name}`} onClick={() => onOpen(exercise)}>
+    <MovementIllustration id={exercise.id} name={exercise.name} compact={compact}/>
   </button>
 }
 
@@ -89,7 +84,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   const [showSetup, setShowSetup] = useState(false)
   const [sessionPlan, setSessionPlan] = useState<WorkoutPlan | null>(null)
   const [performance, setPerformance] = useState<PerformanceEntry[]>([])
-  const [demoExercise, setDemoExercise] = useState<Exercise | null>(null)
+  const [demoExercise, setDemoExercise] = useState<Exercise | CatalogItem | null>(null)
   const [checked, setChecked] = useState<string[]>([])
   const [discomfort, setDiscomfort] = useState(false)
   const [rpe, setRpe] = useState(5)
@@ -351,7 +346,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
       <button className="auth-switch" onClick={() => setShowSetup(false)}>Do this later</button>
     </section></div>}
     {activePlan && <WorkoutSession plan={activePlan} member={member} checked={checked} setChecked={setChecked} rpe={rpe} setRpe={setRpe} discomfort={discomfort} setDiscomfort={setDiscomfort} onClose={() => setSessionPlan(null)} onFinish={saveLog} onExerciseOpen={setDemoExercise} prefs={prefs} stage={stage} onSwap={swapExercise} performance={performance} onPerformance={logPerformance} history={memberLogs} onSavePreferences={savePreferences} onSkip={skipExercise} onMobility={type => { setReturnWorkout(type === 'morning' ? activePlan.id : null); setSessionPlan(null); setMobilityType(type); setPage('Mobility') }}/>}
-    {demoExercise && <MovementGuide exercise={demoExercise} onClose={() => setDemoExercise(null)}/>}
+    {demoExercise && <MovementGuide key={demoExercise.id} exercise={demoExercise} onClose={() => setDemoExercise(null)}/>}
     {notice && <div className="toast" role="status">{notice.startsWith('Quest complete') ? <Sparkles size={17}/> : <Check size={17}/ >}{notice}<button onClick={() => setNotice('')} aria-label="Dismiss"><X size={15}/></button></div>}
   </div>
 }

@@ -3,13 +3,14 @@ import type { Exercise } from './domain'
 export type MovementPattern = 'horizontal-push' | 'vertical-push' | 'horizontal-pull' | 'vertical-pull' |
   'squat' | 'hinge' | 'lunge' | 'anti-extension' | 'anti-rotation' | 'anti-lateral' | 'spinal-stability' |
   'trunk-flexion' | 'hip-mobility' | 'spine-mobility' | 'ankle' | 'shoulder' | 'wrist' |
-  'balance' | 'coordination' | 'functional' | 'flexibility' | 'conditioning' | 'power'
+  'elbow-flexion' | 'balance' | 'coordination' | 'functional' | 'flexibility' | 'conditioning' | 'power'
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert'
 export interface ExerciseDetails {
   pattern: MovementPattern
   description: string
   difficulty: Difficulty
   aliases: string[]
+  bodyRegion?: string
   primaryMuscles: string[]
   secondaryMuscles: string[]
   objectives: string[]
@@ -29,12 +30,12 @@ export interface ExerciseDetails {
 const groups: Partial<Record<MovementPattern, string[]>> = {
   'horizontal-push': ['wall-push-up','incline-push-up','push-up','dumbbell-floor-press','band-chest-press'],
   'vertical-push': ['dumbbell-shoulder-press','kettlebell-press','pike-push-up'],
-  'horizontal-pull': ['seated-cable-row','band-row','dumbbell-row','kettlebell-row'],
-  'vertical-pull': ['pull-up','chin-up','lat-pulldown','band-lat-pulldown'],
+  'horizontal-pull': ['band-row','dumbbell-row','kettlebell-row'],
+  'vertical-pull': ['band-lat-pulldown'],
   squat: ['bodyweight-squat','box-squat','goblet-squat','kettlebell-goblet-squat','wall-sit'],
   hinge: ['dumbbell-romanian-deadlift','kettlebell-romanian-deadlift','bodyweight-good-mornings','glute-bridge','glute-bridge-march','single-leg-rdl','single-leg-bridge'],
   lunge: ['reverse-lunge','dumbbell-reverse-lunge','lateral-lunge','step-ups','bulgarian-split-squat','split-squat','step-down'],
-  'anti-extension': ['dead-bug','front-plank'],
+  'anti-extension': ['dead-bug','front-plank','hand-plank'],
   'anti-rotation': ['band-pallof-press','shoulder-taps'],
   'anti-lateral': ['side-plank','knee-side-plank','suitcase-carry'],
   'spinal-stability': ['bird-dog'],
@@ -42,16 +43,17 @@ const groups: Partial<Record<MovementPattern, string[]>> = {
   'hip-mobility': ['hip-transitions'],
   'spine-mobility': ['thoracic-rotations','cat-cow','open-book'],
   ankle: ['supported-calf-raise','calf-raises','wall-tibialis-raise','ankle-rocks'],
-  shoulder: ['scap-push-ups','band-external-rotation','prone-w-raise','dead-hang','shoulder-circles'],
+  shoulder: ['scap-push-ups','band-external-rotation','prone-w-raise','shoulder-circles'],
   wrist: ['dumbbell-wrist-curl','dumbbell-reverse-wrist-curl','wrist-circles'],
   balance: ['single-leg-balance','balance-reach','tandem-stance'], coordination: ['lateral-step'], power: ['fast-chair-stand'],
+  'elbow-flexion': ['band-curl','dumbbell-curl','dumbbell-hammer-curl'],
   functional: ['bear-crawl'],
   flexibility: ['kneeling-hip-flexor-stretch','standing-chest-stretch','side-lying-quad-stretch','standing-calf-stretch','kneeling-lat-stretch','child-pose','ninety-ninety-hip-stretch','hamstring-stretch','figure-four-stretch','wrist-extensor-stretch','wrist-flexor-stretch'],
-  conditioning: ['stationary-bike','rowing-machine','step-jack','easy-walk','mountain-climbers'],
+  conditioning: ['step-jack','easy-walk','mountain-climbers'],
 }
 const levels: Partial<Record<Difficulty, string[]>> = {
-  intermediate: ['incline-push-up','push-up','reverse-lunge','lateral-lunge','step-ups','front-plank','side-plank','bird-dog','bear-crawl','single-leg-rdl','reverse-crunch','scap-push-ups','dumbbell-romanian-deadlift','kettlebell-romanian-deadlift','mountain-climbers','split-squat','step-down','single-leg-bridge','pike-push-up','shoulder-taps'],
-  advanced: ['fast-chair-stand','jump-rope','pike-push-up','pull-up','bulgarian-split-squat','glute-bridge-march','chin-up'],
+  intermediate: ['hand-plank','band-squat','incline-push-up','push-up','reverse-lunge','lateral-lunge','step-ups','front-plank','side-plank','bird-dog','bear-crawl','single-leg-rdl','reverse-crunch','scap-push-ups','dumbbell-romanian-deadlift','kettlebell-romanian-deadlift','mountain-climbers','split-squat','step-down','single-leg-bridge','pike-push-up','shoulder-taps'],
+  advanced: ['fast-chair-stand','pike-push-up','bulgarian-split-squat','glute-bridge-march'],
 }
 const links: Record<string, { easier?: string[]; harder?: string[]; requires?: string[] }> = {
   'fast-chair-stand': { easier:['box-squat'], requires:['box-squat'] },
@@ -60,7 +62,6 @@ const links: Record<string, { easier?: string[]; harder?: string[]; requires?: s
   'single-leg-bridge': { easier:['glute-bridge'], requires:['glute-bridge'] },
   'pike-push-up': { easier:['wall-push-up'], requires:['push-up'] },
   'shoulder-taps': { easier:['dead-bug'], requires:['front-plank'] },
-  'chin-up': { easier:['lat-pulldown'] },
   'balance-reach': { easier:['single-leg-balance'], requires:['single-leg-balance'] },
   'wall-push-up': { harder:['incline-push-up'] },
   'incline-push-up': { easier:['wall-push-up'], harder:['push-up'] },
@@ -76,8 +77,6 @@ const links: Record<string, { easier?: string[]; harder?: string[]; requires?: s
   'knee-side-plank': { harder:['side-plank'] },
   'side-plank': { easier:['knee-side-plank'], requires:['knee-side-plank'] },
   'single-leg-balance': { harder:['single-leg-rdl'] },
-  'band-lat-pulldown': { harder:['pull-up'] },
-  'pull-up': { easier:['band-lat-pulldown'], requires:[] },
 }
 const aliases: Record<string, string[]> = {
   'box-squat':['sit to stand','chair squat'], 'bodyweight-good-mornings':['hip hinge','good morning'],
@@ -92,10 +91,18 @@ const muscleByPattern: Record<MovementPattern, string[]> = {
   'spinal-stability':['abdominals','spinal extensors'], 'trunk-flexion':['abdominals'],
   'hip-mobility':['hip muscles'], 'spine-mobility':['upper back'], ankle:['calves','shin muscles'],
   shoulder:['shoulder muscles','upper back'], wrist:['forearms'], balance:['hips','ankles'],
+  'elbow-flexion':['biceps','forearms'],
   coordination:['hips','shoulders'], functional:['shoulders','hips','abdominals'],
   flexibility:['target muscle group'], conditioning:['heart and lungs','legs'], power:['legs','hips'],
 }
 const specificMuscles: Record<string, [string[], string[]]> = {
+  'seated-ankle-circles': [['tibialis'],['calves']],
+  'seated-shoulder-rolls-scapular-retraction': [['traps'],['upper back']],
+  'dumbbell-lateral-raise': [['side delts'],['front delts','traps']],
+  'hand-plank': [['abdominals'],['shoulders','triceps','glutes','quadriceps']],
+  'band-curl': [['biceps'],['forearms']],
+  'dumbbell-curl': [['biceps'],['forearms']],
+  'dumbbell-hammer-curl': [['biceps'],['forearms']],
   'glute-bridge': [['glutes'], ['hamstrings','spinal extensors']],
   'glute-bridge-march': [['glutes','abdominals'], ['hamstrings']],
   'single-leg-bridge': [['glutes','hamstrings'], ['abdominals']],

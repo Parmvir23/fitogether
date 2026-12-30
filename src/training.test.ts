@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { alternativesFor, buildTrainingWeek, defaultPreferences, exerciseLibrary, hasReadiness, needsStrengthRecovery, permitted, readPreferences, trainingStage, type TrainingPreferences } from './training'
 import type { WorkoutLog } from './domain'
 import { makeMobility } from './mobility'
-import { hasIllustration } from './MovementIllustration'
+import { exerciseFrames } from './exerciseMedia'
 
 const ex = (id: string) => exerciseLibrary.find(e => e.id === id)!
 const date = new Date(2026, 11, 18, 12)
@@ -60,7 +60,7 @@ describe('personal training rules', () => {
     expect(new Set(exerciseLibrary.map(e => e.id)).size).toBe(exerciseLibrary.length)
     for (const e of exerciseLibrary) {
       expect(e.details?.steps.length, e.id).toBeGreaterThan(0)
-      expect(!!e.media || !!e.demoUrl || hasIllustration(e.id), e.id).toBe(true)
+      expect(exerciseFrames(e.id).length > 0, e.id).toBe(true)
     }
   })
 })

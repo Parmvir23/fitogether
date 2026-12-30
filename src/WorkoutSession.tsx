@@ -1,11 +1,11 @@
+
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Eye, LayoutGrid, Play, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronRight, LayoutGrid, Play, X } from 'lucide-react'
 import type { Exercise, FamilyMember, PerformanceEntry, WorkoutLog, WorkoutPlan } from './domain'
-import { exerciseDemo } from './exerciseMedia'
 import { alternativesFor, type TrainingPreferences } from './training'
 import type { MobilityType } from './mobility'
 import { ExerciseLogFields } from './ExerciseLogFields'
-import { hasIllustration, MovementIllustration } from './MovementIllustration'
+import { MovementIllustration } from './MovementIllustration'
 import { ExerciseActions } from './ExerciseActions'
 
 export function MovementOverview({ exercises, view, onSelect, checked = [] }: {
@@ -14,7 +14,7 @@ export function MovementOverview({ exercises, view, onSelect, checked = [] }: {
   return <div className={`movement-overview ${view}`}>{exercises.map((exercise, index) => {
     const done = checked.includes(exercise.id)
     return <button type="button" className="movement-tile" key={exercise.id} onClick={() => onSelect(index)}>
-      {hasIllustration(exercise.id) ? <MovementIllustration id={exercise.id} name={exercise.name}/> : exercise.demoUrl ? <span className="reference-art">Guide</span> : <img src={exerciseDemo(exercise).start} alt="" loading="lazy"/>}
+      <MovementIllustration id={exercise.id} name={exercise.name} compact={view==="list"}/>
       <span className="movement-tile-copy"><small>{done ? 'COMPLETED' : `MOVEMENT ${index + 1}`}</small>
         <strong>{exercise.name}</strong><span>{exercise.prescription}</span></span>
       {done ? <Check size={17}/> : <ChevronRight size={17}/>}
@@ -34,16 +34,17 @@ export function WorkoutSession({ plan, member, checked, setChecked, rpe, setRpe,
   const firstPending = () => plan.exercises.findIndex(e => !checked.includes(e.id))
   const [step, setStep] = useState(() => Math.max(0, firstPending()))
   const [phase, setPhase] = useState<'ready' | 'active' | 'overview' | 'summary'>(() => firstPending() < 0 ? 'summary' : 'ready')
+  const [swapPreview, setSwapPreview] = useState('')
   const [completedName, setCompletedName] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const exercise = plan.exercises[step]
   const total = plan.exercises.length
-  const demo = exercise ? exerciseDemo(exercise) : null
   const alternatives = exercise ? alternativesFor(exercise, prefs, stage, plan.exercises.map(e => e.id), history) : []
   const previous = exercise ? [...history].reverse().flatMap(log => log.performance ?? []).find(e => e.exerciseId === exercise.id) : undefined
-  const selectStep = (index: number) => { setStep(index); setPhase('ready'); setCompletedName('') }
+  const selectStep = (index: number) => { setSwapPreview(''); setStep(index); setPhase('ready'); setCompletedName('') }
   const complete = () => {
+    setSwapPreview('')
     if (!exercise) return
     const next = [...new Set([...checked, exercise.id])]
     setChecked(next); setCompletedName(exercise.name)
@@ -96,22 +97,26 @@ export function WorkoutSession({ plan, member, checked, setChecked, rpe, setRpe,
             catch { setSaveError('Could not save this workout. Please try again.') }
             finally { setSaving(false) }
           }}>Save and open Evening Unwind</button>
-        </> : exercise && demo && <>
+        </> : exercise && <>
           <div className="guided-heading"><span className="eyebrow">MOVEMENT {step + 1} OF {total} · {phase === 'active' ? 'IN PROGRESS' : 'UP NEXT'}</span>
             <h3>{exercise.name}</h3><p>{exercise.focus}</p></div>
-          {hasIllustration(exercise.id) ? <button className="guided-demo" onClick={() => onExerciseOpen(exercise)}><MovementIllustration id={exercise.id} name={exercise.name}/></button> : exercise.demoUrl ? <a className="secondary-button" href={exercise.demoUrl} target="_blank" rel="noreferrer">Open demonstration ↗</a> : <button className="guided-demo" onClick={() => onExerciseOpen(exercise)} aria-label={`Enlarge demonstration for ${exercise.name}`}>
-            <span className="guided-frames">
-              {[demo.start, ...(demo.middle ? [demo.middle] : []), ...(demo.end !== demo.start ? [demo.end] : [])].map((src, i) =>
-                <span key={`${src}-${i}`}><img src={src} alt=""/><small>{demo.start === demo.end ? 'Position' : i === 0 ? 'Start' : i === (demo.middle ? 2 : 1) ? 'Finish' : 'Move'}</small></span>)}
-            </span><span className="demo-enlarge"><Eye size={14}/> Enlarge</span>
-          </button>}
+          <button className="guided-demo" onClick={() => onExerciseOpen(exercise)}>
+            <MovementIllustration id={exercise.id} name={exercise.name}/>
+          </button>
+          <button type="button" className="secondary-button" onClick={() => onExerciseOpen(exercise)}>
+            {exercise.demonstration ? 'Open guide & 3D demo' : 'Open exercise guide'}
+          </button>
           <div className="movement-instructions">{phase === 'ready' && plan.guidance && <p>{plan.guidance}</p>}<strong>{exercise.prescription} <span>· {exercise.duration}</span></strong>
             <p>{exercise.cue}</p><p className="easier-cue">Easier option: {exercise.easier}</p>
             {phase === 'ready' && step === 0 && <button className="subtle-link" onClick={() => onMobility('morning')}>Save and open Morning Reset</button>}
             {phase === 'ready' && alternatives.length > 0 && !checked.includes(exercise.id) && <label className="swap-control">Swap movement
-              <select value="" onChange={e => { const next = alternatives.find(a => a.id === e.target.value); if (next) onSwap(exercise.id, next) }}>
+              <select value={swapPreview} onChange={e => setSwapPreview(e.target.value)}>
                 <option value="">Choose an alternative</option>{alternatives.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select></label>}
+            {phase === 'ready' && alternatives.filter(a=>a.id===swapPreview).map(next=><div key={next.id}>
+              <button className="secondary-button" onClick={()=>onExerciseOpen(next)}>Preview {next.name}</button>
+              <button className="primary-button" onClick={()=>{onSwap(exercise.id,next);setSwapPreview('')}}>Confirm swap</button>
+            </div>)}
             {phase === 'ready' && !checked.includes(exercise.id) && <ExerciseActions key={exercise.id} exercise={exercise} prefs={prefs} logs={history}
               onSave={async value => { await onSavePreferences(value); if (value.exerciseRules[exercise.id]?.excluded) skipCurrent() }}
               onSkip={total > 1 ? skipCurrent : undefined}/>}

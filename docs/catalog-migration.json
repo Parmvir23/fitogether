@@ -1,0 +1,3635 @@
+{
+  "summary": {
+    "revision": "2786aefa4b36a08faeca8114e0d1eb0af3ef6732",
+    "demoRevision": "61230a8e997d0199d31db7978fc77ba22f13c1dd",
+    "sourceRows": 415,
+    "illustrations": 221,
+    "animations": 269,
+    "overlaps": 101,
+    "canonical": 403,
+    "eligible": 76,
+    "frames": 415,
+    "illustrationBytes": 11112168,
+    "demoBytes": 106413719
+  },
+  "records": [
+    {
+      "id": "bodyweight-squat",
+      "illustration": "bodyweight-squat",
+      "demo": "bodyweight-squat",
+      "eligible": true
+    },
+    {
+      "id": "box-squat",
+      "illustration": "box-squat",
+      "demo": "bodyweight-box-squat",
+      "eligible": true
+    },
+    {
+      "id": "goblet-squat",
+      "illustration": "goblet-squat",
+      "demo": "dumbbell-goblet-squat",
+      "eligible": true
+    },
+    {
+      "id": "kettlebell-goblet-squat",
+      "illustration": "kettlebell-goblet-squat",
+      "demo": "kettlebell-goblet-squat",
+      "eligible": true
+    },
+    {
+      "id": "reverse-lunge",
+      "illustration": "reverse-lunge",
+      "demo": "bodyweight-reverse-lunge",
+      "eligible": true
+    },
+    {
+      "id": "dumbbell-reverse-lunge",
+      "illustration": "dumbbell-reverse-lunge",
+      "demo": "dumbbell-reverse-lunge",
+      "eligible": true
+    },
+    {
+      "id": "lateral-lunge",
+      "illustration": "lateral-lunge",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "step-ups",
+      "illustration": "step-ups",
+      "demo": "bodyweight-step-up",
+      "eligible": true
+    },
+    {
+      "id": "dumbbell-romanian-deadlift",
+      "illustration": "dumbbell-romanian-deadlift",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "kettlebell-romanian-deadlift",
+      "illustration": "kettlebell-romanian-deadlift",
+      "demo": "kettlebell-romanian-deadlift",
+      "eligible": true
+    },
+    {
+      "id": "dumbbell-shoulder-press",
+      "illustration": "dumbbell-shoulder-press",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "glute-bridge-march",
+      "illustration": "glute-bridge-march",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "glute-bridge",
+      "illustration": "glute-bridge",
+      "demo": "glute-bridge",
+      "eligible": true
+    },
+    {
+      "id": "bodyweight-good-mornings",
+      "illustration": "bodyweight-good-mornings",
+      "demo": "hip-hinge-drill",
+      "eligible": true
+    },
+    {
+      "id": "bird-dog",
+      "illustration": "bird-dog",
+      "demo": "bird-dog",
+      "eligible": true
+    },
+    {
+      "id": "dead-bug",
+      "illustration": "dead-bug",
+      "demo": "dead-bug",
+      "eligible": true
+    },
+    {
+      "id": "scap-push-ups",
+      "illustration": "scap-push-ups",
+      "demo": "push-up-plus",
+      "eligible": true
+    },
+    {
+      "id": "dumbbell-floor-press",
+      "illustration": "dumbbell-floor-press",
+      "demo": "floor-press",
+      "eligible": true
+    },
+    {
+      "id": "band-chest-press",
+      "illustration": "band-chest-press",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "kettlebell-press",
+      "illustration": "kettlebell-press",
+      "demo": "single-arm-kettlebell-military-press-to-side",
+      "eligible": true
+    },
+    {
+      "id": "wall-push-up",
+      "illustration": "wall-push-up",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "incline-push-up",
+      "illustration": "incline-push-up",
+      "demo": "incline-push-up",
+      "eligible": true
+    },
+    {
+      "id": "push-up",
+      "illustration": "push-up",
+      "demo": "push-up",
+      "eligible": true
+    },
+    {
+      "id": "prone-w-raise",
+      "illustration": "prone-w-raise",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "band-lat-pulldown",
+      "illustration": "band-lat-pulldown",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "band-row",
+      "illustration": "band-row",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "dumbbell-row",
+      "illustration": "dumbbell-row",
+      "demo": "dumbbell-single-arm-row",
+      "eligible": true
+    },
+    {
+      "id": "kettlebell-row",
+      "illustration": "kettlebell-row",
+      "demo": "kettlebell-single-arm-row",
+      "eligible": true
+    },
+    {
+      "id": "band-external-rotation",
+      "illustration": "band-external-rotation",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "band-pallof-press",
+      "illustration": "band-pallof-press",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "wall-sit",
+      "illustration": "wall-sit",
+      "demo": "wall-sit",
+      "eligible": true
+    },
+    {
+      "id": "knee-side-plank",
+      "illustration": "knee-side-plank",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "side-plank",
+      "illustration": "side-plank",
+      "demo": "elbow-side-plank",
+      "eligible": true
+    },
+    {
+      "id": "supported-calf-raise",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "calf-raises",
+      "illustration": "calf-raises",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "wall-tibialis-raise",
+      "illustration": "wall-tibialis-raise",
+      "demo": "tibialis-raise",
+      "eligible": true
+    },
+    {
+      "id": "ankle-rocks",
+      "illustration": "ankle-rocks",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "thoracic-rotations",
+      "illustration": "thoracic-rotations",
+      "demo": "quadruped-thoracic-rotation",
+      "eligible": true
+    },
+    {
+      "id": "side-lying-leg-raise",
+      "illustration": "side-lying-leg-raise",
+      "demo": "bodyweight-hip-abduction",
+      "eligible": true
+    },
+    {
+      "id": "kneeling-hip-flexor-stretch",
+      "illustration": "kneeling-hip-flexor-stretch",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "wrist-extensor-stretch",
+      "illustration": "wrist-extensor-stretch",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "wrist-flexor-stretch",
+      "illustration": "wrist-flexor-stretch",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "dumbbell-wrist-curl",
+      "illustration": "dumbbell-wrist-curl",
+      "demo": "dumbbell-wrist-curl",
+      "eligible": true
+    },
+    {
+      "id": "dumbbell-reverse-wrist-curl",
+      "illustration": "dumbbell-reverse-wrist-curl",
+      "demo": "dumbbell-wrist-extension",
+      "eligible": true
+    },
+    {
+      "id": "step-jack",
+      "illustration": "step-jack",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "mountain-climbers",
+      "illustration": "mountain-climbers",
+      "demo": "mountain-climber",
+      "eligible": true
+    },
+    {
+      "id": "suitcase-carry",
+      "illustration": "suitcase-carry",
+      "demo": "dumbbell-suitcase-carry",
+      "eligible": true
+    },
+    {
+      "id": "cat-cow",
+      "illustration": "cat-cow",
+      "demo": "cat-camel",
+      "eligible": true
+    },
+    {
+      "id": "front-plank",
+      "illustration": "plank",
+      "demo": "front-plank-on-elbows",
+      "eligible": true
+    },
+    {
+      "id": "reverse-crunch",
+      "illustration": "reverse-crunch",
+      "demo": "reverse-crunch",
+      "eligible": true
+    },
+    {
+      "id": "bear-crawl",
+      "illustration": "bear-crawl",
+      "demo": "bear-crawl",
+      "eligible": true
+    },
+    {
+      "id": "single-leg-balance",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "single-leg-rdl",
+      "illustration": "single-leg-romanian-deadlift",
+      "demo": "single-leg-dumbbell-romanian-deadlift",
+      "eligible": true
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "illustration": "bulgarian-split-squat",
+      "demo": "dumbbell-bulgarian-split-squat",
+      "eligible": true
+    },
+    {
+      "id": "standing-chest-stretch",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "side-lying-quad-stretch",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "standing-calf-stretch",
+      "illustration": "wall-calf-stretch",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "kneeling-lat-stretch",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "ninety-ninety-hip-stretch",
+      "illustration": "ninety-ninety-hip-stretch",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "split-squat",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "step-down",
+      "illustration": "step-down",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "single-leg-bridge",
+      "illustration": "single-leg-glute-bridge",
+      "demo": "single-leg-glute-bridge",
+      "eligible": true
+    },
+    {
+      "id": "pike-push-up",
+      "illustration": "pike-push-up",
+      "demo": "pike-push-up",
+      "eligible": true
+    },
+    {
+      "id": "shoulder-taps",
+      "illustration": "plank-shoulder-tap",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "open-book",
+      "illustration": null,
+      "demo": "open-book-rotation",
+      "eligible": true
+    },
+    {
+      "id": "hip-transitions",
+      "illustration": null,
+      "demo": "90-90-hip-switches",
+      "eligible": true
+    },
+    {
+      "id": "shoulder-circles",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "wrist-circles",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "hamstring-stretch",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "figure-four-stretch",
+      "illustration": "figure-four-stretch",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "balance-reach",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "tandem-stance",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "lateral-step",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "fast-chair-stand",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "child-pose",
+      "illustration": "childs-pose",
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "easy-walk",
+      "illustration": null,
+      "demo": null,
+      "eligible": true
+    },
+    {
+      "id": "seated-ankle-circles",
+      "illustration": null,
+      "demo": "seated-ankle-circles",
+      "eligible": false
+    },
+    {
+      "id": "seated-shoulder-rolls-scapular-retraction",
+      "illustration": null,
+      "demo": "seated-shoulder-rolls-scapular-retraction",
+      "eligible": false
+    },
+    {
+      "id": "dumbbell-hammer-curl",
+      "illustration": "hammer-curls",
+      "demo": "dumbbell-hammer-curl",
+      "eligible": false
+    },
+    {
+      "id": "dumbbell-curl",
+      "illustration": "biceps-curl",
+      "demo": "dumbbell-curl",
+      "eligible": false
+    },
+    {
+      "id": "band-curl",
+      "illustration": "band-bicep-curl",
+      "demo": "band-curl",
+      "eligible": false
+    },
+    {
+      "id": "dumbbell-lateral-raise",
+      "illustration": "lateral-raises",
+      "demo": "dumbbell-lateral-raise",
+      "eligible": false
+    },
+    {
+      "id": "band-squat",
+      "illustration": null,
+      "demo": "band-squat",
+      "eligible": false
+    },
+    {
+      "id": "hand-plank",
+      "illustration": null,
+      "demo": "hand-plank",
+      "eligible": false
+    },
+    {
+      "id": "oei-adductor-rock-backs",
+      "illustration": "adductor-rock-backs",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-alternating-dumbbell-curl",
+      "illustration": "alternating-dumbbell-curl",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-ankle-circles",
+      "illustration": "ankle-circles",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-archer-push-up",
+      "illustration": "archer-push-up",
+      "demo": "archer-push-up",
+      "eligible": false
+    },
+    {
+      "id": "oei-arm-circles",
+      "illustration": "arm-circles",
+      "demo": "arm-circles-front-back",
+      "eligible": false
+    },
+    {
+      "id": "oei-arm-crossovers",
+      "illustration": "arm-crossovers",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-arnold-press",
+      "illustration": "arnold-press",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-band-ankle-dorsiflexion",
+      "illustration": "band-ankle-dorsiflexion",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-band-deadlift",
+      "illustration": "band-deadlift",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-band-dislocates",
+      "illustration": "band-dislocates",
+      "demo": "band-shoulder-dislocates",
+      "eligible": false
+    },
+    {
+      "id": "oei-band-glute-kickback",
+      "illustration": "band-glute-kickback",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-band-internal-rotation",
+      "illustration": "band-internal-rotation",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-band-lateral-raise",
+      "illustration": "band-lateral-raise",
+      "demo": "band-lateral-raise",
+      "eligible": false
+    },
+    {
+      "id": "oei-band-lateral-walk",
+      "illustration": "band-lateral-walk",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-band-leg-extension",
+      "illustration": "band-leg-extension",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-band-lying-leg-curl",
+      "illustration": "band-lying-leg-curl",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-band-overhead-press",
+      "illustration": "band-overhead-press",
+      "demo": "band-overhead-press",
+      "eligible": false
+    },
+    {
+      "id": "oei-band-pull-apart",
+      "illustration": "band-pull-apart",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-band-squat",
+      "illustration": "band-squat",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-band-tricep-pushdown",
+      "illustration": "band-tricep-pushdown",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-banded-glute-bridge",
+      "illustration": "banded-glute-bridge",
+      "demo": "band-glute-bridge",
+      "eligible": false
+    },
+    {
+      "id": "oei-bear-plank",
+      "illustration": "bear-plank",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-bench-dip",
+      "illustration": "bench-dip",
+      "demo": "bench-dips",
+      "eligible": false
+    },
+    {
+      "id": "oei-bicycle-crunch",
+      "illustration": "bicycle-crunch",
+      "demo": "bicycle-crunches",
+      "eligible": false
+    },
+    {
+      "id": "oei-bodyweight-hip-thrust",
+      "illustration": "bodyweight-hip-thrust",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-box-jump",
+      "illustration": "box-jump",
+      "demo": "box-jump",
+      "eligible": false
+    },
+    {
+      "id": "oei-broad-jump",
+      "illustration": "broad-jump",
+      "demo": "broad-jump",
+      "eligible": false
+    },
+    {
+      "id": "oei-burpees",
+      "illustration": "burpees",
+      "demo": "burpee",
+      "eligible": false
+    },
+    {
+      "id": "oei-butt-kicks",
+      "illustration": "butt-kicks",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-butterfly-stretch",
+      "illustration": "butterfly-stretch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-clamshells",
+      "illustration": "clamshells",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-clap-push-up",
+      "illustration": "clap-push-up",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-cobra-stretch",
+      "illustration": "cobra-stretch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-concentration-curl",
+      "illustration": "concentration-curl",
+      "demo": "dumbbell-concentration-curl",
+      "eligible": false
+    },
+    {
+      "id": "oei-copenhagen-plank",
+      "illustration": "copenhagen-plank",
+      "demo": "copenhagen-plank",
+      "eligible": false
+    },
+    {
+      "id": "oei-cossack-squat",
+      "illustration": "cossack-squat",
+      "demo": "cossack-squat",
+      "eligible": false
+    },
+    {
+      "id": "oei-crab-walk",
+      "illustration": "crab-walk",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-cross-body-hammer-curl",
+      "illustration": "cross-body-hammer-curl",
+      "demo": "cross-body-hammer-curl",
+      "eligible": false
+    },
+    {
+      "id": "oei-cross-body-shoulder-stretch",
+      "illustration": "cross-body-shoulder-stretch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-crunches",
+      "illustration": "crunches",
+      "demo": "crunches",
+      "eligible": false
+    },
+    {
+      "id": "oei-curtsy-lunge",
+      "illustration": "curtsy-lunge",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-decline-push-up",
+      "illustration": "decline-push-up",
+      "demo": "decline-push-up",
+      "eligible": false
+    },
+    {
+      "id": "oei-deficit-push-up",
+      "illustration": "deficit-push-up",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-diamond-push-up",
+      "illustration": "diamond-push-up",
+      "demo": "diamond-push-ups",
+      "eligible": false
+    },
+    {
+      "id": "oei-donkey-kicks",
+      "illustration": "donkey-kicks",
+      "demo": "quadruped-bent-knee-hip-extension",
+      "eligible": false
+    },
+    {
+      "id": "oei-downward-dog",
+      "illustration": "downward-dog",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-dragon-flag",
+      "illustration": "dragon-flag",
+      "demo": "bench-dragon-flag",
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-chest-press",
+      "illustration": "dumbbell-chest-press",
+      "demo": "dumbbell-bench-press",
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-deadlift",
+      "illustration": "dumbbell-deadlift",
+      "demo": "dumbbell-deadlift",
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-fly",
+      "illustration": "dumbbell-fly",
+      "demo": "dumbbell-chest-fly",
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-front-rack-carry",
+      "illustration": "dumbbell-front-rack-carry",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-hip-thrust",
+      "illustration": "dumbbell-hip-thrust",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-kickback",
+      "illustration": "dumbbell-kickback",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-lunge",
+      "illustration": "dumbbell-lunge",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-pullover",
+      "illustration": "dumbbell-pullover",
+      "demo": "dumbbell-pullover",
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-push-press",
+      "illustration": "dumbbell-push-press",
+      "demo": "dumbbell-push-press",
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-scaption",
+      "illustration": "dumbbell-scaption",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-shrug",
+      "illustration": "dumbbell-shrug",
+      "demo": "dumbbell-shrug",
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-side-bend",
+      "illustration": "dumbbell-side-bend",
+      "demo": "dumbbell-side-bend",
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-skull-crusher",
+      "illustration": "dumbbell-skull-crusher",
+      "demo": "dumbbell-skullcrusher",
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-squat",
+      "illustration": "dumbbell-squat",
+      "demo": "dumbbell-squat",
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-squeeze-press",
+      "illustration": "dumbbell-squeeze-press",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-step-up",
+      "illustration": "dumbbell-step-up",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-thruster",
+      "illustration": "dumbbell-thruster",
+      "demo": "dumbbell-thruster",
+      "eligible": false
+    },
+    {
+      "id": "oei-dumbbell-upright-row",
+      "illustration": "dumbbell-upright-row",
+      "demo": "dumbbell-upright-row",
+      "eligible": false
+    },
+    {
+      "id": "oei-farmers-walk",
+      "illustration": "farmers-walk",
+      "demo": "dumbbell-farmer-carry",
+      "eligible": false
+    },
+    {
+      "id": "oei-fire-hydrants",
+      "illustration": "fire-hydrants",
+      "demo": "fire-hydrants",
+      "eligible": false
+    },
+    {
+      "id": "oei-flutter-kicks",
+      "illustration": "flutter-kicks",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-frog-pumps",
+      "illustration": "frog-pumps",
+      "demo": "frog-pump",
+      "eligible": false
+    },
+    {
+      "id": "oei-front-raises",
+      "illustration": "front-raises",
+      "demo": "dumbbell-front-raise",
+      "eligible": false
+    },
+    {
+      "id": "oei-glute-squeeze",
+      "illustration": "glute-squeeze",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-hamstring-walkout",
+      "illustration": "hamstring-walkout",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-handstand-push-up",
+      "illustration": "handstand-push-up",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-heel-taps",
+      "illustration": "heel-taps",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-high-knees",
+      "illustration": "high-knees",
+      "demo": "high-knees-running",
+      "eligible": false
+    },
+    {
+      "id": "oei-hindu-push-up",
+      "illustration": "hindu-push-up",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-hindu-squat",
+      "illustration": "hindu-squat",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-hollow-body-hold",
+      "illustration": "hollow-body-hold",
+      "demo": "hollow-body-hold",
+      "eligible": false
+    },
+    {
+      "id": "oei-hollow-body-rock",
+      "illustration": "hollow-body-rock",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-inchworm",
+      "illustration": "inchworm",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-jump-lunge",
+      "illustration": "jump-lunge",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-jump-squat",
+      "illustration": "jump-squat",
+      "demo": "jump-squats",
+      "eligible": false
+    },
+    {
+      "id": "oei-jumping-jacks",
+      "illustration": "jumping-jacks",
+      "demo": "jumping-jack",
+      "eligible": false
+    },
+    {
+      "id": "oei-kettlebell-clean",
+      "illustration": "kettlebell-clean",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-kettlebell-deadlift",
+      "illustration": "kettlebell-deadlift",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-kettlebell-goblet-lunge",
+      "illustration": "kettlebell-goblet-lunge",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-kettlebell-snatch",
+      "illustration": "kettlebell-snatch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-kettlebell-sumo-deadlift",
+      "illustration": "kettlebell-sumo-deadlift",
+      "demo": "kettlebell-sumo-deadlift",
+      "eligible": false
+    },
+    {
+      "id": "oei-kettlebell-swing",
+      "illustration": "kettlebell-swing",
+      "demo": "kettlebell-swing",
+      "eligible": false
+    },
+    {
+      "id": "oei-kettlebell-windmill",
+      "illustration": "kettlebell-windmill",
+      "demo": "kettlebell-windmill",
+      "eligible": false
+    },
+    {
+      "id": "oei-knee-plank",
+      "illustration": "knee-plank",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-knee-push-up",
+      "illustration": "knee-push-up",
+      "demo": "bodyweight-knee-push-ups",
+      "eligible": false
+    },
+    {
+      "id": "oei-knees-to-chest",
+      "illustration": "knees-to-chest",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-lateral-neck-raise",
+      "illustration": "lateral-neck-raise",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-lateral-step-up",
+      "illustration": "lateral-step-up",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-leg-raises",
+      "illustration": "leg-raises",
+      "demo": "lying-straight-leg-raise",
+      "eligible": false
+    },
+    {
+      "id": "oei-leg-swings",
+      "illustration": "leg-swings",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-lying-spinal-twist",
+      "illustration": "lying-spinal-twist",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-marching-in-place",
+      "illustration": "marching-in-place",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-neck-extension",
+      "illustration": "neck-extension",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-neck-flexion",
+      "illustration": "neck-flexion",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-neck-side-stretch",
+      "illustration": "neck-side-stretch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-oblique-crunch",
+      "illustration": "oblique-crunch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-overhead-carry",
+      "illustration": "overhead-carry",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-overhead-lat-side-bend",
+      "illustration": "overhead-lat-side-bend",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-overhead-triceps-extension",
+      "illustration": "overhead-triceps-extension",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-overhead-triceps-stretch",
+      "illustration": "overhead-triceps-stretch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-pigeon-stretch",
+      "illustration": "pigeon-stretch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-pistol-squat",
+      "illustration": "pistol-squat",
+      "demo": "pistol-squat",
+      "eligible": false
+    },
+    {
+      "id": "oei-plank-jack",
+      "illustration": "plank-jack",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-plank-up-down",
+      "illustration": "plank-up-down",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-prone-t-raise",
+      "illustration": "prone-t-raise",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-prone-y-raise",
+      "illustration": "prone-y-raise",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-rear-delt-fly",
+      "illustration": "rear-delt-fly",
+      "demo": "dumbbell-rear-delt-fly",
+      "eligible": false
+    },
+    {
+      "id": "oei-renegade-row",
+      "illustration": "renegade-row",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-reverse-hyperextension",
+      "illustration": "reverse-hyperextension",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-reverse-nordic",
+      "illustration": "reverse-nordic",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-reverse-plank",
+      "illustration": "reverse-plank",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-reverse-snow-angels",
+      "illustration": "reverse-snow-angels",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-russian-twists",
+      "illustration": "russian-twists",
+      "demo": "bodyweight-russian-twist",
+      "eligible": false
+    },
+    {
+      "id": "oei-seal-row",
+      "illustration": "seal-row",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-seated-calf-raise",
+      "illustration": "seated-calf-raise",
+      "demo": "seated-calf-raise",
+      "eligible": false
+    },
+    {
+      "id": "oei-seated-dumbbell-curl",
+      "illustration": "seated-dumbbell-curl",
+      "demo": "seated-dumbbell-curl",
+      "eligible": false
+    },
+    {
+      "id": "oei-seated-hamstring-stretch",
+      "illustration": "seated-hamstring-stretch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-seated-knee-extension",
+      "illustration": "seated-knee-extension",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-seated-knee-tuck",
+      "illustration": "seated-knee-tuck",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-seated-spinal-twist",
+      "illustration": "seated-spinal-twist",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-shadow-boxing",
+      "illustration": "shadow-boxing",
+      "demo": "shadow-boxing",
+      "eligible": false
+    },
+    {
+      "id": "oei-shoulder-blade-squeezes",
+      "illustration": "shoulder-blade-squeezes",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-side-lunge-adductor-stretch",
+      "illustration": "side-lunge-adductor-stretch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-side-plank-hip-dip",
+      "illustration": "side-plank-hip-dip",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-side-plank-leg-raise",
+      "illustration": "side-plank-leg-raise",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-single-arm-overhead-press",
+      "illustration": "single-arm-overhead-press",
+      "demo": "single-arm-dumbbell-overhead-press",
+      "eligible": false
+    },
+    {
+      "id": "oei-single-leg-calf-raise",
+      "illustration": "single-leg-calf-raise",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-sissy-squat",
+      "illustration": "sissy-squat",
+      "demo": "sissy-squat",
+      "eligible": false
+    },
+    {
+      "id": "oei-sit-up",
+      "illustration": "sit-up",
+      "demo": "sit-up",
+      "eligible": false
+    },
+    {
+      "id": "oei-skater-jump",
+      "illustration": "skater-jump",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-sphinx-push-up",
+      "illustration": "sphinx-push-up",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-squat-thrust",
+      "illustration": "squat-thrust",
+      "demo": "squat-thrusts",
+      "eligible": false
+    },
+    {
+      "id": "oei-squat-to-stand",
+      "illustration": "squat-to-stand",
+      "demo": "bodyweight-squat-to-stand",
+      "eligible": false
+    },
+    {
+      "id": "oei-standing-hamstring-curl",
+      "illustration": "standing-hamstring-curl",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-standing-hamstring-stretch",
+      "illustration": "standing-hamstring-stretch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-standing-hip-abduction",
+      "illustration": "standing-hip-abduction",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-standing-knee-drive",
+      "illustration": "standing-knee-drive",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-standing-quad-stretch",
+      "illustration": "standing-quad-stretch",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-sumo-squat",
+      "illustration": "sumo-squat",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-superman",
+      "illustration": "superman",
+      "demo": "supermans",
+      "eligible": false
+    },
+    {
+      "id": "oei-superman-pulldown",
+      "illustration": "superman-pulldown",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-toe-touches",
+      "illustration": "toe-touches",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-tuck-jump",
+      "illustration": "tuck-jump",
+      "demo": "tuck-jump",
+      "eligible": false
+    },
+    {
+      "id": "oei-turkish-get-up",
+      "illustration": "turkish-get-up",
+      "demo": "kettlebell-turkish-get-up",
+      "eligible": false
+    },
+    {
+      "id": "oei-v-up",
+      "illustration": "v-up",
+      "demo": "v-up",
+      "eligible": false
+    },
+    {
+      "id": "oei-wall-handstand-hold",
+      "illustration": "wall-handstand-hold",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-wall-slides",
+      "illustration": "wall-slides",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-wide-push-up",
+      "illustration": "wide-push-up",
+      "demo": "wide-push-up",
+      "eligible": false
+    },
+    {
+      "id": "oei-windshield-wipers",
+      "illustration": "windshield-wipers",
+      "demo": null,
+      "eligible": false
+    },
+    {
+      "id": "oei-zottman-curl",
+      "illustration": "zottman-curl",
+      "demo": "zottman-curl",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-sumo-squat",
+      "illustration": null,
+      "demo": "dumbbell-sumo-squat",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-front-squat",
+      "illustration": null,
+      "demo": "dumbbell-front-squat",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-front-squat-tempo",
+      "illustration": null,
+      "demo": "dumbbell-front-squat-tempo",
+      "eligible": false
+    },
+    {
+      "id": "ttf-goblet-squat-prying-hold",
+      "illustration": null,
+      "demo": "goblet-squat-prying-hold",
+      "eligible": false
+    },
+    {
+      "id": "ttf-prying-goblet-squat",
+      "illustration": null,
+      "demo": "prying-goblet-squat",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-overhead-squat",
+      "illustration": null,
+      "demo": "dumbbell-overhead-squat",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-thruster",
+      "illustration": null,
+      "demo": "kettlebell-thruster",
+      "eligible": false
+    },
+    {
+      "id": "ttf-squat-to-calf-raise",
+      "illustration": null,
+      "demo": "squat-to-calf-raise",
+      "eligible": false
+    },
+    {
+      "id": "ttf-forward-lunge",
+      "illustration": null,
+      "demo": "forward-lunge",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-alternating-forward-lunge",
+      "illustration": null,
+      "demo": "dumbbell-alternating-forward-lunge",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-goblet-forward-lunge",
+      "illustration": null,
+      "demo": "dumbbell-goblet-forward-lunge",
+      "eligible": false
+    },
+    {
+      "id": "ttf-bodyweight-alternating-reverse-lunges",
+      "illustration": null,
+      "demo": "bodyweight-alternating-reverse-lunges",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-goblet-reverse-lunge",
+      "illustration": null,
+      "demo": "dumbbell-goblet-reverse-lunge",
+      "eligible": false
+    },
+    {
+      "id": "ttf-bodyweight-deficit-reverse-lunge",
+      "illustration": null,
+      "demo": "bodyweight-deficit-reverse-lunge",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-goblet-alternating-curtsy-lunge",
+      "illustration": null,
+      "demo": "dumbbell-goblet-alternating-curtsy-lunge",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-alternating-curtsy-lunge",
+      "illustration": null,
+      "demo": "kettlebell-alternating-curtsy-lunge",
+      "eligible": false
+    },
+    {
+      "id": "ttf-walking-lunge",
+      "illustration": null,
+      "demo": "walking-lunge",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-walking-lunges",
+      "illustration": null,
+      "demo": "dumbbell-walking-lunges",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-walking-lunges",
+      "illustration": null,
+      "demo": "kettlebell-walking-lunges",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-goblet-split-squat",
+      "illustration": null,
+      "demo": "dumbbell-goblet-split-squat",
+      "eligible": false
+    },
+    {
+      "id": "ttf-split-squat-isometric-hold",
+      "illustration": null,
+      "demo": "split-squat-isometric-hold",
+      "eligible": false
+    },
+    {
+      "id": "ttf-front-foot-elevated-split-squat",
+      "illustration": null,
+      "demo": "front-foot-elevated-split-squat",
+      "eligible": false
+    },
+    {
+      "id": "ttf-bulgarian-split-squat",
+      "illustration": null,
+      "demo": "bulgarian-split-squat",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-goblet-bulgarian-split-squat",
+      "illustration": null,
+      "demo": "dumbbell-goblet-bulgarian-split-squat",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-step-up-low",
+      "illustration": null,
+      "demo": "dumbbell-step-up-low",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-step-up-high",
+      "illustration": null,
+      "demo": "dumbbell-step-up-high",
+      "eligible": false
+    },
+    {
+      "id": "ttf-step-up-with-knee-drive",
+      "illustration": null,
+      "demo": "step-up-with-knee-drive",
+      "eligible": false
+    },
+    {
+      "id": "ttf-single-leg-step-down",
+      "illustration": null,
+      "demo": "single-leg-step-down",
+      "eligible": false
+    },
+    {
+      "id": "ttf-bodyweight-alternating-lateral-lunge",
+      "illustration": null,
+      "demo": "bodyweight-alternating-lateral-lunge",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-lateral-lunge",
+      "illustration": null,
+      "demo": "dumbbell-lateral-lunge",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-cossack-squat",
+      "illustration": null,
+      "demo": "dumbbell-cossack-squat",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-leg-curl",
+      "illustration": null,
+      "demo": "dumbbell-leg-curl",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-stiff-leg-deadlift",
+      "illustration": null,
+      "demo": "dumbbell-stiff-leg-deadlift",
+      "eligible": false
+    },
+    {
+      "id": "ttf-deficit-dumbbell-romanian-deadlift",
+      "illustration": null,
+      "demo": "deficit-dumbbell-romanian-deadlift",
+      "eligible": false
+    },
+    {
+      "id": "ttf-bodyweight-deadlift",
+      "illustration": null,
+      "demo": "bodyweight-deadlift",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-cross-body-romanian-deadlift",
+      "illustration": null,
+      "demo": "dumbbell-cross-body-romanian-deadlift",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kickstand-dumbbell-romanian-deadlift",
+      "illustration": null,
+      "demo": "kickstand-dumbbell-romanian-deadlift",
+      "eligible": false
+    },
+    {
+      "id": "ttf-single-legged-romanian-deadlifts",
+      "illustration": null,
+      "demo": "single-legged-romanian-deadlifts",
+      "eligible": false
+    },
+    {
+      "id": "ttf-single-leg-dumbbell-romanian-deadlift-deficit",
+      "illustration": null,
+      "demo": "single-leg-dumbbell-romanian-deadlift-deficit",
+      "eligible": false
+    },
+    {
+      "id": "ttf-bodyweight-spinal-jefferson-curl",
+      "illustration": null,
+      "demo": "bodyweight-spinal-jefferson-curl",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-spinal-jefferson-curl",
+      "illustration": null,
+      "demo": "dumbbell-spinal-jefferson-curl",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-spinal-jefferson-curl",
+      "illustration": null,
+      "demo": "kettlebell-spinal-jefferson-curl",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-good-morning",
+      "illustration": null,
+      "demo": "dumbbell-good-morning",
+      "eligible": false
+    },
+    {
+      "id": "ttf-band-good-morning",
+      "illustration": null,
+      "demo": "band-good-morning",
+      "eligible": false
+    },
+    {
+      "id": "ttf-band-romanian-deadlift",
+      "illustration": null,
+      "demo": "band-romanian-deadlift",
+      "eligible": false
+    },
+    {
+      "id": "ttf-romanian-deadlift-hamstring-sweeps",
+      "illustration": null,
+      "demo": "romanian-deadlift-hamstring-sweeps",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-farmers-carry",
+      "illustration": null,
+      "demo": "kettlebell-farmers-carry",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-suitcase-carry",
+      "illustration": null,
+      "demo": "kettlebell-suitcase-carry",
+      "eligible": false
+    },
+    {
+      "id": "ttf-single-leg-hip-thrust",
+      "illustration": null,
+      "demo": "single-leg-hip-thrust",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-single-leg-hip-thrust",
+      "illustration": null,
+      "demo": "dumbbell-single-leg-hip-thrust",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-hip-thrust",
+      "illustration": null,
+      "demo": "kettlebell-hip-thrust",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-heels-elevated-hip-thrust",
+      "illustration": null,
+      "demo": "dumbbell-heels-elevated-hip-thrust",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-figure-four-heels-elevated-hip-thrust",
+      "illustration": null,
+      "demo": "dumbbell-figure-four-heels-elevated-hip-thrust",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-feet-elevated-glute-bridge",
+      "illustration": null,
+      "demo": "dumbbell-feet-elevated-glute-bridge",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-superman",
+      "illustration": null,
+      "demo": "dumbbell-superman",
+      "eligible": false
+    },
+    {
+      "id": "ttf-banded-clamshell",
+      "illustration": null,
+      "demo": "banded-clamshell",
+      "eligible": false
+    },
+    {
+      "id": "ttf-band-hip-abduction",
+      "illustration": null,
+      "demo": "band-hip-abduction",
+      "eligible": false
+    },
+    {
+      "id": "ttf-hip-circles",
+      "illustration": null,
+      "demo": "hip-circles",
+      "eligible": false
+    },
+    {
+      "id": "ttf-banded-monster-walk",
+      "illustration": null,
+      "demo": "banded-monster-walk",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-calf-raise",
+      "illustration": null,
+      "demo": "kettlebell-calf-raise",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-tibialis-raise",
+      "illustration": null,
+      "demo": "dumbbell-tibialis-raise",
+      "eligible": false
+    },
+    {
+      "id": "ttf-neutral-grip-dumbbell-bench-press",
+      "illustration": null,
+      "demo": "neutral-grip-dumbbell-bench-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-single-arm-chest-press",
+      "illustration": null,
+      "demo": "dumbbell-single-arm-chest-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-bench-press",
+      "illustration": null,
+      "demo": "kettlebell-bench-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-floor-press",
+      "illustration": null,
+      "demo": "kettlebell-floor-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-tate-press",
+      "illustration": null,
+      "demo": "tate-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-bodyweight-elevated-push-up",
+      "illustration": null,
+      "demo": "bodyweight-elevated-push-up",
+      "eligible": false
+    },
+    {
+      "id": "ttf-close-grip-incline-push-up",
+      "illustration": null,
+      "demo": "close-grip-incline-push-up",
+      "eligible": false
+    },
+    {
+      "id": "ttf-wide-incline-push-up",
+      "illustration": null,
+      "demo": "wide-incline-push-up",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-close-grip-push-up",
+      "illustration": null,
+      "demo": "dumbbell-close-grip-push-up",
+      "eligible": false
+    },
+    {
+      "id": "ttf-plyometric-kettlebell-push-up",
+      "illustration": null,
+      "demo": "plyometric-kettlebell-push-up",
+      "eligible": false
+    },
+    {
+      "id": "ttf-plyometric-push-up-test",
+      "illustration": null,
+      "demo": "plyometric-push-up-test",
+      "eligible": false
+    },
+    {
+      "id": "ttf-incline-push-up-depth-jump",
+      "illustration": null,
+      "demo": "incline-push-up-depth-jump",
+      "eligible": false
+    },
+    {
+      "id": "ttf-standing-dumbbell-overhead-press",
+      "illustration": null,
+      "demo": "standing-dumbbell-overhead-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-standing-neutral-grip-dumbbell-overhead-press",
+      "illustration": null,
+      "demo": "standing-neutral-grip-dumbbell-overhead-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-single-arm-neutral-overhead-press",
+      "illustration": null,
+      "demo": "dumbbell-single-arm-neutral-overhead-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-standing-alternating-dumbbell-overhead-press",
+      "illustration": null,
+      "demo": "standing-alternating-dumbbell-overhead-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-two-arm-kettlebell-military-press",
+      "illustration": null,
+      "demo": "two-arm-kettlebell-military-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-arnold-press",
+      "illustration": null,
+      "demo": "arnold-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-push-press",
+      "illustration": null,
+      "demo": "kettlebell-push-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-seated-lateral-raises",
+      "illustration": null,
+      "demo": "dumbbell-seated-lateral-raises",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-seated-full-lateral-raise",
+      "illustration": null,
+      "demo": "dumbbell-seated-full-lateral-raise",
+      "eligible": false
+    },
+    {
+      "id": "ttf-band-single-arm-lateral-raise",
+      "illustration": null,
+      "demo": "band-single-arm-lateral-raise",
+      "eligible": false
+    },
+    {
+      "id": "ttf-lying-single-arm-lateral-raise",
+      "illustration": null,
+      "demo": "lying-single-arm-lateral-raise",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-lying-single-arm-rear-lateral-raise",
+      "illustration": null,
+      "demo": "dumbbell-lying-single-arm-rear-lateral-raise",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-front-raise",
+      "illustration": null,
+      "demo": "kettlebell-front-raise",
+      "eligible": false
+    },
+    {
+      "id": "ttf-lateral-raise-to-front-raise",
+      "illustration": null,
+      "demo": "lateral-raise-to-front-raise",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-seated-rear-delt-fly",
+      "illustration": null,
+      "demo": "dumbbell-seated-rear-delt-fly",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-single-arm-upright-row",
+      "illustration": null,
+      "demo": "dumbbell-single-arm-upright-row",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-shrug",
+      "illustration": null,
+      "demo": "kettlebell-shrug",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-seated-shrug",
+      "illustration": null,
+      "demo": "dumbbell-seated-shrug",
+      "eligible": false
+    },
+    {
+      "id": "ttf-band-shrug",
+      "illustration": null,
+      "demo": "band-shrug",
+      "eligible": false
+    },
+    {
+      "id": "ttf-band-external-rotation",
+      "illustration": null,
+      "demo": "band-external-rotation",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-halo",
+      "illustration": null,
+      "demo": "dumbbell-halo",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-halo",
+      "illustration": null,
+      "demo": "kettlebell-halo",
+      "eligible": false
+    },
+    {
+      "id": "ttf-alternating-hammer-curl",
+      "illustration": null,
+      "demo": "alternating-hammer-curl",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-standing-single-arm-curl",
+      "illustration": null,
+      "demo": "dumbbell-standing-single-arm-curl",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-standing-single-arm-hammer-curl",
+      "illustration": null,
+      "demo": "dumbbell-standing-single-arm-hammer-curl",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-curl",
+      "illustration": null,
+      "demo": "kettlebell-curl",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-goblet-curl",
+      "illustration": null,
+      "demo": "kettlebell-goblet-curl",
+      "eligible": false
+    },
+    {
+      "id": "ttf-single-arm-tricep-extension",
+      "illustration": null,
+      "demo": "single-arm-tricep-extension",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-tricep-kickback",
+      "illustration": null,
+      "demo": "dumbbell-tricep-kickback",
+      "eligible": false
+    },
+    {
+      "id": "ttf-band-tricep-kickbacks",
+      "illustration": null,
+      "demo": "band-tricep-kickbacks",
+      "eligible": false
+    },
+    {
+      "id": "ttf-loaded-wrist-flexor-eccentric",
+      "illustration": null,
+      "demo": "loaded-wrist-flexor-eccentric",
+      "eligible": false
+    },
+    {
+      "id": "ttf-loaded-wrist-extensor-eccentric",
+      "illustration": null,
+      "demo": "loaded-wrist-extensor-eccentric",
+      "eligible": false
+    },
+    {
+      "id": "ttf-controlled-forearm-pronation-supination",
+      "illustration": null,
+      "demo": "controlled-forearm-pronation-supination",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-row-bilateral",
+      "illustration": null,
+      "demo": "dumbbell-row-bilateral",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-row",
+      "illustration": null,
+      "demo": "kettlebell-row",
+      "eligible": false
+    },
+    {
+      "id": "ttf-band-row",
+      "illustration": null,
+      "demo": "band-row",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-gorilla-row",
+      "illustration": null,
+      "demo": "kettlebell-gorilla-row",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-row-unilateral",
+      "illustration": null,
+      "demo": "dumbbell-row-unilateral",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-row-single",
+      "illustration": null,
+      "demo": "kettlebell-row-single",
+      "eligible": false
+    },
+    {
+      "id": "ttf-kettlebell-renegade-rows",
+      "illustration": null,
+      "demo": "kettlebell-renegade-rows",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-situp",
+      "illustration": null,
+      "demo": "dumbbell-situp",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dead-bug-weighted",
+      "illustration": null,
+      "demo": "dead-bug-weighted",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-russian-twist",
+      "illustration": null,
+      "demo": "dumbbell-russian-twist",
+      "eligible": false
+    },
+    {
+      "id": "ttf-rkc-plank",
+      "illustration": null,
+      "demo": "rkc-plank",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-side-plank",
+      "illustration": null,
+      "demo": "dumbbell-side-plank",
+      "eligible": false
+    },
+    {
+      "id": "ttf-side-plank-lateral-raise",
+      "illustration": null,
+      "demo": "side-plank-lateral-raise",
+      "eligible": false
+    },
+    {
+      "id": "ttf-single-arm-dumbbell-snatch",
+      "illustration": null,
+      "demo": "single-arm-dumbbell-snatch",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-single-arm-clean-and-press",
+      "illustration": null,
+      "demo": "dumbbell-single-arm-clean-and-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-double-kettlebell-clean-and-press",
+      "illustration": null,
+      "demo": "double-kettlebell-clean-and-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-devil-press",
+      "illustration": null,
+      "demo": "devil-press",
+      "eligible": false
+    },
+    {
+      "id": "ttf-man-maker",
+      "illustration": null,
+      "demo": "man-maker",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-turkish-get-up",
+      "illustration": null,
+      "demo": "dumbbell-turkish-get-up",
+      "eligible": false
+    },
+    {
+      "id": "ttf-dumbbell-windmill",
+      "illustration": null,
+      "demo": "dumbbell-windmill",
+      "eligible": false
+    },
+    {
+      "id": "ttf-vertical-jump",
+      "illustration": null,
+      "demo": "vertical-jump",
+      "eligible": false
+    },
+    {
+      "id": "ttf-pogo-hops",
+      "illustration": null,
+      "demo": "pogo-hops",
+      "eligible": false
+    },
+    {
+      "id": "ttf-snap-down-landing",
+      "illustration": null,
+      "demo": "snap-down-landing",
+      "eligible": false
+    },
+    {
+      "id": "ttf-single-leg-hop",
+      "illustration": null,
+      "demo": "single-leg-hop",
+      "eligible": false
+    },
+    {
+      "id": "ttf-timed-side-hop-test",
+      "illustration": null,
+      "demo": "timed-side-hop-test",
+      "eligible": false
+    },
+    {
+      "id": "ttf-skater-bound",
+      "illustration": null,
+      "demo": "skater-bound",
+      "eligible": false
+    },
+    {
+      "id": "ttf-2-to-1-landing",
+      "illustration": null,
+      "demo": "2-to-1-landing",
+      "eligible": false
+    },
+    {
+      "id": "ttf-pilates-mermaid",
+      "illustration": null,
+      "demo": "pilates-mermaid",
+      "eligible": false
+    },
+    {
+      "id": "ttf-knee-flexion-extension-range-of-motion",
+      "illustration": null,
+      "demo": "knee-flexion-extension-range-of-motion",
+      "eligible": false
+    },
+    {
+      "id": "ttf-supine-overhead-shoulder-flexion-test",
+      "illustration": null,
+      "demo": "supine-overhead-shoulder-flexion-test",
+      "eligible": false
+    },
+    {
+      "id": "ttf-abdominals-stretch-variation-four",
+      "illustration": null,
+      "demo": "abdominals-stretch-variation-four",
+      "eligible": false
+    },
+    {
+      "id": "ttf-frog-rock-backs",
+      "illustration": null,
+      "demo": "frog-rock-backs",
+      "eligible": false
+    },
+    {
+      "id": "ttf-prone-press-up-spinal-extension",
+      "illustration": null,
+      "demo": "prone-press-up-spinal-extension",
+      "eligible": false
+    },
+    {
+      "id": "ttf-abdominals-stretch-variation-one",
+      "illustration": null,
+      "demo": "abdominals-stretch-variation-one",
+      "eligible": false
+    },
+    {
+      "id": "ttf-abdominals-stretch-variation-three",
+      "illustration": null,
+      "demo": "abdominals-stretch-variation-three",
+      "eligible": false
+    },
+    {
+      "id": "ttf-abdominals-stretch-variation-two",
+      "illustration": null,
+      "demo": "abdominals-stretch-variation-two",
+      "eligible": false
+    },
+    {
+      "id": "ttf-half-kneeling-hip-flexor-rock",
+      "illustration": null,
+      "demo": "half-kneeling-hip-flexor-rock",
+      "eligible": false
+    },
+    {
+      "id": "ttf-knee-to-wall-ankle-dorsiflexion-test",
+      "illustration": null,
+      "demo": "knee-to-wall-ankle-dorsiflexion-test",
+      "eligible": false
+    },
+    {
+      "id": "ttf-adductor-groin-stretch",
+      "illustration": null,
+      "demo": "adductor-groin-stretch",
+      "eligible": false
+    },
+    {
+      "id": "ttf-single-leg-balance",
+      "illustration": null,
+      "demo": "single-leg-balance",
+      "eligible": false
+    },
+    {
+      "id": "ttf-single-leg-balance-reach",
+      "illustration": null,
+      "demo": "single-leg-balance-reach",
+      "eligible": false
+    },
+    {
+      "id": "ttf-walking-knee-hugs",
+      "illustration": null,
+      "demo": "walking-knee-hugs",
+      "eligible": false
+    },
+    {
+      "id": "ttf-standing-wall-shoulder-opening-stretch",
+      "illustration": null,
+      "demo": "standing-wall-shoulder-opening-stretch",
+      "eligible": false
+    },
+    {
+      "id": "ttf-spiderman-stretch",
+      "illustration": null,
+      "demo": "spiderman-stretch",
+      "eligible": false
+    },
+    {
+      "id": "ttf-worlds-greatest-stretch",
+      "illustration": null,
+      "demo": "worlds-greatest-stretch",
+      "eligible": false
+    },
+    {
+      "id": "ttf-seated-chin-tuck-neck-retraction",
+      "illustration": null,
+      "demo": "seated-chin-tuck-neck-retraction",
+      "eligible": false
+    },
+    {
+      "id": "ttf-seated-lateral-neck-flexion-hold",
+      "illustration": null,
+      "demo": "seated-lateral-neck-flexion-hold",
+      "eligible": false
+    },
+    {
+      "id": "ttf-seated-pelvic-tilt-anterior-posterior",
+      "illustration": null,
+      "demo": "seated-pelvic-tilt-anterior-posterior",
+      "eligible": false
+    },
+    {
+      "id": "ttf-seated-thoracic-extension-chest-opener",
+      "illustration": null,
+      "demo": "seated-thoracic-extension-chest-opener",
+      "eligible": false
+    },
+    {
+      "id": "ttf-seated-wrist-extensor-stretch",
+      "illustration": null,
+      "demo": "seated-wrist-extensor-stretch",
+      "eligible": false
+    },
+    {
+      "id": "ttf-seated-wrist-flexor-stretch",
+      "illustration": null,
+      "demo": "seated-wrist-flexor-stretch",
+      "eligible": false
+    },
+    {
+      "id": "ttf-neck-curl",
+      "illustration": null,
+      "demo": "neck-curl",
+      "eligible": false
+    },
+    {
+      "id": "ttf-heel-and-toe-walks",
+      "illustration": null,
+      "demo": "heel-and-toe-walks",
+      "eligible": false
+    },
+    {
+      "id": "ttf-bounds",
+      "illustration": null,
+      "demo": "bounds",
+      "eligible": false
+    },
+    {
+      "id": "ttf-single-leg-bound",
+      "illustration": null,
+      "demo": "single-leg-bound",
+      "eligible": false
+    },
+    {
+      "id": "ttf-lunge-sprint",
+      "illustration": null,
+      "demo": "lunge-sprint",
+      "eligible": false
+    }
+  ],
+  "excluded": [
+    {
+      "id": "ab-wheel-rollout",
+      "equipment": [
+        "ab-wheel"
+      ]
+    },
+    {
+      "id": "air-bike",
+      "equipment": [
+        "cardio-machine"
+      ]
+    },
+    {
+      "id": "assisted-dip-machine",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "assisted-pull-up",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "back-extensions",
+      "equipment": [
+        "roman-chair"
+      ]
+    },
+    {
+      "id": "backpack-biceps-curl",
+      "equipment": [
+        "backpack"
+      ]
+    },
+    {
+      "id": "backpack-row",
+      "equipment": [
+        "backpack"
+      ]
+    },
+    {
+      "id": "barbell-curl",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "barbell-floor-press",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "barbell-glute-bridge",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "barbell-lunge",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "barbell-pullover",
+      "equipment": [
+        "barbell",
+        "bench"
+      ]
+    },
+    {
+      "id": "barbell-reverse-lunge",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "barbell-split-squat",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "barbell-step-up",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "battle-rope-double-waves",
+      "equipment": [
+        "battle-ropes"
+      ]
+    },
+    {
+      "id": "belt-squat",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "bench-press",
+      "equipment": [
+        "barbell",
+        "bench"
+      ]
+    },
+    {
+      "id": "bent-over-row",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "cable-crossover",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-crunch",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-curl",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-external-rotation",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-fly-high-to-low",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-fly-low-to-high",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-front-raise",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-internal-rotation",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-kickback",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-lateral-raise",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-overhead-triceps-extension",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-pull-through",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-shrug",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-triceps-kickback",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-upright-row",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-woodchopper",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "cable-y-raise",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "captains-chair-knee-raise",
+      "equipment": [
+        "captains-chair"
+      ]
+    },
+    {
+      "id": "chest-press-machine",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "chest-supported-dumbbell-row",
+      "equipment": [
+        "dumbbell",
+        "incline-bench"
+      ]
+    },
+    {
+      "id": "chest-supported-t-bar-row",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "chin-up",
+      "equipment": [
+        "pull-up-bar"
+      ]
+    },
+    {
+      "id": "close-grip-bench-press",
+      "equipment": [
+        "barbell",
+        "bench"
+      ]
+    },
+    {
+      "id": "close-grip-lat-pulldown",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "dead-hang",
+      "equipment": [
+        "pull-up-bar"
+      ]
+    },
+    {
+      "id": "deadlift",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "decline-bench-press",
+      "equipment": [
+        "barbell",
+        "decline-bench"
+      ]
+    },
+    {
+      "id": "decline-crunch",
+      "equipment": [
+        "decline-bench"
+      ]
+    },
+    {
+      "id": "decline-sit-up",
+      "equipment": [
+        "decline-bench"
+      ]
+    },
+    {
+      "id": "dips",
+      "equipment": [
+        "parallel-bars"
+      ]
+    },
+    {
+      "id": "doorway-chest-stretch",
+      "equipment": [
+        "post"
+      ]
+    },
+    {
+      "id": "doorway-row",
+      "equipment": [
+        "doorway"
+      ]
+    },
+    {
+      "id": "dumbbell-calf-raise",
+      "equipment": [
+        "dumbbell",
+        "step",
+        "post"
+      ]
+    },
+    {
+      "id": "dumbbell-decline-press",
+      "equipment": [
+        "dumbbell",
+        "decline-bench"
+      ]
+    },
+    {
+      "id": "dumbbell-preacher-curl",
+      "equipment": [
+        "dumbbell",
+        "preacher-bench"
+      ]
+    },
+    {
+      "id": "elliptical",
+      "equipment": [
+        "cardio-machine"
+      ]
+    },
+    {
+      "id": "ez-bar-curl",
+      "equipment": [
+        "ez-bar"
+      ]
+    },
+    {
+      "id": "face-pulls",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "feet-elevated-inverted-row",
+      "equipment": [
+        "squat-rack",
+        "barbell"
+      ]
+    },
+    {
+      "id": "foam-rolling-quads",
+      "equipment": [
+        "foam-roller"
+      ]
+    },
+    {
+      "id": "foam-rolling-upper-back",
+      "equipment": [
+        "foam-roller"
+      ]
+    },
+    {
+      "id": "front-squat",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "glute-ham-raise",
+      "equipment": [
+        "glute-ham-developer"
+      ]
+    },
+    {
+      "id": "good-morning",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "hack-squat",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "hang-clean",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "hanging-knee-raise",
+      "equipment": [
+        "pull-up-bar"
+      ]
+    },
+    {
+      "id": "hanging-leg-raise",
+      "equipment": [
+        "pull-up-bar"
+      ]
+    },
+    {
+      "id": "hip-abduction-machine",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "hip-adduction-machine",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "hip-thrust-machine",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "hip-thrusts",
+      "equipment": [
+        "barbell",
+        "bench"
+      ]
+    },
+    {
+      "id": "horizontal-cable-twist",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "incline-bench-press",
+      "equipment": [
+        "barbell",
+        "incline-bench"
+      ]
+    },
+    {
+      "id": "incline-dumbbell-curl",
+      "equipment": [
+        "dumbbell",
+        "incline-bench"
+      ]
+    },
+    {
+      "id": "incline-dumbbell-fly",
+      "equipment": [
+        "dumbbell",
+        "incline-bench"
+      ]
+    },
+    {
+      "id": "incline-dumbbell-press",
+      "equipment": [
+        "dumbbell",
+        "incline-bench"
+      ]
+    },
+    {
+      "id": "inverted-row",
+      "equipment": [
+        "squat-rack",
+        "barbell"
+      ]
+    },
+    {
+      "id": "jump-rope",
+      "equipment": [
+        "jump-rope"
+      ]
+    },
+    {
+      "id": "l-sit",
+      "equipment": [
+        "parallettes"
+      ]
+    },
+    {
+      "id": "landmine-press",
+      "equipment": [
+        "landmine",
+        "barbell"
+      ]
+    },
+    {
+      "id": "landmine-romanian-deadlift",
+      "equipment": [
+        "landmine",
+        "barbell"
+      ]
+    },
+    {
+      "id": "landmine-rotation",
+      "equipment": [
+        "landmine",
+        "barbell"
+      ]
+    },
+    {
+      "id": "landmine-squat",
+      "equipment": [
+        "landmine",
+        "barbell"
+      ]
+    },
+    {
+      "id": "lat-pulldown",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "leg-curl",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "leg-extension",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "leg-press",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "leg-press-calf-raise",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "leg-press-moving-plate",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "machine-abdominal-crunch",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "machine-glute-kickback",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "machine-high-row",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "machine-lateral-raise",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "machine-preacher-curl",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "machine-pullover",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "machine-row",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "machine-triceps-extension",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "meadows-row",
+      "equipment": [
+        "landmine",
+        "barbell"
+      ]
+    },
+    {
+      "id": "medicine-ball-chest-pass",
+      "equipment": [
+        "medicine-ball"
+      ]
+    },
+    {
+      "id": "medicine-ball-slam",
+      "equipment": [
+        "medicine-ball"
+      ]
+    },
+    {
+      "id": "muscle-up",
+      "equipment": [
+        "pull-up-bar"
+      ]
+    },
+    {
+      "id": "negative-pull-up",
+      "equipment": [
+        "pull-up-bar"
+      ]
+    },
+    {
+      "id": "neutral-grip-pull-up",
+      "equipment": [
+        "pull-up-bar"
+      ]
+    },
+    {
+      "id": "nordic-hamstring-curl",
+      "equipment": [
+        "anchor"
+      ]
+    },
+    {
+      "id": "overhead-press",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "overhead-squat",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "pallof-press",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "pec-deck",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "pendlay-row",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "pendulum-squat",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "plate-front-raise",
+      "equipment": [
+        "plate"
+      ]
+    },
+    {
+      "id": "plate-loaded-incline-chest-press",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "plate-pinch-hold",
+      "equipment": [
+        "plate"
+      ]
+    },
+    {
+      "id": "power-clean",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "preacher-curl",
+      "equipment": [
+        "ez-bar",
+        "preacher-bench"
+      ]
+    },
+    {
+      "id": "pull-up",
+      "equipment": [
+        "pull-up-bar"
+      ]
+    },
+    {
+      "id": "push-jerk",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "push-press",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "rack-pull",
+      "equipment": [
+        "barbell",
+        "squat-rack"
+      ]
+    },
+    {
+      "id": "reverse-curl",
+      "equipment": [
+        "ez-bar"
+      ]
+    },
+    {
+      "id": "reverse-grip-barbell-row",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "reverse-grip-lat-pulldown",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "reverse-pec-deck",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "reverse-wrist-curl",
+      "equipment": [
+        "barbell",
+        "bench"
+      ]
+    },
+    {
+      "id": "romanian-deadlift",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "rope-hammer-curl",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "rowing-machine",
+      "equipment": [
+        "cardio-machine"
+      ]
+    },
+    {
+      "id": "scap-pulls",
+      "equipment": [
+        "pull-up-bar"
+      ]
+    },
+    {
+      "id": "seated-cable-row",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "seated-calf-raise-machine",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "seated-dip-machine",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "seated-leg-curl",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "seated-leg-press",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "shoulder-press-machine",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "shrugs",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "single-arm-cable-curl",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "single-arm-cable-row",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "single-leg-leg-press",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "ski-machine",
+      "equipment": [
+        "cardio-machine"
+      ]
+    },
+    {
+      "id": "skull-crushers",
+      "equipment": [
+        "ez-bar",
+        "bench"
+      ]
+    },
+    {
+      "id": "sliding-hamstring-curl",
+      "equipment": [
+        "towel"
+      ]
+    },
+    {
+      "id": "smith-machine-bench-press",
+      "equipment": [
+        "smith-machine",
+        "bench"
+      ]
+    },
+    {
+      "id": "smith-machine-bent-over-row",
+      "equipment": [
+        "smith-machine"
+      ]
+    },
+    {
+      "id": "smith-machine-calf-raise",
+      "equipment": [
+        "smith-machine",
+        "step"
+      ]
+    },
+    {
+      "id": "smith-machine-hip-thrust",
+      "equipment": [
+        "smith-machine",
+        "bench"
+      ]
+    },
+    {
+      "id": "smith-machine-incline-press",
+      "equipment": [
+        "smith-machine",
+        "incline-bench"
+      ]
+    },
+    {
+      "id": "smith-machine-lunge",
+      "equipment": [
+        "smith-machine"
+      ]
+    },
+    {
+      "id": "smith-machine-overhead-press",
+      "equipment": [
+        "smith-machine"
+      ]
+    },
+    {
+      "id": "smith-machine-romanian-deadlift",
+      "equipment": [
+        "smith-machine"
+      ]
+    },
+    {
+      "id": "smith-machine-shrug",
+      "equipment": [
+        "smith-machine"
+      ]
+    },
+    {
+      "id": "smith-machine-squat",
+      "equipment": [
+        "smith-machine"
+      ]
+    },
+    {
+      "id": "snatch",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "spider-curl",
+      "equipment": [
+        "ez-bar",
+        "incline-bench"
+      ]
+    },
+    {
+      "id": "squat",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "stability-ball-crunch",
+      "equipment": [
+        "stability-ball"
+      ]
+    },
+    {
+      "id": "stability-ball-hamstring-curl",
+      "equipment": [
+        "stability-ball"
+      ]
+    },
+    {
+      "id": "stability-ball-knee-tuck",
+      "equipment": [
+        "stability-ball"
+      ]
+    },
+    {
+      "id": "stability-ball-pike",
+      "equipment": [
+        "stability-ball"
+      ]
+    },
+    {
+      "id": "stability-ball-rollout",
+      "equipment": [
+        "stability-ball"
+      ]
+    },
+    {
+      "id": "stability-ball-wall-squat",
+      "equipment": [
+        "stability-ball"
+      ]
+    },
+    {
+      "id": "stair-climber",
+      "equipment": [
+        "cardio-machine"
+      ]
+    },
+    {
+      "id": "standing-cable-chest-press",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "standing-cable-hip-abduction",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "standing-calf-raise-machine",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "standing-leg-curl-machine",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "standing-twister",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "stationary-bike",
+      "equipment": [
+        "cardio-machine"
+      ]
+    },
+    {
+      "id": "straight-arm-pulldown",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "sumo-deadlift",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "suspension-assisted-squat",
+      "equipment": [
+        "suspension-trainer"
+      ]
+    },
+    {
+      "id": "suspension-biceps-curl",
+      "equipment": [
+        "suspension-trainer"
+      ]
+    },
+    {
+      "id": "suspension-chest-press",
+      "equipment": [
+        "suspension-trainer"
+      ]
+    },
+    {
+      "id": "suspension-hamstring-curl",
+      "equipment": [
+        "suspension-trainer"
+      ]
+    },
+    {
+      "id": "suspension-row",
+      "equipment": [
+        "suspension-trainer"
+      ]
+    },
+    {
+      "id": "suspension-triceps-extension",
+      "equipment": [
+        "suspension-trainer"
+      ]
+    },
+    {
+      "id": "t-bar-row",
+      "equipment": [
+        "landmine",
+        "barbell"
+      ]
+    },
+    {
+      "id": "table-inverted-row",
+      "equipment": [
+        "table"
+      ]
+    },
+    {
+      "id": "thoracic-extensions",
+      "equipment": [
+        "foam-roller"
+      ]
+    },
+    {
+      "id": "thruster",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "tibialis-raise-machine",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "toes-to-bar",
+      "equipment": [
+        "pull-up-bar"
+      ]
+    },
+    {
+      "id": "towel-row",
+      "equipment": [
+        "towel",
+        "post"
+      ]
+    },
+    {
+      "id": "towel-wring",
+      "equipment": [
+        "towel"
+      ]
+    },
+    {
+      "id": "trap-bar-deadlift",
+      "equipment": [
+        "trap-bar"
+      ]
+    },
+    {
+      "id": "treadmill-incline-walk",
+      "equipment": [
+        "cardio-machine"
+      ]
+    },
+    {
+      "id": "treadmill-run",
+      "equipment": [
+        "cardio-machine"
+      ]
+    },
+    {
+      "id": "tricep-pushdowns",
+      "equipment": [
+        "cable"
+      ]
+    },
+    {
+      "id": "upright-row",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "v-squat",
+      "equipment": [
+        "machine"
+      ]
+    },
+    {
+      "id": "wide-grip-bench-press",
+      "equipment": [
+        "barbell"
+      ]
+    },
+    {
+      "id": "wide-grip-pull-up",
+      "equipment": [
+        "pull-up-bar"
+      ]
+    },
+    {
+      "id": "wrist-curl",
+      "equipment": [
+        "barbell",
+        "bench"
+      ]
+    },
+    {
+      "id": "wrist-roller",
+      "equipment": [
+        "wrist-roller",
+        "plate"
+      ]
+    },
+    {
+      "id": "zercher-squat",
+      "equipment": [
+        "barbell"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+.exercise-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+.exercise-demo canvas {
+  display: block;
+  width: 100%;
+  height: clamp(210px, 38vh, 360px);
+  border-radius: 10px;
+  background: var(--soft-green);
+}
+.exercise-demo :is(button, select, input) { min-height: 44px; font-size: 14px; }
+.exercise-demo input { width: 100%; accent-color: var(--green); }
+.exercise-demo label { display: flex; align-items: center; gap: 6px; max-width: 100%; }
+.exercise-demo select {
+  min-width: 0;
+  padding: 4px;
+  font-size: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.exercise-demo strong { width: 100%; padding: 10px; background: #ffebe5; color: #862e17; }

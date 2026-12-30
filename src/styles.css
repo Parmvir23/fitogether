@@ -44,8 +44,6 @@
 .exercise-art-frames.single-frame img{width:100%}
 .demo-stage.single-demo{grid-template-columns:minmax(0,1fr)}
 .demo-stage.single-demo figure{max-width:560px;width:100%;margin:0 auto}
-.demo-stage img[src$=".svg"]{background:#eef2ed}
-.exercise-art-frames img[src$=".svg"],.theme-dark .exercise-art-frames img[src$=".svg"]{background:#eef2ed}
 .theme-dark .demo-modal .eyebrow{color:#b4bdb1}
 .theme-dark .demo-dose small,.theme-dark .demo-note{color:#c0c8bb}
 .theme-dark .demo-adapt strong{color:#c5ddc5}

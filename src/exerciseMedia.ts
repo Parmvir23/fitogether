@@ -1,43 +1,17 @@
+import { catalogById } from './catalog'
+import demos from './demoCatalog.json'
 import { publicAsset } from './publicAsset'
-import type { Exercise } from './domain'
 
-export interface ExerciseDemoMedia {
-  start: string
-  end: string
-  middle?: string
-  sourceName: string
+export function guidePreview(id: keyof typeof demos.clips, frame = 1) {
+  return publicAsset('/demos/' + demos.revision + '/thumbs-v1/' + id + '-' + frame + '.webp')
 }
 
-const media: Record<string, ExerciseDemoMedia> = {
-  'sit-to-stand': { start: '/exercises/movement-sequences/box-squat/start.webp', end: '/exercises/movement-sequences/box-squat/end.webp', sourceName: 'Box Squat' },
-  bridge: { start: '/exercises/movement-sequences/glute-bridge/start.webp', end: '/exercises/movement-sequences/glute-bridge/end.webp', sourceName: 'Glute Bridge' },
-  'hip-mobility': { start: '/exercises/movement-sequences/ninety-ninety-hip-stretch/hold.webp', end: '/exercises/movement-sequences/ninety-ninety-hip-stretch/hold.webp', sourceName: '90/90 Hip Stretch' },
-  'calf-raise': { start: '/exercises/movement-sequences/calf-raises/start.webp', end: '/exercises/movement-sequences/calf-raises/end.webp', sourceName: 'Calf Raises' },
-  squat: { start: '/exercises/movement-sequences/bodyweight-squat/start.webp', end: '/exercises/movement-sequences/bodyweight-squat/end.webp', sourceName: 'Bodyweight Squat' },
-  'push-up': { start: '/exercises/movement-sequences/incline-push-up/start.webp', end: '/exercises/movement-sequences/incline-push-up/end.webp', sourceName: 'Incline Push-Up' },
-  'bridge-active': { start: '/exercises/movement-sequences/glute-bridge/start.webp', end: '/exercises/movement-sequences/glute-bridge/end.webp', sourceName: 'Glute Bridge' },
-  'dead-bug': { start: '/exercises/movement-sequences/dead-bug/start.webp', end: '/exercises/movement-sequences/dead-bug/end.webp', sourceName: 'Dead Bug' },
-  ankle: { start: '/exercises/movement-sequences/ankle-rocks/start.webp', end: '/exercises/movement-sequences/ankle-rocks/end.webp', sourceName: 'Ankle Rocks' },
-  'heel-toe': { start: '/exercises/walk.svg', end: '/exercises/walk.svg', sourceName: 'Walking' },
-  'hip-hinge': { start: '/exercises/movement-sequences/bodyweight-good-mornings/start.webp', end: '/exercises/movement-sequences/bodyweight-good-mornings/end.webp', sourceName: 'Bodyweight Good Mornings' },
-  walk: { start: '/exercises/walk.svg', end: '/exercises/walk.svg', sourceName: 'Walking' },
-}
-
-function rawExerciseDemo(exercise: Exercise): ExerciseDemoMedia {
-  if (exercise.media) {
-    const base = `/exercises/movement-sequences/${exercise.media.source}`
-    const frame = exercise.media.frames === 'hold' ? 'hold' : 'start'
-    return { start: `${base}/${frame}.webp`, end: `${base}/${exercise.media.frames === 'hold' ? 'hold' : 'end'}.webp`, ...(exercise.media.frames === 'triple' ? { middle: `${base}/mid.webp` } : {}), sourceName: exercise.name }
-  }
-  return media[exercise.id] ?? {
-    start: `/exercises/${exercise.illustration}.svg`,
-    end: `/exercises/${exercise.illustration}.svg`,
-    sourceName: exercise.name,
-  }
-}
-
-export function exerciseDemo(exercise: Exercise): ExerciseDemoMedia {
-  const demo = rawExerciseDemo(exercise)
-  return { ...demo, start: publicAsset(demo.start), end: publicAsset(demo.end),
-    ...(demo.middle ? { middle: publicAsset(demo.middle) } : {}) }
+export function exerciseFrames(id: string) {
+  const item = catalogById.get(id)
+  if (!item) return []
+  const { art, demonstration } = item
+  if (art) return art.frames.map(frame =>
+    publicAsset('/exercises/movement-sequences/' + art.id + '/' + frame + '.webp'))
+  if (demonstration) return [0, 1].map(i => guidePreview(demonstration.id, i))
+  return [0, 1].map(i => publicAsset('/exercises/guide-stills/' + id + '-' + i + '.webp'))
 }

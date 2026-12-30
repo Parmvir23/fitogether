@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import type { WorkoutLog } from './domain'
 import { localDay, makeMobility, regionOptions, type MobilityLength, type MobilityLog, type MobilitySession, type MobilityType, type Region } from './mobility'
 import { alternativesFor, type TrainingPreferences } from './training'
-import { hasIllustration, MovementIllustration } from './MovementIllustration'
-import { exerciseDemo } from './exerciseMedia'
+import { MovementIllustration } from './MovementIllustration'
 import { ExerciseActions } from './ExerciseActions'
 import { supabase } from './lib/supabase'
 
@@ -61,9 +60,7 @@ export function MobilityPage({ prefs, logs, history, onComplete, onOpen, onSaveP
     <div className="eyebrow">{session.type === 'morning' ? 'MORNING RESET' : 'EVENING UNWIND'} · {index + 1} OF {session.steps.length}</div>
     <progress value={index} max={session.steps.length} aria-label="Session progress"/>
     <h2>{step.exercise.name}</h2>
-    {hasIllustration(step.exercise.id) ? <MovementIllustration id={step.exercise.id} name={step.exercise.name}/>
-      : step.exercise.demoUrl ? <a href={step.exercise.demoUrl} target="_blank" rel="noreferrer">Open demonstration ↗</a>
-      : <img className="mobility-demo-image" src={exerciseDemo(step.exercise).start} alt={step.exercise.name + ' starting position'}/>}<p>{step.warmup ? 'Warm up gently before stretching.' : step.exercise.cue}</p>
+    <MovementIllustration id={step.exercise.id} name={step.exercise.name}/><p>{step.warmup ? 'Warm up gently before stretching.' : step.exercise.cue}</p>
     {!step.warmup && <button className="secondary-button" onClick={() => onOpen(step.exercise.id)}>View movement guide</button>}
     <div className="mobility-timer" role="timer">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2,'0')}</div>
     <div className="action-fields">
