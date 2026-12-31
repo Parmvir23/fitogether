@@ -7,11 +7,23 @@ type PasswordFlow = 'invite' | 'recovery'
 const pendingPasswordKey = 'fitogether-pending-password'
 const baseUrl = () => new URL(import.meta.env.BASE_URL, window.location.origin).href
 
-function readEmailLink(): { type: PasswordFlow; token_hash: string | null } | null {
+type EmailLink = { type: PasswordFlow; tokenHash: string | null } |
+  { type: PasswordFlow; accessToken: string; refreshToken: string }
+
+function isPasswordFlow(value: string | null): value is PasswordFlow {
+  return value === 'invite' || value === 'recovery'
+}
+
+function readEmailLink(): EmailLink | null {
   const hash = new URLSearchParams(window.location.hash.slice(1))
-  const type = hash.get('flow')
-  if (type !== 'invite' && type !== 'recovery') return null
-  return { type, token_hash: hash.get('token_hash') }
+  const flow = hash.get('flow')
+  if (isPasswordFlow(flow)) return { type: flow, tokenHash: hash.get('token_hash') }
+
+  // The default Supabase templates verify the link before redirecting to the app.
+  const type = hash.get('type')
+  const accessToken = hash.get('access_token')
+  const refreshToken = hash.get('refresh_token')
+  return isPasswordFlow(type) && accessToken && refreshToken ? { type, accessToken, refreshToken } : null
 }
 
 export default function AuthGate() {
@@ -68,14 +80,17 @@ export default function AuthGate() {
   if (!client && import.meta.env.DEV && import.meta.env.VITE_FITOGETHER_LOCAL_PREVIEW === 'true') return <App />
   const needsPassword = !!session && passwordAccount === session.user.id
 
-  const beginPasswordSetup = async (type: PasswordFlow, tokenHash: string | null) => {
+  const beginPasswordSetup = async (emailLink: EmailLink) => {
     if (!client) return
     setBusy(true)
     setMessage('')
     history.replaceState(history.state, '', window.location.pathname + window.location.search)
     try {
-      if (!tokenHash) throw new Error()
-      const { data, error } = await client.auth.verifyOtp({ type, token_hash: tokenHash })
+      const result = 'tokenHash' in emailLink
+        ? emailLink.tokenHash && await client.auth.verifyOtp({ type: emailLink.type, token_hash: emailLink.tokenHash })
+        : await client.auth.setSession({ access_token: emailLink.accessToken, refresh_token: emailLink.refreshToken })
+      if (!result) throw new Error()
+      const { data, error } = result
       if (error || !data.session) throw new Error()
       sessionStorage.setItem(pendingPasswordKey, data.session.user.id)
       setPasswordAccount(data.session.user.id)
@@ -154,7 +169,7 @@ export default function AuthGate() {
     {!client ? <><h1>Sign-in unavailable.</h1><p className="auth-intro">Fitogether could not connect to its account service. Try again later.</p></>
     : link ? <><h1>{link.type === 'invite' ? 'Accept your invitation.' : 'Reset your password.'}</h1>
       <p className="auth-intro">Continue to choose a password for the account that received this email.</p>
-      <button className="primary-button" disabled={busy} onClick={() => void beginPasswordSetup(link.type, link.token_hash)}>{busy ? 'Verifying…' : 'Continue'}</button></>
+      <button className="primary-button" disabled={busy} onClick={() => void beginPasswordSetup(link)}>{busy ? 'Verifying…' : 'Continue'}</button></>
     : needsPassword ? <><h1>Choose a password.</h1><p className="auth-intro">Use at least 12 characters.</p>
       <form className="auth-form" onSubmit={savePassword}>
         <label>New password<input type="password" autoComplete="new-password" minLength={12} value={password} onChange={event => setPassword(event.target.value)} required/></label>

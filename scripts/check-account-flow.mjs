@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import console from 'node:console'
 import process from 'node:process'
-import { URL } from 'node:url'
+import { URL, URLSearchParams } from 'node:url'
 import { chromium, devices, webkit } from 'playwright'
 
 const app = process.argv[2] ?? 'http://127.0.0.1:5195/fitogether/'
@@ -194,7 +194,11 @@ try {
   await phone.getByLabel('Email', { exact: true }).fill(fixtures[1].user.email)
   await phone.getByRole('button', { name: 'Send reset link' }).click()
   await phone.getByText('If an account exists for this address', { exact: false }).waitFor()
-  await phone.goto(app + '#flow=recovery&token_hash=recovery-fixture')
+  const defaultRecovery = new URL(app)
+  defaultRecovery.hash = new URLSearchParams({
+    type: 'recovery', access_token: token(fixtures[1]), refresh_token: fixtures[1].role,
+  }).toString()
+  await phone.goto(defaultRecovery.href)
   await choosePassword(phone, 'fixture-reset-password-7')
   await navigate(phone, 'Settings')
   await phone.getByRole('button', { name: 'Sign out', exact: true }).click()
