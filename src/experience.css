@@ -194,18 +194,9 @@ details summary { cursor: pointer; }
 }
 .settings-hub .settings-group > .settings-section { border:0; box-shadow:none; }
 .settings-hub .training-settings fieldset, .setup-dialog .training-settings fieldset { min-width:0; }
-.settings-hub :is(select,input:not([type=checkbox])), .setup-dialog :is(select,input:not([type=checkbox])),
-.mobility-hub select, .friend-accept input, .admin-page input {
+.settings-hub input:not([type=checkbox]), .setup-dialog input:not([type=checkbox]),
+.friend-accept input, .admin-page input {
   font-size:16px; min-height:44px; max-width:100%;
-}
-.settings-hub label:has(> input[type=checkbox]), .setup-dialog label:has(> input[type=checkbox]) {
-  min-height:44px; cursor:pointer; line-height:1.35;
-}
-.settings-hub input[type=checkbox], .setup-dialog input[type=checkbox] {
-  width:20px; height:20px; flex:0 0 20px; margin:0; accent-color:#7656c5;
-}
-.settings-hub .training-days label:has(input:checked), .setup-dialog .training-days label:has(input:checked) {
-  border-color:#9471de; background:color-mix(in srgb,#9471de 17%,transparent);
 }
 .training-settings summary { cursor:pointer; padding-block:9px; }
 .training-advanced > details { margin-block:6px; }

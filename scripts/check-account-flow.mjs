@@ -207,7 +207,25 @@ try {
   await verifyFiveDays(phone)
   await navigate(phone, 'Settings')
   assert.equal(await phone.getByLabel('Gender').inputValue(), 'woman')
-  assert.equal(await phone.getByLabel('Gender').evaluate(node => getComputedStyle(node).fontSize), '16px')
+  assert.ok(await phone.getByLabel('Gender').evaluate(node => {
+    const css = getComputedStyle(node)
+    return css.appearance === 'none' && parseFloat(css.fontSize) >= 17 &&
+      node.getBoundingClientRect().height >= 48 && css.backgroundImage.includes('svg+xml')
+  }))
+  const checkbox = phone.getByRole('checkbox', {name:'Tuesday', exact:true})
+  const checkedStyle = await checkbox.evaluate(node => {
+    const css = getComputedStyle(node)
+    if (css.appearance !== 'none' || node.getBoundingClientRect().width < 24 ||
+      node.closest('label').getBoundingClientRect().height < 44) return null
+    return css.backgroundImage
+  })
+  assert.ok(checkedStyle?.includes('svg+xml'))
+  await checkbox.focus()
+  await checkbox.press('Space')
+  assert.equal(await checkbox.isChecked(), false)
+  assert.equal(await checkbox.evaluate(node => getComputedStyle(node).backgroundImage), 'none')
+  await checkbox.press('Space')
+  assert.equal(await checkbox.isChecked(), true)
   await phone.getByLabel('Gender').selectOption('nonbinary')
   await phone.getByText('Unsaved changes', { exact:true }).waitFor()
   phone.once('dialog', dialog => dialog.dismiss())
@@ -236,6 +254,17 @@ try {
       const preview = phone.locator('.mobility-steps')
       await preview.getByRole('img').first().waitFor()
       assert.equal(await preview.getByRole('img').count(), await preview.getByRole('button', {name:/View guide for/}).count())
+    }
+    if (section === 'Achievements') {
+      const badges = phone.locator('.achievement-card')
+      assert.equal(await badges.count(), 25)
+      const first = badges.first()
+      await first.getByRole('progressbar').waitFor()
+      assert.ok(await first.locator('.badge-art').evaluate(node => node.getBoundingClientRect().width >= 78))
+      assert.ok(await first.locator('p').evaluate(node => parseFloat(getComputedStyle(node).fontSize) >= 15))
+      if (process.env.FITOGETHER_SCREENSHOTS) {
+        await phone.screenshot({ path:`${process.env.FITOGETHER_SCREENSHOTS}/phone-achievements.png`, animations:'disabled', scale:'css' })
+      }
     }
     if (section === 'Progress') {
       const table = phone.getByRole('region', {name:'Weekly training table'})
@@ -290,7 +319,11 @@ try {
     await desktop.screenshot({ path:`${process.env.FITOGETHER_SCREENSHOTS}/desktop-guide.png`, animations:'disabled' })
     await navigate(phone, 'Settings')
     await phone.locator('h1').scrollIntoViewIfNeeded()
-    await phone.screenshot({ path:`${process.env.FITOGETHER_SCREENSHOTS}/phone-settings.png`, animations:'disabled' })
+    await phone.screenshot({ path:`${process.env.FITOGETHER_SCREENSHOTS}/phone-settings.png`, animations:'disabled', scale:'css' })
+    const darkControl = await phone.getByLabel('Gender').evaluate(node => getComputedStyle(node).backgroundColor)
+    await phone.getByRole('button', {name:'Switch to light mode'}).click()
+    assert.notEqual(await phone.getByLabel('Gender').evaluate(node => getComputedStyle(node).backgroundColor), darkControl)
+    await phone.screenshot({ path:`${process.env.FITOGETHER_SCREENSHOTS}/phone-settings-light.png`, animations:'disabled', scale:'css' })
   }
   assert.deepEqual(pageErrors, [])
   console.log(`Desktop Chromium and phone ${useWebKit ? 'WebKit' : 'Chromium'} fixtures passed: account gating, invite, password setup and recovery, private profile editing, five days after reload, delayed preference reads, page layouts, and the Thread and Rotate 3D fallback.`)

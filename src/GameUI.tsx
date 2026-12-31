@@ -54,8 +54,11 @@ function Badge({ achievement }: { achievement: Achievement }) {
     <BadgeArt id={achievement.id} unlocked={unlocked}/>
     <div className="achievement-copy"><span className="achievement-state">{unlocked ? <><Check size={13}/> Unlocked</> : <><LockKeyhole size={13}/> In progress</>}</span>
       <h3>{achievement.name}</h3><p>{achievement.description}</p>
-      <div className="badge-progress"><i style={{ width: `${Math.min(100, achievement.current / achievement.goal * 100)}%` }}/></div>
-      <small>{Math.min(achievement.current, achievement.goal)} / {achievement.goal}</small>
+      <div className="achievement-progress">
+        <progress value={Math.min(achievement.current, achievement.goal)} max={achievement.goal}
+          aria-label={`${achievement.name} progress`}/>
+        <small aria-hidden="true">{Math.min(achievement.current, achievement.goal)} / {achievement.goal}</small>
+      </div>
     </div>
   </article>
 }
