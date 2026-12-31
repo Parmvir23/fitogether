@@ -32,6 +32,18 @@ Deno.serve(async (request: Request) => {
     if (allowed !== true) return respond(403, 'Forbidden')
 
     const payload = await request.json().catch(() => null)
+    if (payload?.action === 'suspend' || payload?.action === 'restore') {
+      const target = typeof payload.accountId === 'string' ? payload.accountId : ''
+      if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(target)) return respond(400, 'Invalid account')
+      const { data: manageable } = await caller.rpc('can_manage_fitogether_account', { target_id: target })
+      if (manageable !== true) return respond(403, 'Forbidden')
+      const admin = createClient(dbUrl, serviceKey, { auth })
+      const { error } = await admin.auth.admin.updateUserById(target, {
+        ban_duration: payload.action === 'suspend' ? '876000h' : 'none',
+      })
+      return error ? respond(502, 'Could not update account') : respond(200, 'Account updated')
+    }
+    if (payload?.action && payload.action !== 'invite') return respond(400, 'Unknown action')
     const email = typeof payload?.email === 'string' ? payload.email.trim().toLowerCase() : ''
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return respond(400, 'Enter a valid email')
 

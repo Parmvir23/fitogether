@@ -3,6 +3,7 @@ import { Check, X } from 'lucide-react'
 import type { Exercise, WorkoutLog } from './domain'
 import { alternativesFor, permitted, type TrainingPreferences } from './training'
 import type { MobilityType } from './mobility'
+import { playWorkoutCue, prepareWorkoutCues } from './workoutCues'
 import { ExerciseLogFields } from './ExerciseLogFields'
 import { MovementIllustration } from './MovementIllustration'
 import { ExerciseActions } from './ExerciseActions'
@@ -31,9 +32,10 @@ export function WorkoutSession({ draft, onChange, onClose, onFinish, onExerciseO
   useEffect(() => {
     if (!rest?.deadline) return
     const deadline = rest.deadline
+    const alreadyExpired = deadline <= Date.now()
     const timer = window.setInterval(() => {
       setNow(Date.now())
-      if (Date.now() >= deadline) window.clearInterval(timer)
+      if (Date.now() >= deadline) { window.clearInterval(timer); if (!alreadyExpired) playWorkoutCue('timer') }
     },200)
     return () => window.clearInterval(timer)
   },[rest?.deadline])
@@ -50,7 +52,8 @@ export function WorkoutSession({ draft, onChange, onClose, onFinish, onExerciseO
   const finish = async (evening = false) => {
     if (saveLock.current || !canFinish(execution)) return
     saveLock.current = true; setSaving(true); setError('')
-    try { await onFinish(); if (evening) onMobility('evening') }
+    prepareWorkoutCues()
+    try { await onFinish(); playWorkoutCue('completed'); if (evening) onMobility('evening') }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not save this workout. Try again.') }
     finally { saveLock.current = false; setSaving(false) }
   }
@@ -110,6 +113,7 @@ export function WorkoutSession({ draft, onChange, onClose, onFinish, onExerciseO
           <fieldset className="logging-fieldset" disabled={saving || !compatible}>
             <ExerciseLogFields key={exercise.id} movement={movement} onChange={next => updateMovement(next)}
               onRest={next => {
+                prepareWorkoutCues()
                 const duration = movement.target.restSeconds ?? 60
                 applyRest({seconds:duration,deadline:Date.now()+duration*1000},next)
               }}/>
@@ -148,6 +152,7 @@ export function WorkoutSession({ draft, onChange, onClose, onFinish, onExerciseO
         <button className="secondary-button" disabled={saving} onClick={() => applyRest(rest?.deadline ? {seconds} : {seconds,deadline:Date.now()+seconds*1000})}>{rest?.deadline ? 'Pause rest' : 'Resume rest'}</button>
         <button className="subtle-link" disabled={saving} onClick={() => onChange({...draft,rest:undefined})}>End rest</button>
       </div>}
+      {seconds === 0 && <p className="logging-rest" role="status">Rest is complete.</p>}
       <footer className="guided-footer">
         {movement ? <>
           <button className="secondary-button" onClick={() => moveTo(position > 0 ? position-1 : movements.length)}>{position > 0 ? 'Previous' : 'Summary'}</button>

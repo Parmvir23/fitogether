@@ -1,3 +1,4 @@
+import { playWorkoutCue, prepareWorkoutCues } from './workoutCues'
 import { useEffect, useRef, useState } from 'react'
 import { Activity, Check, Clock3, Footprints, Hand, Moon, MoveUpRight, Shield, Sun, Target } from 'lucide-react'
 import type { WorkoutLog, WorkoutPlan } from './domain'
@@ -162,7 +163,7 @@ function GuidedMobility({ session, options, prefs, logs, onOpen, onExit, onSave 
     const timer = window.setInterval(() => {
       const seconds = Math.max(0,Math.ceil((deadline - Date.now()) / 1000))
       setLeft(seconds)
-      if (seconds === 0) setDeadline(null)
+      if (seconds === 0) { window.clearInterval(timer); setDeadline(null); playWorkoutCue('timer') }
     },100)
     return () => window.clearInterval(timer)
   },[deadline])
@@ -182,13 +183,16 @@ function GuidedMobility({ session, options, prefs, logs, onOpen, onExit, onSave 
   const save = async () => {
     if (!completed.length || busy) return
     setBusy(true); setMessage('')
+    prepareWorkoutCues()
     try {
       await onSave({ ...session, steps:completed,
         minutes:Math.ceil(((prepared ? session.preparationSeconds ?? 0 : 0) + completed.reduce((seconds,item) => seconds + item.seconds,0)) / 60), feedback:feedback || undefined })
+      playWorkoutCue('completed')
     } catch { setMessage('Could not save the session. Try again.'); setBusy(false) }
   }
   const toggleTimer = () => {
     if (deadline === null) {
+      prepareWorkoutCues()
       setDeadline(Date.now() + left * 1000)
     } else {
       setLeft(Math.max(0,Math.ceil((deadline - Date.now()) / 1000)))

@@ -7,7 +7,8 @@ import { members, type Exercise, type FamilyMember, type MemberId, type WorkoutL
 import { defaultPreferences, exerciseLibrary, readPreferences, needsStrengthRecovery, trainingStage, weekStart, type TrainingPreferences } from './training'
 import { TrainingSettings } from './TrainingSettings'
 import { profileGender, type ProfileGender } from './privateProfile'
-import { FamilyInvitePanel } from './FamilyInvitePanel'
+import { AdminPage } from './AdminPage'
+import { WorkoutCueSettings } from './WorkoutCueSettings'
 import { ProgramBuilder } from './ProgramBuilder'
 import { activateLocalProgram, publishLocalRevision, readLocalPrograms, saveLocalDraft } from './programStore'
 import { dateWeekNumber, generateTrainingProgram, internalSeed, isTrainingProgram, programWeekPlans, validateTrainingProgram, type TrainingProgram } from './trainingProgram'
@@ -31,7 +32,7 @@ import { ProgressBenchmarks } from './ProgressBenchmarks'
 import { MobilityPage, saveMobilityCloud } from './MobilityPage'
 import { localDay, type MobilityLog, type MobilitySession, type MobilityType } from './mobility'
 
-type Page = 'Today' | 'Mobility' | 'Workouts' | 'Program' | 'Training review' | 'Reports' | 'Library' | 'Progress' | 'Achievements' | 'Calendar' | 'Settings'
+type Page = 'Today' | 'Mobility' | 'Workouts' | 'Program' | 'Training review' | 'Reports' | 'Library' | 'Progress' | 'Achievements' | 'Calendar' | 'Settings' | 'Admin'
 const nav: { label: Page; icon: typeof House }[] = [
   { label: 'Today', icon: House }, { label: 'Workouts', icon: Dumbbell }, { label: 'Reports', icon: BarChart3 },
   { label: 'Mobility', icon: Sun }, { label: 'Library', icon: Library }, { label: 'Progress', icon: Activity }, { label: 'Achievements', icon: Trophy }, { label: 'Calendar', icon: CalendarDays }, { label: 'Settings', icon: CircleHelp },
@@ -59,6 +60,18 @@ function readLocalProfiles(): Partial<Record<MemberId, PrivateProfile>> {
 
 function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   const [page, setPage] = useState<Page>('Today')
+  const [isAdmin,setIsAdmin] = useState(false)
+  useEffect(() => {
+    if (!cloudIdentity || !supabase) return
+    const controller = new AbortController()
+    void supabase.rpc('can_invite_fitogether').abortSignal(controller.signal).then(({data}) => {
+      if (!controller.signal.aborted) setIsAdmin(data === true)
+    })
+    return () => controller.abort()
+  }, [cloudIdentity])
+  const adminNav = { label: 'Admin' as const, icon: ShieldCheck }
+  const navigation = isAdmin ? [...nav, adminNav] : nav
+  const mobileNav = isAdmin ? [...nav.slice(0, 5), adminNav] : nav.slice(0, 5)
   const [memberId] = useState<MemberId>(() => {
     if (cloudIdentity && members.some((member) => member.id === cloudIdentity.memberKey)) return cloudIdentity.memberKey as MemberId
     try { const id = localStorage.getItem('fitogether-member'); return members.find((m) => m.id === id)?.id ?? 'you' } catch { return 'you' }
@@ -405,7 +418,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
       <div className="family-label">YOUR PROFILE</div>
       <button className="member-item selected" onClick={() => { setPage('Settings'); setMobileMenu(false) }}><PlayerAvatar id={prefs.avatarId} color={member.color} initials={member.initials}/><span className="member-name">{member.name}</span><span className="online-dot"/></button>
       <div className="sidebar-divider"/>
-      <nav className="main-nav" aria-label="Main navigation">{nav.map(({ label, icon: Icon }) => <button key={label} className={`nav-item ${page === label ? 'active' : ''}`} onClick={() => { setPage(label); setMobileMenu(false) }}><Icon size={18}/><span>{label}</span>{label === 'Today' && page === 'Today' && <span className="nav-marker"/>}</button>)}</nav>
+      <nav className="main-nav" aria-label="Main navigation">{navigation.map(({ label, icon: Icon }) => <button key={label} className={`nav-item ${page === label ? 'active' : ''}`} onClick={() => { setPage(label); setMobileMenu(false) }}><Icon size={18}/><span>{label}</span>{label === 'Today' && page === 'Today' && <span className="nav-marker"/>}</button>)}</nav>
       <div className="sidebar-bottom"><div className="family-quote"><span className="quote-mark">“</span><p lang="pa">{dailyQuote.text}</p><p>{dailyQuote.meaning}</p><span>{dailyQuote.source}</span></div><button className="invite-button" onClick={() => { setPage('Reports'); setMobileMenu(false) }}><BarChart3 size={16}/> Friends & reports</button><div className="sidebar-foot"><ShieldCheck size={14}/> Your player profile</div></div>
     </aside>
     {mobileMenu && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileMenu(false)}/>}
@@ -439,10 +452,11 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
           <ProgressBenchmarks key={memberId} cloud={!!cloudIdentity} member={memberId}/>
         </TrainingProgress>}
         {page === 'Calendar' && <CalendarPage today={today} getDatePlan={date => planForDate(date)[date.getDay()]!} day={day} onStart={begin} complete={complete}/>}
-        {page === 'Settings' && <>{cloudIdentity && <FamilyInvitePanel/>}<SettingsPage member={member} onSaveName={saveName} logs={memberLogs} reminderEnabled={reminderEnabled} reminderTime={reminderTime} onReminderEnabled={async (enabled) => { if (enabled && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); setReminderEnabled(enabled); localStorage.setItem('fitogether-bedtime-reminder', enabled ? 'on' : 'off') }} onReminderTime={(time) => { setReminderTime(time); localStorage.setItem('fitogether-bedtime-time', time) }} appearance={<AppearanceSettings key={'appearance' + memberId + JSON.stringify(prefs)} value={prefs} editable={profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId)} onSave={async value => { await savePreferences(value); setNotice('Appearance saved.'); window.setTimeout(() => setNotice(''), 3200) }}/>}/><TrainingSettings key={memberId + JSON.stringify(prefs) + JSON.stringify(profiles[memberId])} name={member.name} value={prefs} age={profiles[memberId]?.age ?? null} gender={profiles[memberId]?.gender ?? null} editable={profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId)} onSave={saveTrainingProfile} stage={stage}/>
+        {page === 'Admin' && isAdmin && <AdminPage/>}
+        {page === 'Settings' && <><WorkoutCueSettings/><SettingsPage member={member} onSaveName={saveName} logs={memberLogs} reminderEnabled={reminderEnabled} reminderTime={reminderTime} onReminderEnabled={async (enabled) => { if (enabled && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); setReminderEnabled(enabled); localStorage.setItem('fitogether-bedtime-reminder', enabled ? 'on' : 'off') }} onReminderTime={(time) => { setReminderTime(time); localStorage.setItem('fitogether-bedtime-time', time) }} appearance={<AppearanceSettings key={'appearance' + memberId + JSON.stringify(prefs)} value={prefs} editable={profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId)} onSave={async value => { await savePreferences(value); setNotice('Appearance saved.'); window.setTimeout(() => setNotice(''), 3200) }}/>}/><TrainingSettings key={memberId + JSON.stringify(prefs) + JSON.stringify(profiles[memberId])} name={member.name} value={prefs} age={profiles[memberId]?.age ?? null} gender={profiles[memberId]?.gender ?? null} editable={profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId)} onSave={saveTrainingProfile} stage={stage}/>
           {cloudIdentity && <section className="settings-section account-actions"><h2>Account</h2><button className="secondary-button" onClick={() => void signOut()}>Sign out</button></section>}</>}
       </div>
-      <div className="mobile-nav">{nav.slice(0, 5).map(({ label, icon: Icon }) => <button key={label} className={page === label ? 'active' : ''} onClick={() => setPage(label)}><Icon size={19}/><span>{label}</span></button>)}</div>
+      <div className="mobile-nav">{mobileNav.map(({ label, icon: Icon }) => <button key={label} className={page === label ? 'active' : ''} onClick={() => setPage(label)}><Icon size={19}/><span>{label}</span></button>)}</div>
     </main>
     {showSetup && profileReady && <div className="modal-backdrop setup-backdrop" role="presentation"><section className="setup-dialog" role="dialog" aria-modal="true" aria-label="Training setup checklist">
       <button className="icon-button setup-close" onClick={() => setShowSetup(false)} aria-label="Close setup"><X size={18}/></button>

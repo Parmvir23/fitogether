@@ -15,6 +15,19 @@ Apply migrations in order to the existing project. Check `supabase migration lis
 
 - `202612290007_invite_only_accounts.sql` adds optional owner-only gender, an admin registry, and an invite requirement for newly created profiles. Existing memberships and training data are retained.
 
+- `202612300001_account_management.sql` adds the admin-only account roster, invitation revocation, and authorization for account suspension and restoration.
+
+## Local development
+
+Start Supabase locally with `npx supabase start`, or use the native runtime when Docker is unavailable:
+
+```sh
+SUPABASE_EXPERIMENTAL_STACK_ENABLED=1 npx supabase stack start --runtime native
+SUPABASE_EXPERIMENTAL_STACK_ENABLED=1 npx supabase migration up
+```
+
+Studio runs on `127.0.0.1:54323` and Mailpit runs on `127.0.0.1:54324`. The local PostgreSQL listener is `127.0.0.1:54322`. If the Supabase VS Code extension connects to Studio but cannot display the local tables, use SQLTools with its PostgreSQL driver and the local DB URL reported by Supabase. Keep connection credentials outside version control.
+
 ## Invite-only account release
 
 For a fresh local or staging database, create one confirmed test Auth user through the operator dashboard. Use the SQL Editor to provision its individual membership and grant admin access. Run this bootstrap only for the first test operator.
@@ -53,7 +66,7 @@ Test with local Supabase or a separate staging project before approval. This rep
 
 3. In hosted Supabase Auth, disable public signups and anonymous sign-ins. Keep Email sign-in enabled, set a 12-character minimum for new passwords, and keep the email OTP lifetime at 3,600 seconds to match the invitation delivery window. Set Site URL to `https://fitogether.vercel.app/` and add that exact URL to the redirect allowlist. Keep existing redirects that are still in use. Configure custom SMTP for family recipients and disable email link tracking. [Supabase Auth email templates](https://supabase.com/docs/guides/auth/auth-email-templates) and [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
 4. Once SMTP is configured, copy the [invite](templates/invite.html) and [recovery](templates/recovery.html) templates into the corresponding hosted Auth email templates. The client accepts the standard Supabase invitation and recovery redirects. With the custom templates, the client verifies each link when the user presses Continue. Set the Edge Function secret `FITOGETHER_APP_URL` to the same exact URL. Deploy `invite-family-member` from the reviewed revision. The function config disables the legacy gateway JWT check because the function validates the caller with Supabase Auth and checks the protected database admin registry on each request. Supabase’s runtime service-role key stays inside the function. Set Vercel Production variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` with the browser-safe Supabase project URL and `sb_publishable_` key. [Supabase Edge Function auth](https://supabase.com/docs/guides/functions/auth)
-5. Release the matching client and check the account flow below. In Settings, the approved operator can send a family account invitation. Use Reports separately for friend requests and shared progress. If delivery is uncertain, a pending attempt can be retried after its one-hour window. An invitee who already verified the link can use Forgot password to resume access.
+5. Release the matching client and check the account flow below. In Admin, the approved operator can invite family members and manage pending invitations and account access. Suspending an account blocks new sign-ins. A previously issued access token can remain usable until it expires. Use Reports separately for friend requests and shared progress. If delivery is uncertain, a pending attempt can be retried after its one-hour window. An invitee who already verified the link can use Forgot password to resume access.
 
 ### Acceptance checks
 

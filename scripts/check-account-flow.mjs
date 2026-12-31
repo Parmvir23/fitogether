@@ -67,6 +67,7 @@ async function supabaseFixture(route) {
     return send(account.familyId)
   }
   if (pathname.endsWith('/rpc/can_invite_fitogether')) return send(account.role === 'admin')
+  if (pathname.endsWith('/rpc/fitogether_admin_roster')) return send({accounts:[],invitations:[]})
   if (pathname.endsWith('/rpc/get_player_reports')) return send([])
   if (pathname.endsWith('/invite-family-member')) {
     if (account.role !== 'admin') return send(errorResponse, 403)
@@ -140,12 +141,13 @@ try {
   await desktop.getByRole('heading', { name: 'Welcome back.' }).waitFor()
   assert.equal(await desktop.getByText('Set up your training').count(), 0)
   await signIn(desktop, fixtures[0])
-  await navigate(desktop, 'Settings')
+  await navigate(desktop, 'Admin')
   await desktop.getByRole('heading', { name: 'Invite a family member' }).waitFor()
   await desktop.getByLabel('Email address').fill(fixtures[1].user.email)
   await desktop.getByRole('button', { name: 'Send invitation' }).click()
   await desktop.getByRole('status').getByText('Invitation sent.').waitFor()
   assert.equal(invitations, 1)
+  await navigate(desktop, 'Settings')
   await desktop.getByLabel('Current fitness level').selectOption('starting')
   await desktop.getByLabel('Sessions per week').selectOption('5')
   await desktop.getByRole('button', { name: 'Save preferences' }).click()
