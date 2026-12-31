@@ -5,14 +5,15 @@ A mobile friendly fitness dashboard with individual training plans, friends and 
 ## Run locally
 
 1. Run `npm install`.
-2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for cloud sign-in and sync. Without them, the app uses browser storage for local preview.
-3. Run `npm run dev`.
+2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for cloud sign-in and sync. Use a project’s publishable browser key.
+3. Run `npm run dev`. For a browser-storage-only development preview, use
+   `VITE_SUPABASE_URL='' VITE_SUPABASE_PUBLISHABLE_KEY='' VITE_FITOGETHER_LOCAL_PREVIEW=true npm run dev`.
 
 ## Database
 
-Apply only the migrations that have not already been applied, in order, from `supabase/migrations`. The latest migration, `202612180002_mobility_suggestions.sql`, adds private mobility sessions, benchmarks and the suggestion review queue. See [Supabase setup](supabase/README.md).
+Apply only the pending migrations in order. See [Supabase setup](supabase/README.md) for the invite-only account rollout and rollback.
 
-Each person creates an individual account. Connect friends in Reports to share summary progress. Exercise preferences, workout details and mobility records are private to their owner in cloud mode.
+An authorized admin invites each person to create an individual account. Connect friends in Reports to share summary progress. Profile details, exercise preferences and detailed training records stay private to their owner.
 
 ## Quality checks
 
@@ -23,7 +24,7 @@ Each person creates an individual account. Connect friends in Reports to share s
 
 ## Publishing
 
-Deploy the `dist` directory to a static host such as Cloudflare Pages or Netlify. Set the two Supabase environment variables at build time and add the production URL to Supabase Auth's allowed redirect URLs. Apply pending migrations before deploying the new client.
+Fitogether uses the linked Vercel Vite project at `https://fitogether.vercel.app/`. Set the two `VITE_SUPABASE_*` production variables before building. Apply pending Supabase migrations and configure the account emails for that URL before promoting a deployment.
 
 ## Design and evidence
 

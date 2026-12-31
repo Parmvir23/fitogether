@@ -6,6 +6,8 @@ import { Activity, ArrowRight, BarChart3, CalendarDays, Check, CircleHelp, Dumbb
 import { members, type Exercise, type FamilyMember, type MemberId, type WorkoutLog, type WorkoutPlan } from './domain'
 import { defaultPreferences, exerciseLibrary, readPreferences, needsStrengthRecovery, trainingStage, weekStart, type TrainingPreferences } from './training'
 import { TrainingSettings } from './TrainingSettings'
+import { profileGender, type ProfileGender } from './privateProfile'
+import { FamilyInvitePanel } from './FamilyInvitePanel'
 import { ProgramBuilder } from './ProgramBuilder'
 import { activateLocalProgram, publishLocalRevision, readLocalPrograms, saveLocalDraft } from './programStore'
 import { dateWeekNumber, generateTrainingProgram, internalSeed, isTrainingProgram, programWeekPlans, validateTrainingProgram, type TrainingProgram } from './trainingProgram'
@@ -43,14 +45,14 @@ const dailyQuotes = [
 ]
 const dailyQuote = dailyQuotes[Math.floor(Date.now() / 86400000) % dailyQuotes.length]!
 
-export interface CloudIdentity { familyId: string; memberKey: string; accountId: string }
-interface PrivateProfile { age: number | null; completed: boolean }
+export interface CloudIdentity { familyId: string; memberKey: string; accountId: string; displayName: string }
+interface PrivateProfile { age: number | null; gender: ProfileGender | null; completed: boolean }
 function readLocalProfiles(): Partial<Record<MemberId, PrivateProfile>> {
   try {
     const raw = JSON.parse(localStorage.getItem('fitogether-private-profiles') ?? '{}') as Partial<Record<MemberId, PrivateProfile>>
     return Object.fromEntries(members.filter(m => raw[m.id]).map(m => {
       const p = raw[m.id]!
-      return [m.id, { age: Number.isInteger(p.age) && p.age! >= 18 && p.age! <= 120 ? p.age : null, completed: p.completed === true }]
+      return [m.id, { age: Number.isInteger(p.age) && p.age! >= 18 && p.age! <= 120 ? p.age : null, gender: profileGender(p.gender), completed: p.completed === true }]
     }))
   } catch { return {} }
 }
@@ -62,7 +64,10 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
     try { const id = localStorage.getItem('fitogether-member'); return members.find((m) => m.id === id)?.id ?? 'you' } catch { return 'you' }
   })
   const [profileMembers, setProfileMembers] = useState(() => members.filter(m => m.id === memberId).map(m => {
-    if (cloudIdentity) return { ...m, name: 'You', initials: 'Y' }
+    if (cloudIdentity) {
+      const name = cloudIdentity.displayName
+      return { ...m, name, initials: name.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() }
+    }
     try {
       const name = localStorage.getItem('fitogether-player-name-' + m.id) || m.name
       return { ...m, name, initials: name.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() }
@@ -79,6 +84,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   })
   const [programDataReady, setProgramDataReady] = useState(!cloudIdentity)
   const [trainingPrefsReady, setTrainingPrefsReady] = useState(!cloudIdentity)
+  const [scheduleLoadError, setScheduleLoadError] = useState('')
   const [reportPeriod,setReportPeriod] = useState(defaultReportPeriod)
   const [mobilityReady,setMobilityReady] = useState(!cloudIdentity)
   const [programDay, setProgramDay] = useState<number>()
@@ -134,19 +140,6 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   useEffect(() => {
     if (!cloudIdentity || !supabase) return
     let active = true
-    void supabase.from('family_members').select('member_key, display_name').eq('family_id', cloudIdentity.familyId).eq('member_key', cloudIdentity.memberKey).then(({ data }) => {
-      if (!active || !data) return
-      setProfileMembers(members.filter(person => person.id === cloudIdentity.memberKey).map(person => {
-        const row = data.find(r => r.member_key === person.id)
-        const name = row?.display_name?.trim() || person.name
-        return { ...person, name, initials: name.split(/\s+/).map((part: string) => part[0]).slice(0, 2).join('').toUpperCase() }
-      }))
-    })
-    return () => { active = false }
-  }, [cloudIdentity])
-  useEffect(() => {
-    if (!cloudIdentity || !supabase) return
-    let active = true
     const client = supabase
     void readPages((from,to) => client.from('workout_logs').select('*').eq('family_id',cloudIdentity.familyId)
       .eq('member_key',cloudIdentity.memberKey).order('completed_at').order('id').range(from,to),()=>active).then(({data,error}) => {
@@ -162,7 +155,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
     let active = true
     void supabase.from('family_training_preferences').select('member_key, preferences').eq('family_id', cloudIdentity.familyId).eq('member_key', cloudIdentity.memberKey).then(({ data, error }) => {
       if (!active) return
-      if (error) { setNotice('Training preferences could not be loaded. Apply the training preferences database migration.'); return }
+      if (error) { setScheduleLoadError('Training preferences could not load. Check your connection and reload.'); return }
       const loaded: Partial<Record<MemberId, TrainingPreferences>> = {}
       for (const row of data ?? []) {
         const person = members.find(m => m.id === row.member_key)
@@ -181,7 +174,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
       .eq('family_id',cloudIdentity.familyId).eq('member_key',cloudIdentity.memberKey).order('id').range(from,to),()=>active)
       .then(({ data, error }) => {
         if (!active) return
-        if (error) { setNotice(error.code === 'PGRST205' ? 'The training program table is missing from Supabase.' : 'Saved programs could not load. Check your connection and reload.'); return }
+        if (error) { setScheduleLoadError(error.code === 'PGRST205' ? 'The saved program table is unavailable.' : 'Saved programs could not load. Check your connection and reload.'); return }
         setProgramDataReady(true)
         setPrograms((data ?? []).flatMap(row => {
           if (typeof row.id !== 'string' || !isTrainingProgram(row.program) || !['draft','active','archived'].includes(row.status) || !Number.isInteger(row.program_version)) return []
@@ -193,12 +186,12 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   useEffect(() => {
     if (!cloudIdentity || !supabase) return
     let active = true
-    void supabase.from('private_training_profiles').select('age, setup_completed_at')
+    void supabase.from('private_training_profiles').select('age, gender, setup_completed_at')
       .eq('family_id', cloudIdentity.familyId).eq('member_key', cloudIdentity.memberKey).maybeSingle().then(({ data, error }) => {
         if (!active) return
         if (error) { setNotice('Profile setup could not load. Apply the private training profiles migration.'); setProfileError(true); setProfileReady(false); return }
         const person = members.find(m => m.id === cloudIdentity.memberKey)
-        if (person && data) setProfiles({ [person.id]: { age: data.age ?? null, completed: !!data.setup_completed_at } })
+        if (person && data) setProfiles({ [person.id]: { age: data.age ?? null, gender: profileGender(data.gender), completed: !!data.setup_completed_at } })
         setProfileReady(true)
       })
     return () => { active = false }
@@ -219,17 +212,17 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
     setPreferences(next)
     if (!cloudIdentity) localStorage.setItem('fitogether-training-preferences', JSON.stringify(next))
   }
-  const saveTrainingProfile = async (value: TrainingPreferences, age: number | null) => {
+  const saveTrainingProfile = async (value: TrainingPreferences, age: number | null, gender: ProfileGender | null) => {
     if (cloudIdentity && memberId !== cloudIdentity.memberKey) throw new Error('Only the profile owner can edit these details.')
     await savePreferences(value)
     if (cloudIdentity) {
       if (!supabase) throw new Error('Cloud storage is unavailable.')
       const { error } = await supabase.from('private_training_profiles').upsert({
-        family_id: cloudIdentity.familyId, member_key: memberId, age, setup_completed_at: new Date().toISOString()
+        family_id: cloudIdentity.familyId, member_key: memberId, age, gender, setup_completed_at: new Date().toISOString()
       }, { onConflict: 'family_id,member_key' })
       if (error) throw new Error('Could not save private profile: ' + error.message)
     }
-    const next = { ...profiles, [memberId]: { age, completed: true } }
+    const next = { ...profiles, [memberId]: { age, gender, completed: true } }
     setProfiles(next)
     if (!cloudIdentity) localStorage.setItem('fitogether-private-profiles', JSON.stringify(next))
     setShowSetup(false)
@@ -289,9 +282,17 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   const draftProgram = programs.find(program => program.status === 'draft') ?? null
   const activeProgramValid = !!activeProgram && validateTrainingProgram(activeProgram, prefs, logs.filter(log => log.memberId === memberId)).length === 0
   const previewProgram = activeProgram || !programDataReady || !trainingPrefsReady ? undefined : generateTrainingProgram(prefs,logs,memberId,internalSeed,today)
+  const planIssue = scheduleLoadError || previewProgram?.errors[0] ||
+    (activeProgram && !activeProgramValid ? 'Review your program after changing your training settings.' : undefined)
+  const scheduleNotice = planIssue ? { title: 'Plan unavailable', label: 'Unavailable', message: planIssue }
+    : !programDataReady || !trainingPrefsReady ? { title: 'Loading plan', label: 'Loading', message: 'Checking your training schedule.' }
+    : undefined
   const planForDate = (date: Date) => {
     const active = activeProgram && activeProgramValid ? programForDate(activeProgram,programs,date) : undefined
-    return programWeekPlans(active ?? previewProgram?.program, date).map(plan => active ? plan : { ...plan, programId:undefined, programVersion:undefined })
+    return programWeekPlans(active ?? previewProgram?.program, date).map(plan => {
+      if (scheduleNotice) return { ...plan, title: scheduleNotice.title, focus: scheduleNotice.message }
+      return active ? plan : { ...plan, programId:undefined, programVersion:undefined }
+    })
   }
   const weekPlans = planForDate(today)
   const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1)
@@ -363,7 +364,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
     if (memberLogs.some(log => log.workoutId === sessionId)) { setNotice('This workout was already saved.'); return }
     const draft = readDrafts(workoutDraftKey).find(item => item.execution.plan.id === sessionId)
     if (draft) { updateWorkoutDraft(draft); return }
-    if (!plan?.exercises.length) { setNotice('This is a planned rest day. Choose a scheduled training day or open mobility.'); return }
+    if (!plan?.exercises.length) { setNotice(planIssue ?? 'This is a planned rest day. Choose a scheduled training day or open mobility.'); return }
     const recentOverlap = plan.sessionType ? memberLogs.some(log => {
       const elapsed = Date.now() - Date.parse(log.completedAt)
       if (elapsed < 0 || elapsed >= 24 * 60 * 60 * 1000) return false
@@ -414,7 +415,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
         {profileError && <div className="setup-banner" role="alert"><div><strong>Database setup needed</strong><span>Apply the private training profiles migration in Supabase, then reload.</span></div></div>}
         {page === 'Today' && profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId) && !profiles[memberId]?.completed &&
           <div className="setup-banner"><div><strong>Finish your training setup</strong><span>Choose your fitness level, equipment and session length.</span></div><button className="secondary-button" onClick={() => setShowSetup(true)}>Open checklist <ArrowRight size={15}/></button></div>}
-        {page === 'Today' && <TodayPage preferences={preferences} onChooseAvatar={() => { setPage('Settings'); window.setTimeout(() => document.getElementById('appearance-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }} member={member} nextPlan={planForDate(tomorrow)[tomorrow.getDay()]!} personalLogs={memberLogs} stage={stage} player={player} day={day} getPlan={getPlan} plan={todaysPlan} logs={weekLogs} completed={todaysPlan ? complete(todaysPlan.id) : false} onStart={() => todaysPlan && begin(todaysPlan.id)} onNavigate={setPage} onPlan={begin} mobilityHistory={mobilityHistory} onMobility={type => { setReturnWorkout(null); setMobilityWorkout(undefined); setMobilityType(type); setPage('Mobility') }}/>}
+        {page === 'Today' && <TodayPage scheduleNotice={scheduleNotice} preferences={preferences} onChooseAvatar={() => { setPage('Settings'); window.setTimeout(() => document.getElementById('appearance-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }} member={member} nextPlan={planForDate(tomorrow)[tomorrow.getDay()]!} personalLogs={memberLogs} stage={stage} player={player} day={day} getPlan={getPlan} plan={todaysPlan} logs={weekLogs} completed={todaysPlan ? complete(todaysPlan.id) : false} onStart={() => todaysPlan && begin(todaysPlan.id)} onNavigate={setPage} onPlan={begin} mobilityHistory={mobilityHistory} onMobility={type => { setReturnWorkout(null); setMobilityWorkout(undefined); setMobilityType(type); setPage('Mobility') }}/>}
         {activeProgram && (page === 'Today' || page === 'Workouts' || page === 'Progress' || page === 'Reports') &&
           <div className="setup-banner"><div><strong>Your training review</strong><span>Review your own results and next week’s plan.</span></div>
             <button className="secondary-button" onClick={() => setPage('Training review')}>Open review <ArrowRight size={15}/></button></div>}
@@ -427,7 +428,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
           <h2>In progress on this device</h2>
           {drafts.filter(draft => !complete(draft.execution.plan.id)).map(draft => <button key={draft.id} className="secondary-button" onClick={() => begin(draft.execution.plan.id)}>Resume {draft.execution.plan.title}</button>)}
         </section>}
-        {page === 'Workouts' && <WorkoutDashboard today={today} getPlan={getPlan} activeWeek={activeProgram && activeProgramValid ? Math.min(4, dateWeekNumber(today,activeProgram.startDate) + 1) : undefined} complete={complete} onStart={begin} onPreviewExercise={setDemoExercise} onProgram={day => { setProgramDay(day); setPage('Program') }} onSettings={() => setPage('Settings')} onMobility={() => { setReturnWorkout(null); setMobilityWorkout(undefined); setMobilityType('morning'); setPage('Mobility') }} issue={previewProgram?.errors[0] ?? (activeProgram && !activeProgramValid ? 'Review your program after changing your training settings.' : undefined)}/>}
+        {page === 'Workouts' && <WorkoutDashboard today={today} getPlan={getPlan} activeWeek={activeProgram && activeProgramValid ? Math.min(4, dateWeekNumber(today,activeProgram.startDate) + 1) : undefined} complete={complete} onStart={begin} onPreviewExercise={setDemoExercise} onProgram={day => { setProgramDay(day); setPage('Program') }} onSettings={() => setPage('Settings')} onMobility={() => { setReturnWorkout(null); setMobilityWorkout(undefined); setMobilityType('morning'); setPage('Mobility') }} scheduleNotice={scheduleNotice}/>}
         {page === 'Program' && (!programDataReady || !trainingPrefsReady) && <p role="status">{notice || 'Loading your training profile and programs…'}</p>}
         {page === 'Program' && programDataReady && trainingPrefsReady && <ProgramBuilder key={memberId} memberId={memberId} profileScope={cloudIdentity?.familyId} initialDay={programDay} prefs={prefs} logs={memberLogs} draft={draftProgram} active={activeProgram} archived={programs.filter(program => program.status === 'archived')} onBack={() => setPage('Workouts')} onEditProfile={() => setPage('Settings')} onSaveDraft={saveProgramDraft} onActivate={activateProgram} onExerciseOpen={exercise => setDemoExercise(exercise)}/>}
         {page === 'Reports' && <ReportsPage member={member} avatarId={prefs.avatarId} logs={memberLogs} cloud={!!cloudIdentity} training={trainingReport} onTraining={() => setPage('Progress')}/>}
@@ -438,14 +439,14 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
           <ProgressBenchmarks key={memberId} cloud={!!cloudIdentity} member={memberId}/>
         </TrainingProgress>}
         {page === 'Calendar' && <CalendarPage today={today} getDatePlan={date => planForDate(date)[date.getDay()]!} day={day} onStart={begin} complete={complete}/>}
-        {page === 'Settings' && <><SettingsPage member={member} onSaveName={saveName} logs={memberLogs} reminderEnabled={reminderEnabled} reminderTime={reminderTime} onReminderEnabled={async (enabled) => { if (enabled && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); setReminderEnabled(enabled); localStorage.setItem('fitogether-bedtime-reminder', enabled ? 'on' : 'off') }} onReminderTime={(time) => { setReminderTime(time); localStorage.setItem('fitogether-bedtime-time', time) }} appearance={<AppearanceSettings key={'appearance' + memberId + JSON.stringify(prefs)} value={prefs} editable={profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId)} onSave={async value => { await savePreferences(value); setNotice('Appearance saved.'); window.setTimeout(() => setNotice(''), 3200) }}/>}/><TrainingSettings key={memberId + JSON.stringify(prefs) + String(profiles[memberId]?.age)} name={member.name} value={prefs} age={profiles[memberId]?.age ?? null} editable={profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId)} onSave={saveTrainingProfile} stage={stage}/>
+        {page === 'Settings' && <>{cloudIdentity && <FamilyInvitePanel/>}<SettingsPage member={member} onSaveName={saveName} logs={memberLogs} reminderEnabled={reminderEnabled} reminderTime={reminderTime} onReminderEnabled={async (enabled) => { if (enabled && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); setReminderEnabled(enabled); localStorage.setItem('fitogether-bedtime-reminder', enabled ? 'on' : 'off') }} onReminderTime={(time) => { setReminderTime(time); localStorage.setItem('fitogether-bedtime-time', time) }} appearance={<AppearanceSettings key={'appearance' + memberId + JSON.stringify(prefs)} value={prefs} editable={profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId)} onSave={async value => { await savePreferences(value); setNotice('Appearance saved.'); window.setTimeout(() => setNotice(''), 3200) }}/>}/><TrainingSettings key={memberId + JSON.stringify(prefs) + JSON.stringify(profiles[memberId])} name={member.name} value={prefs} age={profiles[memberId]?.age ?? null} gender={profiles[memberId]?.gender ?? null} editable={profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId)} onSave={saveTrainingProfile} stage={stage}/>
           {cloudIdentity && <section className="settings-section account-actions"><h2>Account</h2><button className="secondary-button" onClick={() => void signOut()}>Sign out</button></section>}</>}
       </div>
       <div className="mobile-nav">{nav.slice(0, 5).map(({ label, icon: Icon }) => <button key={label} className={page === label ? 'active' : ''} onClick={() => setPage(label)}><Icon size={19}/><span>{label}</span></button>)}</div>
     </main>
     {showSetup && profileReady && <div className="modal-backdrop setup-backdrop" role="presentation"><section className="setup-dialog" role="dialog" aria-modal="true" aria-label="Training setup checklist">
       <button className="icon-button setup-close" onClick={() => setShowSetup(false)} aria-label="Close setup"><X size={18}/></button>
-      <TrainingSettings key={memberId + JSON.stringify(prefs) + String(profiles[memberId]?.age)} name={member.name} value={prefs} age={profiles[memberId]?.age ?? null} editable={!cloudIdentity || cloudIdentity.memberKey === memberId} onSave={saveTrainingProfile} stage={stage} setup/>
+      <TrainingSettings key={memberId + JSON.stringify(prefs) + JSON.stringify(profiles[memberId])} name={member.name} value={prefs} age={profiles[memberId]?.age ?? null} gender={profiles[memberId]?.gender ?? null} editable={!cloudIdentity || cloudIdentity.memberKey === memberId} onSave={saveTrainingProfile} stage={stage} setup/>
       <button className="auth-switch" onClick={() => setShowSetup(false)}>Do this later</button>
     </section></div>}
     {activePlan && workoutDraft && <WorkoutSession draft={workoutDraft} onChange={updateWorkoutDraft} onClose={closeWorkout}
@@ -463,7 +464,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
 
 function startOfWeek(date: Date) { return weekStart(date) }
 function SectionTitle({ overline, title, action }: { overline?: string; title: string; action?: React.ReactNode }) { return <div className="section-title"> <div>{overline && <div className="eyebrow">{overline}</div>}<h2>{title}</h2></div>{action}</div> }
-function TodayPage({ preferences, onChooseAvatar, member, personalLogs, stage, player, day, getPlan, nextPlan, plan, logs, completed, onStart, onNavigate, onPlan, mobilityHistory, onMobility }: { mobilityHistory: MobilityLog[]; onMobility: (type: MobilityType) => void; preferences: Partial<Record<MemberId, TrainingPreferences>>; onChooseAvatar: () => void; member: FamilyMember; personalLogs: WorkoutLog[]; stage: number; player: ReturnType<typeof gameProgress>; day: number; getPlan: (day: number) => WorkoutPlan; nextPlan: WorkoutPlan; plan?: WorkoutPlan; logs: WorkoutLog[]; completed: boolean; onStart: () => void; onNavigate: (page: Page) => void; onPlan: (id: string) => void }) {
+function TodayPage({ scheduleNotice, preferences, onChooseAvatar, member, personalLogs, stage, player, day, getPlan, nextPlan, plan, logs, completed, onStart, onNavigate, onPlan, mobilityHistory, onMobility }: { scheduleNotice?: { title: string; label: string; message: string }; mobilityHistory: MobilityLog[]; onMobility: (type: MobilityType) => void; preferences: Partial<Record<MemberId, TrainingPreferences>>; onChooseAvatar: () => void; member: FamilyMember; personalLogs: WorkoutLog[]; stage: number; player: ReturnType<typeof gameProgress>; day: number; getPlan: (day: number) => WorkoutPlan; nextPlan: WorkoutPlan; plan?: WorkoutPlan; logs: WorkoutLog[]; completed: boolean; onStart: () => void; onNavigate: (page: Page) => void; onPlan: (id: string) => void }) {
   const week = [1, 2, 3, 4, 5, 6, 0]
   return <>
     <div className="welcome-row game-welcome"><div><div className="eyebrow">PLAYER HUB</div><h1>Training hub<span>.</span></h1><p className="lead">Welcome back, {member.name}. Your next quest is ready.</p></div><button className="text-link" onClick={() => onNavigate('Reports')}>Friends & reports <ArrowRight size={16}/></button></div>
@@ -471,7 +472,7 @@ function TodayPage({ preferences, onChooseAvatar, member, personalLogs, stage, p
       <button onClick={() => onMobility('morning')}>Morning Reset</button>
       <button onClick={() => onMobility('evening')}>Evening Unwind</button>
     </div>
-    <QuestHero avatarId={preferences[member.id]?.avatarId ?? null} onChooseAvatar={onChooseAvatar} plan={plan} stage={stage} completed={completed} reward={plan ? availableQuestXp(plan.id, personalLogs, new Date(), plan.kind) : 0} onStart={onStart} onProgress={() => onNavigate('Progress')}/>
+    <QuestHero scheduleNotice={scheduleNotice} avatarId={preferences[member.id]?.avatarId ?? null} onChooseAvatar={onChooseAvatar} plan={plan} stage={stage} completed={completed} reward={plan ? availableQuestXp(plan.id, personalLogs, new Date(), plan.kind) : 0} onStart={onStart} onProgress={() => onNavigate('Progress')}/>
     <section className="daily-mobility" aria-label="Daily mobility">
       {(['morning','evening'] as const).map(type => <button key={type} className="next-card" onClick={() => onMobility(type)}>
         <span className="eyebrow">{type === 'morning' ? 'DYNAMIC MOBILITY' : 'STATIC FLEXIBILITY'}</span>
@@ -481,7 +482,7 @@ function TodayPage({ preferences, onChooseAvatar, member, personalLogs, stage, p
     </section>
     <p className="daily-status" role="status">Today: {Number(personalLogs.some(l => localDay(new Date(l.completedAt)) === localDay())) + (['morning','evening'] as const).filter(type => mobilityHistory.some(h => h.type === type && h.day === localDay())).length} of 3 activities completed</p>
     <PlayerPanel avatarId={preferences[member.id]?.avatarId} progress={player} weeklyCount={logs.length} weeklyGoal={member.weeklyGoal} onAchievements={() => onNavigate('Achievements')}/>
-    <section className="week-section"><SectionTitle overline="THE WEEK AHEAD" title="Your rhythm" action={<button className="text-link" onClick={() => onNavigate('Calendar')}>See calendar <ArrowRight size={16}/></button>}/><div className="week-row">{week.map((weekdayIndex, offset) => { const date = weekStart(new Date()); date.setDate(date.getDate() + offset); const p = getPlan(weekdayIndex); const hasSession = p.exercises.length > 0; const isToday = weekdayIndex === day; return <button key={`${weekdayIndex}-${offset}`} className={`day-cell ${isToday ? 'current' : ''} ${hasSession ? '' : 'rest'}`} onClick={() => hasSession ? onPlan(p.id) : onNavigate('Calendar')}><span className="day-name">{weekday[weekdayIndex]}</span><span className="day-number">{date.getDate()}</span><span className={`day-dot ${hasSession ? p.kind : 'rest-dot'}`}>{hasSession ? <span/> : '·'}</span><span className="day-type">{hasSession ? p.kind === 'strength' ? 'Strength' : p.kind === 'balance' ? 'Balance' : p.kind === 'cardio' ? 'Move' : 'Mobility' : 'Rest'}</span><span className="day-state">{isToday ? completed ? 'DONE' : hasSession ? 'TODAY' : 'REST' : hasSession && completeInWeek(logs, p.id) ? 'DONE' : ''}</span></button> })}</div></section>
+    <section className="week-section"><SectionTitle overline="THE WEEK AHEAD" title="Your rhythm" action={<button className="text-link" onClick={() => onNavigate('Calendar')}>See calendar <ArrowRight size={16}/></button>}/><div className="week-row">{week.map((weekdayIndex, offset) => { const date = weekStart(new Date()); date.setDate(date.getDate() + offset); const p = getPlan(weekdayIndex); const hasSession = p.exercises.length > 0; const isToday = weekdayIndex === day; return <button key={`${weekdayIndex}-${offset}`} className={`day-cell ${isToday ? 'current' : ''} ${hasSession ? '' : 'rest'}`} onClick={() => hasSession ? onPlan(p.id) : onNavigate('Calendar')}><span className="day-name">{weekday[weekdayIndex]}</span><span className="day-number">{date.getDate()}</span><span className={`day-dot ${hasSession ? p.kind : 'rest-dot'}`}>{hasSession ? <span/> : '·'}</span><span className="day-type">{hasSession ? p.kind === 'strength' ? 'Strength' : p.kind === 'balance' ? 'Balance' : p.kind === 'cardio' ? 'Move' : 'Mobility' : scheduleNotice?.label ?? 'Rest'}</span><span className="day-state">{isToday ? completed ? 'DONE' : hasSession ? 'TODAY' : scheduleNotice ? '' : 'REST' : hasSession && completeInWeek(logs, p.id) ? 'DONE' : ''}</span></button> })}</div></section>
     <AchievementPreview progress={player} onOpen={() => onNavigate('Achievements')}/>
     <section className="lower-grid"><div className="next-card"><div className="section-title compact"><div><div className="eyebrow">UP NEXT</div><h2>{nextPlan.title}</h2></div><span className="next-date">{weekday[(day + 1) % 7]}</span></div><p>{nextPlan.focus}</p><button className="subtle-link" onClick={() => onNavigate('Workouts')}>View your workouts <ArrowRight size={15}/></button></div><div className="family-peek"><div className="section-title compact"><div><div className="eyebrow">PLAYER NETWORK</div><h2>Friends & reports</h2></div><button className="icon-button" onClick={() => onNavigate('Reports')} aria-label="Open reports"><ArrowRight size={17}/></button></div><p>See your friends’ streaks and progress, or connect with a new friend.</p><button className="subtle-link" onClick={() => onNavigate('Reports')}>View reports <ArrowRight size={15}/></button></div></section>
     <div className="safety-note"><Heart size={15}/><span>Move at a pace that feels right. Stop if you feel sharp pain, dizziness, or unusual discomfort.</span><button onClick={() => onNavigate('Settings')}>Safety notes</button></div>
@@ -491,7 +492,7 @@ function completeInWeek(logs: WorkoutLog[], id?: string) { return !!id && logs.s
 
 function CalendarPage({ getDatePlan, today, day, onStart, complete }: { getDatePlan: (date: Date) => WorkoutPlan; today:Date; day: number; onStart: (id: string) => void; complete: (id: string) => boolean }) {
   const first = new Date(today.getTime()); first.setDate(1); const offset = first.getDay(); const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
-  return <><div className="welcome-row"><div><div className="eyebrow">MAKE SPACE TO MOVE</div><h1>Your calendar<span>.</span></h1><p className="lead">A flexible plan, not a test you have to pass.</p></div><div className="month-title">{new Date(today.getTime()).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div></div><div className="calendar-layout"><section className="month-card"><div className="month-grid">{weekday.map((d) => <span className="weekday-label" key={d}>{d}</span>)}{Array.from({ length: offset }, (_, i) => <span key={`blank-${i}`} />)}{Array.from({ length: daysInMonth }, (_, i) => { const date = i + 1; const selected = date === new Date(today.getTime()).getDate(); const plan = getDatePlan(new Date(today.getFullYear(),today.getMonth(),date,12)); return <div key={date} className={`month-day ${selected ? 'selected' : ''}`}><span>{date}</span>{plan.exercises.length > 0 && <i className={plan.kind} title={plan.title}/>}</div>})}</div><div className="calendar-legend"><span><i className="strength"/>Strength</span><span><i className="mobility"/>Movement</span><span><i className="rest-dot"/>Recovery</span></div></section><section className="agenda-card"><div className="eyebrow">THIS WEEK</div><h2>Coming up</h2>{Array.from({ length: 7 - (day + 6) % 7 }, (_, i) => (day + i) % 7).map((weekdayIndex) => { const date = new Date(today); date.setDate(date.getDate() + (weekdayIndex - day + 7) % 7); const plan = getDatePlan(date); const hasSession = plan.exercises.length > 0; return <div className="agenda-row" key={weekdayIndex}><span className="agenda-day">{weekday[weekdayIndex]}</span><span className={`agenda-mark ${hasSession ? plan.kind : 'rest-dot'}`}/><div className="agenda-info"><strong>{plan.title}</strong><small>{hasSession ? `${plan.estimatedMinutes ?? plan.duration} min · ${plan.focus}` : 'Rest and reset'}</small></div>{hasSession && complete(plan.id) ? <Check className="agenda-done" size={16}/> : hasSession && <button className="agenda-play" onClick={() => onStart(plan.id)} aria-label={`Start ${plan.title}`}><Play size={13}/></button>}</div>})}</section></div><div className="calendar-flex-note"><Footprints size={18}/><span>Missed a session? Pick up with the next planned workout. There’s no need to stack sessions or catch up.</span></div></>
+  return <><div className="welcome-row"><div><div className="eyebrow">MAKE SPACE TO MOVE</div><h1>Your calendar<span>.</span></h1><p className="lead">A flexible plan, not a test you have to pass.</p></div><div className="month-title">{new Date(today.getTime()).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div></div><div className="calendar-layout"><section className="month-card"><div className="month-grid">{weekday.map((d) => <span className="weekday-label" key={d}>{d}</span>)}{Array.from({ length: offset }, (_, i) => <span key={`blank-${i}`} />)}{Array.from({ length: daysInMonth }, (_, i) => { const date = i + 1; const selected = date === new Date(today.getTime()).getDate(); const plan = getDatePlan(new Date(today.getFullYear(),today.getMonth(),date,12)); return <div key={date} className={`month-day ${selected ? 'selected' : ''}`}><span>{date}</span>{plan.exercises.length > 0 && <i className={plan.kind} title={plan.title}/>}</div>})}</div><div className="calendar-legend"><span><i className="strength"/>Strength</span><span><i className="mobility"/>Movement</span><span><i className="rest-dot"/>Recovery</span></div></section><section className="agenda-card"><div className="eyebrow">THIS WEEK</div><h2>Coming up</h2>{Array.from({ length: 7 - (day + 6) % 7 }, (_, i) => (day + i) % 7).map((weekdayIndex) => { const date = new Date(today); date.setDate(date.getDate() + (weekdayIndex - day + 7) % 7); const plan = getDatePlan(date); const hasSession = plan.exercises.length > 0; return <div className="agenda-row" key={weekdayIndex}><span className="agenda-day">{weekday[weekdayIndex]}</span><span className={`agenda-mark ${hasSession ? plan.kind : 'rest-dot'}`}/><div className="agenda-info"><strong>{plan.title}</strong><small>{hasSession ? `${plan.estimatedMinutes ?? plan.duration} min · ${plan.focus}` : plan.focus}</small></div>{hasSession && complete(plan.id) ? <Check className="agenda-done" size={16}/> : hasSession && <button className="agenda-play" onClick={() => onStart(plan.id)} aria-label={`Start ${plan.title}`}><Play size={13}/></button>}</div>})}</section></div><div className="calendar-flex-note"><Footprints size={18}/><span>Missed a session? Pick up with the next planned workout. There’s no need to stack sessions or catch up.</span></div></>
 }
 
 function ProfileName({ member, onSave }: { member: FamilyMember; onSave: (name: string) => Promise<void> }) {

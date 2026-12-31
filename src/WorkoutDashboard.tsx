@@ -8,11 +8,11 @@ import './workout-dashboard.css'
 const days = [1,2,3,4,5,6,0]
 const dayFormat = new Intl.DateTimeFormat('en', { weekday:'short' })
 
-export function WorkoutDashboard({ today, getPlan, activeWeek, complete, onStart, onPreviewExercise, onProgram, onSettings, onMobility, issue }: {
+export function WorkoutDashboard({ today, getPlan, activeWeek, complete, onStart, onPreviewExercise, onProgram, onSettings, onMobility, scheduleNotice }: {
   today: Date; getPlan: (day: number) => WorkoutPlan; activeWeek?: number
   complete: (id: string) => boolean; onStart: (id: string) => void
   onPreviewExercise: (exercise: Exercise) => void; onProgram: (day: number) => void
-  onSettings: () => void; onMobility: () => void; issue?: string
+  onSettings: () => void; onMobility: () => void; scheduleNotice?: { label: string; message: string }
 }) {
   const [day, selectDay] = useState(today.getDay())
   const [preview, setPreview] = useState(false)
@@ -25,13 +25,13 @@ export function WorkoutDashboard({ today, getPlan, activeWeek, complete, onStart
       <div><strong>{activeWeek ? 'Active program' : 'Training program'}</strong><p>{activeWeek ? `Week ${activeWeek} of 4` : 'Build and activate a four-week plan.'}</p></div>
       <button className="secondary-button" onClick={() => onProgram(day)}>{activeWeek ? 'Review program' : 'Build program'}</button>
     </div>
-    {issue && <p className="program-warning" role="status">{issue}</p>}
+    {scheduleNotice && <p className="program-warning" role="status">{scheduleNotice.message}</p>}
     <div className="workout-calendar" aria-label="Choose a workout day">
       {days.map((index,offset) => {
         const date = weekStart(today)
         date.setDate(date.getDate() + offset)
         const session = getPlan(index)
-        const label = !session.exercises.length ? 'Rest' : complete(session.id) ? 'Done' : session.kind === 'strength' ? 'Strength' : session.title
+        const label = !session.exercises.length ? scheduleNotice?.label ?? 'Rest' : complete(session.id) ? 'Done' : session.kind === 'strength' ? 'Strength' : session.title
         return <button key={index} type="button" aria-pressed={index === day}
           aria-label={`${date.toLocaleDateString('en', {weekday:'long'})}, ${label}`}
           onClick={() => { selectDay(index); setPreview(false) }}>

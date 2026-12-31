@@ -24,7 +24,7 @@ Training generation covered 315 combinations of primary goal, experience, equipm
 
 ## Reproduce
 
-Run the normal checks with `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. For browser coverage, start a local preview with `VITE_SUPABASE_URL='' VITE_SUPABASE_PUBLISHABLE_KEY='' npm run dev -- --port 5189`, then run `node scripts/check-training-flow.mjs`. The script uses isolated Chromium contexts at 390 px and 1440 px and exercises the existing UI. Production files and accounts are untouched.
+Run the normal checks with `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. For browser coverage, start a local preview with `VITE_SUPABASE_URL='' VITE_SUPABASE_PUBLISHABLE_KEY='' VITE_FITOGETHER_LOCAL_PREVIEW=true npm run dev -- --port 5189`, then run `node scripts/check-training-flow.mjs`. The script uses isolated Chromium contexts at 390 px and 1440 px and exercises the existing UI. Production files and accounts are untouched.
 
 ## Release gate
 

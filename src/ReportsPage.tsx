@@ -126,7 +126,7 @@ export function ReportsPage({ member, avatarId, logs, cloud, training, onTrainin
         <label>Friend invite code<input value={invite} onChange={e => setInvite(e.target.value)} required placeholder="Paste code" maxLength={100}/></label>
         <button className="primary-button" disabled={busy || !invite.trim()}><Link size={16}/> Connect</button>
       </form>
-    </section> : <div className="family-note"><UserPlus size={18}/><span>Sign in with Supabase configured to connect with friends. Local mode shows your own report.</span></div>}
+    </section> : <div className="family-note"><UserPlus size={18}/><span>Friend connections are available in the signed-in app. Local mode shows your own report.</span></div>}
     {error && <p role="alert" className="appearance-error">Could not update reports: {error}. If this is a new setup, apply the individual friends migration.</p>}
     {message && <p role="status">{message}</p>}
     <div className="section-title"><div><div className="eyebrow">SHARED GAME ACTIVITY</div><h2>Player activity</h2></div></div>

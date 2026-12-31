@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { genderOptions, profileGender, type ProfileGender } from './privateProfile'
 import { Check, Circle, Dumbbell, Plus, X } from 'lucide-react'
 import { availableEquipment, splitOptions, sessionTypes, type SessionType, type TrainingSplit, equipmentOptions, exerciseLibrary, movementPatterns, validateTrainingProfile, type Equipment, type EquipmentItem, type TrainingGoal, type TrainingLocation, type LimitedArea, type TrainingPreferences, type TrainingLevel } from './training'
 
@@ -18,17 +19,19 @@ const locationOptions: { id: TrainingLocation; label: string }[] = [
   { id:'home',label:'Home' }, { id:'gym',label:'Gym' }, { id:'outdoors',label:'Outdoors' }, { id:'mixed',label:'Mixed locations' },
 ]
 
-export function TrainingSettings({ name, value, age, editable, onSave, stage, setup = false }: {
+export function TrainingSettings({ name, value, age, gender, editable, onSave, stage, setup = false }: {
   name: string
   value: TrainingPreferences
   age: number | null
+  gender: ProfileGender | null
   editable: boolean
-  onSave: (value: TrainingPreferences, age: number | null) => Promise<void>
+  onSave: (value: TrainingPreferences, age: number | null, gender: ProfileGender | null) => Promise<void>
   stage: number
   setup?: boolean
 }) {
   const [draft, setDraft] = useState(value)
   const [ageInput, setAgeInput] = useState(age === null ? '' : String(age))
+  const [genderInput, setGenderInput] = useState(gender)
   const [itemName, setItemName] = useState('')
   const [itemType, setItemType] = useState<Equipment | 'other'>('dumbbells')
   const [levelReviewed, setLevelReviewed] = useState(!setup)
@@ -61,7 +64,7 @@ export function TrainingSettings({ name, value, age, editable, onSave, stage, se
     const profileErrors = validateTrainingProfile(draft)
     if (profileErrors.length) { setStatus(profileErrors[0]!); return }
     setBusy(true); setStatus('')
-    try { await onSave(draft, parsedAge); setStatus('Training preferences saved.') }
+    try { await onSave(draft, parsedAge, genderInput); setStatus('Training preferences saved.') }
     catch (error) { setStatus(error instanceof Error ? error.message : 'Could not save preferences.') }
     finally { setBusy(false) }
   }
@@ -97,6 +100,12 @@ export function TrainingSettings({ name, value, age, editable, onSave, stage, se
         <input type="number" min="18" max="120" step="1" inputMode="numeric" value={ageInput} placeholder="Your age" onChange={e => { setAgeInput(e.target.value); setStatus('') }}/>
       </label>
       <small>Age is optional and does not set difficulty. When signed in, only your account can read it. Local preview stores it on this device.</small>
+      <label>Gender (optional, private)
+        <select value={genderInput ?? ''} onChange={event => { setGenderInput(profileGender(event.target.value)); setStatus('') }}>
+          <option value="">Choose an option</option>
+          {Object.entries(genderOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
       <label>Current fitness level
         <select value={levelReviewed ? draft.level : ''} onChange={e => { setLevelReviewed(true); change({ ...draft, level: e.target.value as TrainingLevel }) }}>
           {!levelReviewed && <option value="" disabled>Choose your level</option>}
