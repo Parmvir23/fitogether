@@ -37,6 +37,14 @@ const nav: { label: Page; icon: typeof House }[] = [
   { label: 'Today', icon: House }, { label: 'Workouts', icon: Dumbbell }, { label: 'Reports', icon: BarChart3 },
   { label: 'Mobility', icon: Sun }, { label: 'Library', icon: Library }, { label: 'Progress', icon: Activity }, { label: 'Achievements', icon: Trophy }, { label: 'Calendar', icon: CalendarDays }, { label: 'Settings', icon: CircleHelp },
 ]
+const settingsSections = [
+  { id: 'training', label: 'Training' },
+  { id: 'name', label: 'Name' },
+  { id: 'appearance', label: 'Appearance' },
+  { id: 'reminders', label: 'Reminders' },
+  { id: 'account', label: 'Account' },
+] as const
+type SettingsSection = typeof settingsSections[number]['id']
 const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const dailyQuotes = [
   { text: 'ਮਨਿ ਜੀਤੈ ਜਗੁ ਜੀਤੁ ॥', meaning: 'Conquer your mind, and you conquer the world.', source: 'Japji Sahib · Ang 6' },
@@ -60,6 +68,7 @@ function readLocalProfiles(): Partial<Record<MemberId, PrivateProfile>> {
 
 function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   const [page, selectPage] = useState<Page>('Today')
+  const [settingsSection, setSettingsSection] = useState<SettingsSection>('training')
   const [trainingDirty, setTrainingDirty] = useState(false)
   const [setupDirty, setSetupDirty] = useState(false)
   const [nameDirty, setNameDirty] = useState(false)
@@ -73,6 +82,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   }, [settingsDirty, setupDirty])
   function setPage(next: Page) {
     if (page === 'Settings' && next !== page && settingsDirty && !window.confirm('Leave Settings and discard unsaved changes?')) return
+    if (next === 'Settings' && next !== page) setSettingsSection('training')
     selectPage(next)
   }
   function dismissSetup() {
@@ -450,7 +460,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
         {page === 'Today' && profileReady && (!cloudIdentity || cloudIdentity.memberKey === memberId) && !profiles[memberId]?.completed &&
           <div className="setup-banner"><div><strong>Finish your training setup</strong><span>Choose your fitness level, equipment and session length.</span></div><button className="secondary-button" onClick={() => setShowSetup(true)}>Open checklist <ArrowRight size={15}/></button></div>}
         {page === 'Today' && updatedSchedulePreview && <p className="program-warning" role="status">Previewing your new training days. Review the schedule in Workouts.</p>}
-        {page === 'Today' && <TodayPage scheduleNotice={scheduleNotice} preferences={preferences} onChooseAvatar={() => { setPage('Settings'); window.setTimeout(() => { const section = document.getElementById('settings-appearance') as HTMLDetailsElement | null; if (section) { section.open = true; section.scrollIntoView({ block: 'start' }) } }, 80) }} member={member} nextPlan={planForDate(tomorrow)[tomorrow.getDay()]!} personalLogs={memberLogs} stage={stage} player={player} day={day} getPlan={getPlan} plan={todaysPlan} logs={weekLogs} completed={todaysPlan ? complete(todaysPlan.id) : false} onStart={() => todaysPlan && begin(todaysPlan.id)} onNavigate={setPage} onPlan={begin} mobilityHistory={mobilityHistory} onMobility={type => { setReturnWorkout(null); setMobilityWorkout(undefined); setMobilityType(type); setPage('Mobility') }}/>}
+        {page === 'Today' && <TodayPage scheduleNotice={scheduleNotice} preferences={preferences} onChooseAvatar={() => { setPage('Settings'); setSettingsSection('appearance') }} member={member} nextPlan={planForDate(tomorrow)[tomorrow.getDay()]!} personalLogs={memberLogs} stage={stage} player={player} day={day} getPlan={getPlan} plan={todaysPlan} logs={weekLogs} completed={todaysPlan ? complete(todaysPlan.id) : false} onStart={() => todaysPlan && begin(todaysPlan.id)} onNavigate={setPage} onPlan={begin} mobilityHistory={mobilityHistory} onMobility={type => { setReturnWorkout(null); setMobilityWorkout(undefined); setMobilityType(type); setPage('Mobility') }}/>}
         {activeProgram && (page === 'Today' || page === 'Workouts' || page === 'Progress' || page === 'Reports') &&
           <div className="setup-banner"><div><strong>Your training review</strong><span>Review your own results and next week’s plan.</span></div>
             <button className="secondary-button" onClick={() => setPage('Training review')}>Open review <ArrowRight size={15}/></button></div>}
@@ -475,7 +485,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
         </TrainingProgress>}
         {page === 'Calendar' && <CalendarPage today={today} getDatePlan={date => planForDate(date)[date.getDay()]!} day={day} onStart={begin} complete={complete}/>}
         {page === 'Admin' && isAdmin && <AdminPage/>}
-        {page === 'Settings' && <SettingsPage member={member} onSaveName={saveName} onNameDirty={setNameDirty} logs={memberLogs}
+        {page === 'Settings' && <SettingsPage section={settingsSection} onSectionChange={setSettingsSection} member={member} onSaveName={saveName} onNameDirty={setNameDirty} logs={memberLogs}
           reminderEnabled={reminderEnabled} reminderTime={reminderTime}
           onReminderEnabled={async enabled => {
             if (enabled && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission()
@@ -564,37 +574,44 @@ function ProfileName({ member, onSave, onDirtyChange }: { member: FamilyMember; 
     <p role="status">{status || (dirty ? 'Unsaved name change' : 'Name saved')}</p>
   </section>
 }
-function SettingsPage({ training, appearance, member, onSaveName, onNameDirty, logs, reminderEnabled, reminderTime, onReminderEnabled, onReminderTime, onSignOut }: {
+function SettingsPage({ section, onSectionChange, training, appearance, member, onSaveName, onNameDirty, logs, reminderEnabled, reminderTime, onReminderEnabled, onReminderTime, onSignOut }: {
+  section: SettingsSection; onSectionChange: (section: SettingsSection) => void
   training: React.ReactNode; appearance: React.ReactNode; member: FamilyMember; onSaveName: (name: string) => Promise<void>; onNameDirty: (dirty: boolean) => void; logs: WorkoutLog[]
   reminderEnabled: boolean; reminderTime: string; onReminderEnabled: (enabled: boolean) => void; onReminderTime: (time: string) => void
   onSignOut?: () => Promise<void>
 }) {
-  return <div className="settings-hub">
-    <div className="welcome-row"><div><h1>Settings & profile<span>.</span></h1><p className="lead">Manage your training and account preferences.</p></div></div>
-    <nav className="settings-shortcuts" aria-label="Settings sections">
-      {[
-        ['settings-training', 'Training'], ['settings-name', 'Name'], ['settings-appearance', 'Appearance'],
-        ['settings-reminders', 'Reminders'], ['settings-account', 'Account'],
-      ].map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => {
-        const section = document.getElementById(id!)
-        if (section instanceof HTMLDetailsElement) section.open = true
-      }}>{label}</a>)}
-    </nav>
-    <div id="settings-training">{training}</div>
-    <details className="settings-group" id="settings-name"><summary>Display name</summary><ProfileName member={member} onSave={onSaveName} onDirtyChange={onNameDirty}/></details>
-    <details className="settings-group" id="settings-appearance"><summary>Appearance and workout view</summary>{appearance}</details>
-    <details className="settings-group" id="settings-reminders"><summary>Reminders and workout cues</summary>
+  const panels: Record<SettingsSection, React.ReactNode> = {
+    training,
+    name: <ProfileName member={member} onSave={onSaveName} onDirtyChange={onNameDirty}/>,
+    appearance,
+    reminders: <>
       <section className="settings-section reminder-section"><div><h2>Bedtime stretch reminder</h2><p>Fitogether can remind you while it’s open on this device.</p>
         <label className="reminder-control"><input type="checkbox" checked={reminderEnabled} onChange={event => onReminderEnabled(event.target.checked)}/> Turn on daily reminder</label>
         <label className="reminder-time">Reminder time <input type="time" value={reminderTime} onChange={event => onReminderTime(event.target.value)} disabled={!reminderEnabled}/></label>
       </div></section>
       <WorkoutCueSettings/>
-    </details>
-    <details className="settings-group" id="settings-account"><summary>Account and history</summary>
-      <section className="settings-section"><h2>Workout history</h2><p>{logs.length} personal sessions recorded. Friends can see summaries in Reports.</p>
-        {onSignOut && <button className="secondary-button" onClick={() => void onSignOut()}>Sign out</button>}
-      </section>
-    </details>
+    </>,
+    account: <section className="settings-section"><h2>Workout history</h2><p>{logs.length} personal sessions recorded. Friends can see summaries in Reports.</p>
+      {onSignOut && <button className="secondary-button" onClick={() => void onSignOut()}>Sign out</button>}
+    </section>,
+  }
+  return <div className="settings-hub">
+    <div className="welcome-row"><div><h1>Settings & profile<span>.</span></h1><p className="lead">Manage your training and account preferences.</p></div></div>
+    <div className="settings-tiles" role="tablist" aria-label="Settings sections">
+      {settingsSections.map(({id, label}, index) => <button key={id} type="button" role="tab" id={`settings-tab-${id}`}
+        aria-controls={`settings-panel-${id}`} aria-selected={section === id} tabIndex={section === id ? 0 : -1}
+        onClick={() => onSectionChange(id)} onKeyDown={event => {
+          const count = settingsSections.length
+          const destination = { ArrowLeft: (index + count - 1) % count, ArrowRight: (index + 1) % count, Home: 0, End: count - 1 }[event.key]
+          if (destination === undefined) return
+          event.preventDefault()
+          const next = settingsSections[destination]!.id
+          onSectionChange(next)
+          document.getElementById(`settings-tab-${next}`)?.focus()
+        }}>{label}</button>)}
+    </div>
+    {settingsSections.map(({id}) => <div key={id} className="settings-panel" role="tabpanel" id={`settings-panel-${id}`}
+      aria-labelledby={`settings-tab-${id}`} hidden={section !== id} tabIndex={0}>{panels[id]}</div>)}
   </div>
 }
 

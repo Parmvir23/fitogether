@@ -58,7 +58,7 @@
   opacity: .55;
   cursor: default;
 }
-.app-shell :is(select, input[type=checkbox], .settings-shortcuts a):focus-visible {
+.app-shell :is(select, input[type=checkbox], .settings-tiles button, .settings-panel, summary):focus-visible {
   outline: 2px solid var(--control-accent);
   outline-offset: 3px;
 }
@@ -84,8 +84,8 @@
   cursor: default;
 }
 
-.app-shell :is(.settings-hub, .setup-dialog) :is(label, summary, legend) { font-size: 16px; line-height: 1.4; }
-.app-shell :is(.settings-hub, .setup-dialog) :is(small, .eyebrow, .settings-shortcuts a, .training-status) {
+.app-shell :is(.settings-hub, .setup-dialog) :is(label, legend) { font-size: 16px; line-height: 1.4; }
+.app-shell :is(.settings-hub, .setup-dialog) :is(small, .eyebrow, .training-status) {
   font-size: 14px;
   line-height: 1.45;
   opacity: 1;
@@ -120,4 +120,17 @@
     appearance: auto;
     background-image: none;
   }
+}
+
+.app-shell details > summary {
+  min-height:44px;
+  padding-block:9px;
+  font-size:19px;
+  font-weight:650;
+  line-height:1.4;
+}
+.app-shell .training-advanced details > summary { font-size:18px; }
+.app-shell :is(.settings-hub, .setup-dialog) label:has(> select) {
+  font-size:18px;
+  font-weight:600;
 }
