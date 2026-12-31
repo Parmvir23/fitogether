@@ -241,7 +241,8 @@ export function TrainingProgress({data,member,avatarId,player,onAchievements,chi
           <h2>Weekly training volume and frequency</h2>
           <p>Counts use actual dates and completed sets. A unilateral strength set counts once, with recorded repetitions from both sides. Time and distance are excluded from rep totals.</p>
           <p>Partial weeks include only dates in the range. A zero counts no recorded work, including weeks with older logs that lack set details.</p>
-          <div className="training-table-wrap" tabIndex={0} role="region" aria-label="Weekly training table">
+          <p className="training-table-hint" id="weekly-scroll-hint">Swipe or scroll the table to view all columns.</p>
+          <div className="training-table-wrap" tabIndex={0} role="region" aria-label="Weekly training table" aria-describedby="weekly-scroll-hint">
             <table><thead><tr><th scope="col">Week of</th><th scope="col">Strength sets</th><th scope="col">Strength reps</th><th scope="col">Strength sessions</th><th scope="col">Mobility sessions</th><th scope="col">Conditioning sessions</th><th scope="col">Planned due</th><th scope="col">Completed from plan</th></tr></thead>
               <tbody>{metrics.weeks.map(week=><tr key={week.day}><th scope="row">{dayLabel(week.day)}</th><td>{week.sets}</td><td>{week.reps}</td><td>{week.strength}</td><td>{week.mobility}</td><td>{week.cardio}</td><td>{week.planned}</td><td>{week.completed}</td></tr>)}</tbody>
             </table>

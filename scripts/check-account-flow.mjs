@@ -1,3 +1,4 @@
+/* global document, getComputedStyle, innerWidth */
 import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import console from 'node:console'
@@ -7,9 +8,10 @@ import { chromium, devices, webkit } from 'playwright'
 
 const app = process.argv[2] ?? 'http://127.0.0.1:5195/fitogether/'
 const unavailableApp = process.argv[3] ?? 'http://127.0.0.1:5197/'
-const browser = await chromium.launch()
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 const useWebKit = process.env.FITOGETHER_TEST_WEBKIT === '1'
 const phoneBrowser = useWebKit ? await webkit.launch() : browser
+const pageErrors = []
 const fixedDate = new Date('2026-12-29T07:55:00Z')
 const fixtures = ['admin', 'invitee'].map((role, index) => ({
   role,
@@ -22,6 +24,7 @@ const fixtures = ['admin', 'invitee'].map((role, index) => ({
   profile: index ? null : { age: null, gender: 'man', setup_completed_at: fixedDate.toISOString() },
   name: index ? null : 'Trace Admin',
   preferences: null,
+  program: null,
   password: index ? null : 'fixture-password-7',
 }))
 const base64 = value => Buffer.from(JSON.stringify(value)).toString('base64url')
@@ -29,6 +32,9 @@ const token = fixture => `${base64({alg:'HS256',typ:'JWT'})}.${base64({sub:fixtu
 const session = fixture => ({ access_token: token(fixture), refresh_token: fixture.role, expires_in: 3600, token_type: 'bearer', user: fixture.user })
 const errorResponse = { message: 'Fixture error' }
 let invitations = 0
+let pendingPreferenceRead = false
+let releasePreferences
+const waitForPreferences = new Promise(resolve => { releasePreferences = resolve })
 
 async function supabaseFixture(route) {
   const request = route.request()
@@ -67,7 +73,10 @@ async function supabaseFixture(route) {
     return send(account.familyId)
   }
   if (pathname.endsWith('/rpc/can_invite_fitogether')) return send(account.role === 'admin')
-  if (pathname.endsWith('/rpc/fitogether_admin_roster')) return send({accounts:[],invitations:[]})
+  if (pathname.endsWith('/rpc/fitogether_admin_roster')) return send({accounts:[],invitations:[{
+    id:'fixture-pending', email:'a-long-account-invitation-address-for-viewport-checks@example.test',
+    expiresAt:fixedDate.toISOString(),
+  }]})
   if (pathname.endsWith('/rpc/get_player_reports')) return send([])
   if (pathname.endsWith('/invite-family-member')) {
     if (account.role !== 'admin') return send(errorResponse, 403)
@@ -84,7 +93,13 @@ async function supabaseFixture(route) {
     if (verb === 'POST') { account.profile = body; return send(null, 201) }
     return send(account.profile ? [account.profile] : [])
   }
+  if (pathname.endsWith('/training_programs')) return send(account.program ?
+    [{ id:account.program.id, status:'active', program_version:account.program.version, program:account.program }] : [])
   if (pathname.endsWith('/family_training_preferences')) {
+    if (verb === 'GET' && account.role === 'invitee' && !account.profile) {
+      pendingPreferenceRead = true
+      await waitForPreferences
+    }
     if (verb === 'POST') { account.preferences = body.preferences; return send(null, 201) }
     return send(account.preferences ? [{ member_key: 'you', preferences: account.preferences }] : [])
   }
@@ -97,6 +112,7 @@ async function open(width, timezoneId) {
   const device = mobile && useWebKit ? devices['iPhone 14'] : {}
   const page = await engine.newPage({ ...device, viewport: { width, height: 880 }, timezoneId })
   page.setDefaultTimeout(6000)
+  page.on('pageerror', error => pageErrors.push(error.message))
   await page.clock.setFixedTime(fixedDate)
   await page.route('https://fitogether.invalid/**', supabaseFixture)
   return page
@@ -138,6 +154,12 @@ try {
 
   const desktop = await open(1440, 'America/New_York')
   await desktop.goto(app)
+  fixtures[0].program = await desktop.evaluate(async date => {
+    const { generateTrainingProgram } = await import('./src/trainingProgram.ts')
+    const { defaultPreferences } = await import('./src/training.ts')
+    return { ...generateTrainingProgram(defaultPreferences, [], 'you', 'fixture', new Date(date)).program, status:'active' }
+  }, fixedDate.toISOString())
+  const previousProgram = JSON.stringify(fixtures[0].program)
   await desktop.getByRole('heading', { name: 'Welcome back.' }).waitFor()
   assert.equal(await desktop.getByText('Set up your training').count(), 0)
   await signIn(desktop, fixtures[0])
@@ -147,6 +169,9 @@ try {
   await desktop.getByRole('button', { name: 'Send invitation' }).click()
   await desktop.getByRole('status').getByText('Invitation sent.').waitFor()
   assert.equal(invitations, 1)
+  await desktop.setViewportSize({ width:393, height:852 })
+  assert.equal(await desktop.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Admin')
+  await desktop.setViewportSize({ width:1440, height:880 })
   await navigate(desktop, 'Settings')
   await desktop.getByLabel('Current fitness level').selectOption('starting')
   await desktop.getByLabel('Sessions per week').selectOption('5')
@@ -154,14 +179,22 @@ try {
   await desktop.getByText('Training profile saved.').waitFor()
   await desktop.reload()
   await verifyFiveDays(desktop)
+  await desktop.getByText('Previewing your new training days.', { exact:false }).waitFor()
+  assert.equal(JSON.stringify(fixtures[0].program), previousProgram)
   await navigate(desktop, 'Settings')
 
-  const phone = await open(390, 'America/Los_Angeles')
+  const phone = await open(393, 'America/Los_Angeles')
+  await phone.setViewportSize({ width:393, height:852 })
   await phone.goto(app + '#flow=invite&token_hash=invite-fixture')
   await phone.getByRole('heading', { name: 'Accept your invitation.' }).waitFor()
   await choosePassword(phone, 'fixture-phone-password-7')
   await phone.getByLabel('Player name').fill('Trace Invitee')
   await phone.getByRole('button', { name: 'Create profile' }).click()
+  await phone.locator('.topbar').waitFor()
+  await phone.waitForTimeout(150)
+  assert.equal(pendingPreferenceRead, true)
+  assert.equal(await phone.locator('.setup-form').count(), 0)
+  releasePreferences()
   const setup = phone.locator('.setup-form')
   await setup.getByLabel('Gender').selectOption('woman')
   await setup.getByLabel('Current fitness level').selectOption('starting')
@@ -174,7 +207,12 @@ try {
   await verifyFiveDays(phone)
   await navigate(phone, 'Settings')
   assert.equal(await phone.getByLabel('Gender').inputValue(), 'woman')
+  assert.equal(await phone.getByLabel('Gender').evaluate(node => getComputedStyle(node).fontSize), '16px')
   await phone.getByLabel('Gender').selectOption('nonbinary')
+  await phone.getByText('Unsaved changes', { exact:true }).waitFor()
+  phone.once('dialog', dialog => dialog.dismiss())
+  await navigate(phone, 'Today')
+  assert.equal(await phone.getByLabel('Gender').inputValue(), 'nonbinary')
   await phone.getByLabel('Workout split').selectOption('ppl')
   await phone.getByRole('button', { name: 'Save preferences' }).click()
   await phone.getByText('Training profile saved.').waitFor()
@@ -187,9 +225,30 @@ try {
   await navigate(phone, 'Reports')
   await phone.getByRole('heading', { name: 'Reports.' }).waitFor()
   assert.equal(await phone.getByText('Friend connections are available in the signed-in app.').count(), 0)
+  for (const [section, heading] of [['Today','Training hub.'],['Workouts','Workouts.'],['Mobility','Mobility.'],
+    ['Library','Exercise Library.'],['Progress','Training progress.'],['Calendar','Your calendar.'],['Achievements','Achievements.']]) {
+    await navigate(phone, section)
+    await phone.getByRole('heading', { name:heading, exact:true }).waitFor()
+    assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, section)
+    if (section === 'Mobility') {
+      assert.equal(await phone.locator('.mobility-routine-grid').evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length), 2)
+      await phone.getByText('Preview movements', {exact:true}).click()
+      const preview = phone.locator('.mobility-steps')
+      await preview.getByRole('img').first().waitFor()
+      assert.equal(await preview.getByRole('img').count(), await preview.getByRole('button', {name:/View guide for/}).count())
+    }
+    if (section === 'Progress') {
+      const table = phone.getByRole('region', {name:'Weekly training table'})
+      assert.ok(await table.evaluate(node => {
+        node.scrollLeft = node.scrollWidth
+        return node.scrollLeft > 0
+      }))
+    }
+  }
   await navigate(phone, 'Settings')
   assert.equal(await phone.getByLabel('Gender').inputValue(), 'nonbinary')
   assert.equal(await desktop.getByLabel('Gender').inputValue(), 'man')
+  await phone.getByText('Account and history', { exact:true }).click()
   await phone.getByRole('button', { name: 'Sign out', exact: true }).click()
 
   await phone.getByRole('button', { name: 'Forgot password?' }).click()
@@ -203,10 +262,38 @@ try {
   await phone.goto(defaultRecovery.href)
   await choosePassword(phone, 'fixture-reset-password-7')
   await navigate(phone, 'Settings')
+  await phone.getByText('Account and history', { exact:true }).click()
   await phone.getByRole('button', { name: 'Sign out', exact: true }).click()
   await signIn(phone, fixtures[1])
   await phone.getByText('Welcome back, Trace Invitee.', { exact: false }).waitFor()
-  console.log(`Desktop Chromium and phone ${useWebKit ? 'WebKit' : 'Chromium'} fixtures passed: account gating, invite, password setup and recovery, private profile editing, five-day schedule after reload, and cloud Reports.`)
+  await navigate(desktop, 'Library')
+  await desktop.getByRole('searchbox', {name:'Search exercises'}).fill('Thread and rotate')
+  await desktop.getByRole('button', {name:'Open guide for Thread and rotate', exact:true}).click()
+  const guide = desktop.getByRole('dialog', {name:'Thread and rotate'})
+  const figure = guide.getByRole('img', {name:/start position/})
+  await figure.waitFor()
+  assert.ok(await figure.evaluate(async node => { await node.decode(); return node.naturalWidth > 0 }))
+  await guide.getByRole('button', {name:'View 3D demo'}).click()
+  await figure.waitFor()
+  await guide.getByRole('button', {name:'Play',exact:true}).waitFor({timeout:15000})
+  let releaseModel
+  await desktop.route('**/clips/quadruped-thoracic-rotation-male.bin', async route => {
+    await new Promise(resolve => { releaseModel = resolve })
+    await route.abort()
+  })
+  await guide.getByLabel('Model').selectOption('male')
+  await guide.getByRole('button', {name:'Retry 3D demo'}).waitFor({timeout:15000})
+  releaseModel?.()
+  await figure.waitFor()
+  await guide.getByRole('heading', {name:'How to do it'}).waitFor()
+  if (process.env.FITOGETHER_SCREENSHOTS) {
+    await desktop.screenshot({ path:`${process.env.FITOGETHER_SCREENSHOTS}/desktop-guide.png`, animations:'disabled' })
+    await navigate(phone, 'Settings')
+    await phone.locator('h1').scrollIntoViewIfNeeded()
+    await phone.screenshot({ path:`${process.env.FITOGETHER_SCREENSHOTS}/phone-settings.png`, animations:'disabled' })
+  }
+  assert.deepEqual(pageErrors, [])
+  console.log(`Desktop Chromium and phone ${useWebKit ? 'WebKit' : 'Chromium'} fixtures passed: account gating, invite, password setup and recovery, private profile editing, five days after reload, delayed preference reads, page layouts, and the Thread and Rotate 3D fallback.`)
 } finally {
   if (useWebKit) await phoneBrowser.close()
   await browser.close()

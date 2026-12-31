@@ -8,11 +8,11 @@ import './workout-dashboard.css'
 const days = [1,2,3,4,5,6,0]
 const dayFormat = new Intl.DateTimeFormat('en', { weekday:'short' })
 
-export function WorkoutDashboard({ today, getPlan, activeWeek, complete, onStart, onPreviewExercise, onProgram, onSettings, onMobility, scheduleNotice }: {
+export function WorkoutDashboard({ today, getPlan, activeWeek, complete, onStart, onPreviewExercise, onProgram, onSettings, onMobility, scheduleNotice, updatedSchedulePreview }: {
   today: Date; getPlan: (day: number) => WorkoutPlan; activeWeek?: number
   complete: (id: string) => boolean; onStart: (id: string) => void
   onPreviewExercise: (exercise: Exercise) => void; onProgram: (day: number) => void
-  onSettings: () => void; onMobility: () => void; scheduleNotice?: { label: string; message: string }
+  updatedSchedulePreview?: boolean; onSettings: () => void; onMobility: () => void; scheduleNotice?: { label: string; message: string }
 }) {
   const [day, selectDay] = useState(today.getDay())
   const [preview, setPreview] = useState(false)
@@ -22,7 +22,7 @@ export function WorkoutDashboard({ today, getPlan, activeWeek, complete, onStart
   return <section className="workout-dashboard">
     <div className="welcome-row"><div><h1>Workouts<span>.</span></h1><p className="lead">Choose a day to see what’s planned.</p></div></div>
     <div className="settings-section workout-program-summary">
-      <div><strong>{activeWeek ? 'Active program' : 'Training program'}</strong><p>{activeWeek ? `Week ${activeWeek} of 4` : 'Build and activate a four-week plan.'}</p></div>
+      <div><strong>{activeWeek ? 'Active program' : 'Training program'}</strong><p>{activeWeek ? `Week ${activeWeek} of 4` : updatedSchedulePreview ? 'Previewing your new training days. Activate a new program to replace the saved schedule.' : 'Build and activate a four-week plan.'}</p></div>
       <button className="secondary-button" onClick={() => onProgram(day)}>{activeWeek ? 'Review program' : 'Build program'}</button>
     </div>
     {scheduleNotice && <p className="program-warning" role="status">{scheduleNotice.message}</p>}

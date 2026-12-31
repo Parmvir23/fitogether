@@ -54,9 +54,9 @@ export function AdminPage() {
 
   return <>
     <div className="welcome-row"><h1>Admin<span>.</span></h1><button className="secondary-button" disabled={busy} onClick={() => void load()}>Refresh</button></div>
-    <section className="settings-section training-settings">
+    <section className="settings-section training-settings admin-page">
       <h2>Invite a family member</h2>
-      <p>They’ll receive an email to create a password for their own account.</p>
+      <p>Send an account invitation by email. New members choose their own password and can connect with friends later in Reports.</p>
       <form className="auth-form" onSubmit={event => { event.preventDefault(); void invite(email.trim(), () => setEmail('')) }}>
         <label>Email address<input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} maxLength={254} required/></label>
         <button className="primary-button" disabled={busy}>{busy ? 'Please wait…' : 'Send invitation'}</button>
@@ -65,7 +65,7 @@ export function AdminPage() {
     </section>
     {loadError && <p role="alert">Account details could not load. Refresh to try again.</p>}
     {roster && <>
-      <section className="settings-section training-settings">
+      <section className="settings-section training-settings admin-account-list">
         <h2>Pending invitations</h2>
         {!roster.invitations.length && <p>No pending invitations.</p>}
         {roster.invitations.map(item => {
@@ -82,7 +82,7 @@ export function AdminPage() {
           </div>
         })}
       </section>
-      <section className="settings-section training-settings">
+      <section className="settings-section training-settings admin-account-list">
         <h2>Accounts</h2>
         {roster.accounts.map(account => <div key={account.id} className="equipment-item">
           <div><strong>{account.name}</strong><small>{account.email} · {account.administrator ? 'Admin' : account.suspended ? 'Suspended' : 'Active'}</small></div>

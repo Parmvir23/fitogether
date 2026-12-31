@@ -8,6 +8,7 @@ type Clip = (typeof catalog.clips)[keyof typeof catalog.clips]
 export function ExerciseDemo({ exercise }: { exercise: Pick<Exercise, 'name' | 'cue' | 'demonstration'> }) {
   const [open, setOpen] = useState(false)
   const [model, setModel] = useState<Sex>('female')
+  const [attempt, setAttempt] = useState(0)
   const clip = exercise.demonstration && catalog.clips[exercise.demonstration.id]
   if (!clip) return null
   return <section className="exercise-demo" aria-label={exercise.name + ' demonstration'}>
@@ -18,12 +19,12 @@ export function ExerciseDemo({ exercise }: { exercise: Pick<Exercise, 'name' | '
       <label>Model <select value={model} onChange={e => setModel(e.target.value as Sex)}>
         <option value="female">Female</option><option value="male">Male</option>
       </select></label>
-      <Viewer key={clip.id + model} clip={clip} sex={model} cue={exercise.cue}/>
+      <Viewer key={clip.id + model + attempt} clip={clip} sex={model} cue={exercise.cue} onRetry={() => setAttempt(current => current + 1)}/>
     </>}
   </section>
 }
 
-function Viewer({ clip, sex, cue }: { clip: Clip; sex: Sex; cue: string }) {
+function Viewer({ clip, sex, cue, onRetry }: { clip: Clip; sex: Sex; cue: string; onRetry: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const player = useRef<ExercisePlayer | null>(null)
   const slider = useRef<HTMLInputElement>(null)
@@ -33,8 +34,10 @@ function Viewer({ clip, sex, cue }: { clip: Clip; sex: Sex; cue: string }) {
   useEffect(() => {
     const element = canvas.current!
     let active = true
+    const timeout = window.setTimeout(fail, 12000)
     function release() {
       active = false
+      window.clearTimeout(timeout)
       element.removeEventListener('webglcontextlost', fail)
       player.current?.dispose()
       player.current = null
@@ -52,15 +55,21 @@ function Viewer({ clip, sex, cue }: { clip: Clip; sex: Sex; cue: string }) {
         onFrame(frame) { if (slider.current) slider.current.value = String(frame) },
       })
       player.current = instance
-      await instance.load(clip.id, sex, clip.muscles.map(m => m.share))
-      if (active) setStatus('ready')
+      const loaded = await instance.load(clip.id, sex, clip.muscles.map(m => m.share))
+      if (!active) return
+      if (!loaded) { fail(); return }
+      window.clearTimeout(timeout)
+      setStatus('ready')
     }).catch(fail)
     return release
   }, [clip, sex])
 
   const mistake = clip.mistakes.find(m => m.id === form)
   return <>
-    {status === 'failed' ? <div role="alert">3D unavailable. {cue}</div> :
+    {status === 'failed' ? <div className="exercise-demo-fallback">
+      <p role="alert">The 3D demo couldn’t load. Use the illustrations and steps in this guide. {cue}</p>
+      <button type="button" className="secondary-button" onClick={onRetry}>Retry 3D demo</button>
+    </div> :
       <canvas ref={canvas} aria-label={clip.name + ' in 3D'} role="img">{cue}</canvas>}
     {status === 'loading' && <span role="status">Loading movement…</span>}
     {status === 'ready' && <>

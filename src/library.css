@@ -54,4 +54,3 @@
 .catalog-grid .exercise-actions { margin-top:auto }
 .catalog-grid .exercise-actions summary { font-size:13px; padding:10px 0 }
 .catalog-dialog .pose-pair img { max-height: 32vh }
-.catalog-dialog:has(.exercise-demo [aria-expanded=true]):not(:has(.exercise-demo [role="alert"])) .pose-pair { display: none }

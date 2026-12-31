@@ -23,3 +23,7 @@
 .training-entry-list li { margin:7px 0; }
 .training-entry-list li > span { margin-left:6px; }
 .training-progress summary { cursor:pointer; }
+.training-progress { grid-template-columns:minmax(0,1fr); }
+.training-table-wrap { width:100%; min-width:0; overscroll-behavior-inline:contain; }
+.training-table-wrap:focus-visible { outline:2px solid var(--green); outline-offset:3px; }
+.training-table-hint { color:var(--muted); font-size:.875rem; }

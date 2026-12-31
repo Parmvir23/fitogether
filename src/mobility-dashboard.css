@@ -27,3 +27,17 @@
   .mobility-routine-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .mobility-routine-card { padding:10px; }
 }
+.mobility-preview-move {
+  display:grid; grid-template-columns:72px minmax(0,1fr); align-items:center; gap:12px;
+  text-align:left; min-height:56px; width:100%; border:0; background:transparent; padding:5px 0;
+}
+.mobility-preview-move .pose-pair img { height:53px; }
+.mobility-preview-move strong { display:block; text-decoration:underline; text-underline-offset:2px; }
+.mobility-filters label { min-height:44px; }
+@media (max-width:760px) {
+  .mobility-routine-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .mobility-routine-card span { line-height:1.4; }
+}
+@media (max-width:350px) {
+  .mobility-routine-grid { grid-template-columns:minmax(0,1fr); }
+}

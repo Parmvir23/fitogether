@@ -119,7 +119,7 @@ export function ReportsPage({ member, avatarId, logs, cloud, training, onTrainin
     </div>
     {cloud ? <section className="settings-section friend-controls">
       <div className="eyebrow">FRIENDS</div><h2>Connect with a friend</h2>
-      <p>Share an invite code or enter one from a friend. Accepted friends can see your streak, level, XP and session count.</p>
+      <p>Use a friend code to connect two existing Fitogether accounts. Friends can see your streak, level, XP and session count.</p>
       <button className="secondary-button" disabled={busy} onClick={() => void action('invite')}><UserPlus size={16}/> Create invite code</button>
       {code && <div className="friend-code"><code>{code}</code><button className="icon-button" onClick={() => void copy()} aria-label="Copy invite code"><Copy size={16}/></button></div>}
       <form className="friend-accept" onSubmit={e => { e.preventDefault(); void action('accept') }}>

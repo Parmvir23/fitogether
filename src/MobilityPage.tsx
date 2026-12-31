@@ -122,8 +122,10 @@ export function MobilityPage({ prefs, logs, history, scheduled, initialTiming = 
       <details className="mobility-customize"><summary>Preview movements</summary>
         <ol className="mobility-steps">
           {preview.steps.map(step => <li key={step.exercise.id}>
-            <button className="subtle-link" onClick={() => onOpen(step.exercise.id)}>{step.exercise.name}</button>
-            <small>{movementModes[step.mode]} · {stepLabel(step)}{step.support ? ` · ${supportNames[step.support]}` : ''}</small>
+            <button className="mobility-preview-move" onClick={() => onOpen(step.exercise.id)} aria-label={`View guide for ${step.exercise.name}`}>
+              <MovementIllustration id={step.exercise.id} name={step.exercise.name} compact/>
+              <span><strong>{step.exercise.name}</strong><small>{movementModes[step.mode]} · {stepLabel(step)}{step.support ? ` · ${supportNames[step.support]}` : ''}</small></span>
+            </button>
             <details><summary>Exercise preferences</summary><ExerciseActions exercise={step.exercise} prefs={prefs} logs={logs} onSave={onSavePreferences}/></details>
           </li>)}
         </ol>

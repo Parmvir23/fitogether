@@ -98,15 +98,19 @@ export function copyProgramDraft(program: TrainingProgram, id: string, version: 
   }))}
 }
 
+export function matchesTrainingDays(program: TrainingProgram, prefs: Pick<TrainingPreferences, 'trainingDays' | 'weeklyFrequency'>) {
+  return program.weeks.every(({ sessions }) => sessions.length === prefs.weeklyFrequency &&
+    new Set(sessions.map(session => session.day)).size === sessions.length &&
+    sessions.every(session => prefs.trainingDays.includes(session.day)))
+}
+
 export function validateTrainingProgram(program: TrainingProgram, prefs: TrainingPreferences, logs: WorkoutLog[] = []) {
   const errors: string[] = []
   if (program.settingsSnapshot.primaryGoal !== prefs.primaryGoal || program.settingsSnapshot.level !== prefs.level) errors.push('The saved program uses a different goal or experience level.')
   if ((program.settingsSnapshot.split ?? 'auto') !== (prefs.split ?? 'auto')) errors.push('The saved program uses a different workout split.')
   if (program.weeks.length !== programWeeks) errors.push('Program must contain four weeks.')
+  if (!matchesTrainingDays(program, prefs)) errors.push('The saved schedule differs from your preferred days.')
   for (const week of program.weeks) {
-    if (week.sessions.length !== prefs.weeklyFrequency) errors.push(`Week ${week.number} has an incorrect number of sessions.`)
-    if (new Set(week.sessions.map(session => session.day)).size !== week.sessions.length ||
-      week.sessions.some(session => !prefs.trainingDays.includes(session.day))) errors.push('The saved schedule differs from your preferred days.')
     for (const session of week.sessions) {
       if (prefs.split === 'custom' && prefs.customDays?.[session.day] !== session.sessionType) errors.push('The saved session types differ from your custom schedule.')
       if (session.exercises.length < (session.sessionType === 'push' || session.sessionType === 'pull' ? 2 : 3)) errors.push(`${session.title} has too few exercises.`)

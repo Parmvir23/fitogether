@@ -26,3 +26,8 @@
 .mobility-customize summary { cursor:pointer; }
 .mobility-customize .mobility-options { margin-top:10px; }
 .mobility-customize fieldset { display:flex; flex-wrap:wrap; gap:8px; min-width:0; }
+@media (max-width:600px) {
+  .workout-calendar { grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+  .workout-calendar button { min-height:72px; padding:5px 3px; }
+  .workout-calendar small { font-size:12px; white-space:normal; overflow-wrap:anywhere; }
+}
