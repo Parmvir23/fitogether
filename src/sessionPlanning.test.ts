@@ -57,6 +57,18 @@ describe('split and prescription rules', () => {
     expect(generate({ split:'ppl', equipment:[] }).errors[0]).toMatch(/Pull/)
   })
 
+  it('builds five starting bodyweight days while reporting missing pull coverage', () => {
+    const prefs = { ...defaultPreferences, equipment: [], minutes:30, level:'starting' as const,
+      weeklyFrequency:5, trainingDays:[1,3,5,2,4] }
+    const result = generateTrainingProgram(prefs, [], 'you', 'qa', new Date(2026,11,28,12))
+    expect(result.errors).toEqual([])
+    expect(result.program?.weeks[0]?.sessions.map(session => session.day)).toEqual([1,2,3,4,5])
+    const upper = result.program?.weeks[0]?.sessions.find(session => session.sessionType === 'upper')
+    expect(upper?.exercises.some(exercise => exercise.id === 'prone-w-raise')).toBe(true)
+    expect(result.warnings.join(' ')).toContain('no horizontal pulling')
+    expect(validateTrainingProgram(result.program!, prefs)).toEqual([])
+  })
+
   it('excludes imported movements with missing reviewed metadata', () => {
     const imported = catalogById.get('oei-banded-glute-bridge')!
     expect(imported.review).toBe('imported')

@@ -3,7 +3,14 @@ import { createClient } from '@supabase/supabase-js'
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 
-export const supabase = url && key ? createClient(url, key) : null
+function accountClient() {
+  if (!url || !key) return null
+  try {
+    return createClient(url, key, { auth: { detectSessionInUrl: false } })
+  } catch { return null }
+}
+
+export const supabase = accountClient()
 
 export async function readPages<T>(
   read: (from:number,to:number) => PromiseLike<{data:T[]|null;error:{message:string;code?:string}|null}>,

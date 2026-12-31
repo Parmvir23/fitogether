@@ -22,7 +22,16 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - run: npm run build
+      - run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Fitogether requires its public Supabase URL and publishable key."
+            exit 1
+          fi
+          case "$VITE_SUPABASE_PUBLISHABLE_KEY" in
+            sb_publishable_?*) ;;
+            *) echo "::error::Use a browser-safe sb_publishable key for Fitogether."; exit 1 ;;
+          esac
+          npm run build
         env:
           VITE_BASE_PATH: /fitogether/
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}

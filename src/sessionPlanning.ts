@@ -143,6 +143,9 @@ export function constructSession(type: SessionType, day: number, prefs: Training
     const alternative = slot === 'squat' ? 'lunge' : slot === 'press' ? 'overhead' : slot === 'row' ? 'pulldown' : slot
     return pool(alternative).length ? alternative : slot
   })
+  // A reviewed shoulder movement supports upper days without a pulling setup.
+  // It is still counted as shoulder work, and the program retains its pulling coverage warning.
+  if (type === 'upper' && !pool('row').length && !pool('pulldown').length) mainSlots.push('shoulder')
   const essential = [...new Map(mainSlots.flatMap(slot => (strength ? pool(slot).slice(0,1) : pool(slot).slice(0,3))).map(e => [e.id,e])).values()]
   const major = essential.filter(e => e.details?.pattern && !['anti-extension','anti-lateral','anti-rotation','spinal-stability','trunk-flexion'].includes(e.details.pattern))
   if (essential.length < (type === 'push' || type === 'pull' ? 2 : 3) || (strength && major.length === 0) ||

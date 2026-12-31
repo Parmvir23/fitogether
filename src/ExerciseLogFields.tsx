@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TimedSetControl } from './TimedSetControl'
 import { blankSet, describeSet, setError, targetAchievement, type MovementResult, type SetResult } from './workoutPerformance'
 
 const resistanceLabels = { bodyweight:'Bodyweight', weight:'Weight', band:'Resistance band', assisted:'Assisted' } as const
@@ -10,9 +11,11 @@ export function ExerciseLogFields({ movement, onChange, onRest }: {
 }) {
   const {sets,target} = movement
   const [selected, select] = useState<number | undefined>(sets.find(set => set.status === 'pending')?.slot ?? sets[0]?.slot)
+  const [side, setSide] = useState<'left' | 'right'>('left')
   const [editing, setEditing] = useState(false)
   const [error, setErrorMessage] = useState('')
   const set = sets.find(item => item.slot === selected)
+  const timedSeconds = set?.unit === 'seconds' && target.unit === 'seconds' ? target.min : undefined
   const visible = sets.filter(item => item.status !== 'removed')
   const update = (patch: Partial<SetResult>) => {
     if (!set) return
@@ -27,6 +30,7 @@ export function ExerciseLogFields({ movement, onChange, onRest }: {
     if (next === 'completed') onRest(result)
     else onChange(result)
     setEditing(false)
+    setSide('left')
     setErrorMessage('')
     if (next === 'completed') {
       select(visible.find(item => item.slot > set.slot && item.status === 'pending')?.slot ?? visible.find(item => item.slot !== set.slot && item.status === 'pending')?.slot ?? set.slot)
@@ -43,7 +47,7 @@ export function ExerciseLogFields({ movement, onChange, onRest }: {
     }}>Add set</button></div>
     <div className="set-pills" aria-label="Choose a set">
       {visible.map(item => <button type="button" key={item.slot} aria-pressed={item.slot === selected}
-        onClick={() => { select(item.slot); setEditing(false); setErrorMessage('') }}>
+        onClick={() => { select(item.slot); setSide('left'); setEditing(false); setErrorMessage('') }}>
         Set {item.slot}{item.status !== 'pending' && ` · ${item.status === 'completed' ? 'Done' : 'Skipped'}`}
       </button>)}
     </div>
@@ -68,6 +72,14 @@ export function ExerciseLogFields({ movement, onChange, onRest }: {
         </>}
         {set.resistance === 'band' && <label>Band / tension<input maxLength={40} value={set.band ?? ''} onChange={event => update({band:event.target.value})}/></label>}
       </div>
+      {!!timedSeconds && <>
+        {target.perSide && <label>Timer side<select value={side} onChange={event => setSide(event.target.value as 'left' | 'right')}>
+          <option value="left">Left</option><option value="right">Right</option>
+        </select></label>}
+        <TimedSetControl key={set.slot + side} seconds={timedSeconds}
+          label={target.perSide ? side === 'left' ? 'Left side' : 'Right side' : 'Set timer'}
+          onRecord={actual => update(side === 'left' ? { amount: actual } : { right: actual })}/>
+      </>}
       <details className="set-feedback"><summary>Set feedback (optional)</summary>
         <div className="set-inputs">
           <label>Effort (1–10)<input type="number" inputMode="numeric" min="1" max="10" value={set.effort ?? ''} onChange={event => update({effort:number(event.target.value)})}/></label>
@@ -95,7 +107,7 @@ export function ExerciseLogFields({ movement, onChange, onRest }: {
     {sets.some(item => item.status === 'removed') && <details><summary>Removed sets</summary>
       {sets.filter(item => item.status === 'removed').map(item => <button key={item.slot} className="subtle-link" onClick={() => {
         onChange({...movement,resolved:false,sets:sets.map(row => row.slot === item.slot ? {...row,status:'pending'} : row)})
-        select(item.slot); setEditing(false); setErrorMessage('')
+        select(item.slot); setSide('left'); setEditing(false); setErrorMessage('')
       }}>Restore set {item.slot}</button>)}
     </details>}
   </section>

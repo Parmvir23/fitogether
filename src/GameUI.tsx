@@ -7,21 +7,21 @@ import { gameProgress, type Achievement } from './game'
 type Progress = ReturnType<typeof gameProgress>
 
 
-export function QuestHero({ plan, stage, completed, reward, onStart, onProgress, avatarId, onChooseAvatar }: {
-  avatarId: AvatarId | null; onChooseAvatar: () => void; plan?: WorkoutPlan; stage: number; completed: boolean; reward: number; onStart: () => void; onProgress: () => void
+export function QuestHero({ scheduleNotice, plan, stage, completed, reward, onStart, onProgress, avatarId, onChooseAvatar }: {
+  scheduleNotice?: { title: string; message: string }; avatarId: AvatarId | null; onChooseAvatar: () => void; plan?: WorkoutPlan; stage: number; completed: boolean; reward: number; onStart: () => void; onProgress: () => void
 }) {
   const avatar = getAvatar(avatarId)
   return <section className="quest-hero avatar-hero" style={{ '--hero-accent': avatar?.color ?? '#a78bfa' } as React.CSSProperties}>
     <div className="quest-hero-art" aria-hidden="true">{avatar ? <img src={avatar.src} alt=""/> : <div className="guardian-placeholder"><Shield size={76}/></div>}</div>
     <div className="quest-hero-copy">
       <div className="quest-kicker"><span className="quest-pulse"/> DAILY QUEST</div>
-      <h2>{plan?.title ?? 'Recovery day'}</h2>
-      <p>{plan?.focus ?? 'Take a comfortable rest day.'}</p>
-      <div className="quest-meta">
+      <h2>{plan?.title ?? scheduleNotice?.title ?? 'Recovery day'}</h2>
+      <p>{plan?.focus ?? scheduleNotice?.message ?? 'Take a comfortable rest day.'}</p>
+      {!scheduleNotice && <div className="quest-meta">
         {plan && <span><Activity size={15}/> {plan.duration} min</span>}
         <span><Dumbbell size={15}/> {plan?.exercises.length ?? 0} movements</span>
         <span><Zap size={15}/> {completed ? 'Quest logged' : reward > 0 ? `+${reward} XP` : plan ? 'Daily XP earned' : 'Rest day'}</span>
-      </div>
+      </div>}
       {plan && <button className="quest-start" onClick={completed ? onProgress : onStart}>
         {completed ? <><Check size={17}/> Quest complete</> : <><Play size={16} fill="currentColor"/> Start quest</>}
       </button>}
