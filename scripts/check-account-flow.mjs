@@ -123,6 +123,13 @@ async function navigate(page, name) {
   if (await menu.isVisible()) await menu.click()
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name, exact: true }).click()
 }
+async function checkTextActions(page, name, fontSize = 15) {
+  const small = await page.locator('.page-content :is(button.primary-button, button.secondary-button, button.subtle-link, button.text-link):visible')
+    .evaluateAll((buttons, minimum) => buttons.filter(button =>
+      parseFloat(getComputedStyle(button).fontSize) < minimum || button.getBoundingClientRect().height < 44
+    ).map(button => ({label:button.textContent.trim(), font:getComputedStyle(button).fontSize, height:button.getBoundingClientRect().height})), fontSize)
+  assert.deepEqual(small, [], name)
+}
 async function signIn(page, fixture) {
   await page.getByLabel('Email', { exact: true }).fill(fixture.user.email)
   await page.getByLabel('Password', { exact: true }).fill(fixture.password)
@@ -169,7 +176,9 @@ try {
   await desktop.getByRole('button', { name: 'Send invitation' }).click()
   await desktop.getByRole('status').getByText('Invitation sent.').waitFor()
   assert.equal(invitations, 1)
+  await checkTextActions(desktop, 'Desktop Admin', 14)
   await desktop.setViewportSize({ width:393, height:852 })
+  await checkTextActions(desktop, 'Phone Admin')
   assert.equal(await desktop.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Admin')
   await desktop.setViewportSize({ width:1440, height:880 })
   await navigate(desktop, 'Settings')
@@ -212,6 +221,7 @@ try {
     return css.appearance === 'none' && parseFloat(css.fontSize) >= 17 &&
       node.getBoundingClientRect().height >= 48 && css.backgroundImage.includes('svg+xml')
   }))
+  await checkTextActions(phone, 'Settings')
   const checkbox = phone.getByRole('checkbox', {name:'Tuesday', exact:true})
   const checkedStyle = await checkbox.evaluate(node => {
     const css = getComputedStyle(node)
@@ -252,18 +262,19 @@ try {
   assert.equal(await unavailable.count(), 7)
   await navigate(phone, 'Reports')
   await phone.getByRole('heading', { name: 'Reports.' }).waitFor()
+  await checkTextActions(phone, 'Reports')
   assert.equal(await phone.getByText('Friend connections are available in the signed-in app.').count(), 0)
   for (const [section, heading] of [['Today','Training hub.'],['Workouts','Workouts.'],['Mobility','Mobility.'],
-    ['Library','Exercise Library.'],['Progress','Training progress.'],['Calendar','Your calendar.'],['Achievements','Achievements.']]) {
+    ['Library','Exercise Library.'],['Progress','Training progress.'],['Calendar','Your calendar.'],['Achievements','Badges.']]) {
     await navigate(phone, section)
     await phone.getByRole('heading', { name:heading, exact:true }).waitFor()
     assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, section)
+    await checkTextActions(phone, section)
     if (section === 'Mobility') {
       assert.equal(await phone.locator('.mobility-routine-grid').evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length), 2)
-      await phone.getByText('Preview movements', {exact:true}).click()
-      const preview = phone.locator('.mobility-steps')
-      await preview.getByRole('img').first().waitFor()
-      assert.equal(await preview.getByRole('img').count(), await preview.getByRole('button', {name:/View guide for/}).count())
+      const movements = phone.getByRole('list', {name:'Session movements'})
+      await movements.locator('img').first().waitFor()
+      assert.equal(await movements.locator('img').count(), await movements.getByRole('button', {name:/Open guide for/}).count())
     }
     if (section === 'Achievements') {
       const badges = phone.locator('.achievement-card')

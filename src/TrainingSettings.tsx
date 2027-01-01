@@ -3,14 +3,14 @@ import { genderOptions, profileGender, type ProfileGender } from './privateProfi
 import { Check, Circle, Dumbbell, Plus, X } from 'lucide-react'
 import { availableEquipment, splitOptions, sessionTypes, type SessionType, type TrainingSplit, equipmentOptions, exerciseLibrary, movementPatterns, validateTrainingProfile, type Equipment, type EquipmentItem, type TrainingGoal, type TrainingLocation, type LimitedArea, type TrainingPreferences, type TrainingLevel } from './training'
 
-import { scheduleSessions, sessionNames } from './sessionPlanning'
+import { scheduleSessions, sessionNames, trainingDayNames } from './sessionPlanning'
 
 const goalOptions: { id: TrainingGoal; label: string }[] = [
   { id:'strength',label:'Strength' }, { id:'muscle',label:'Muscle development' }, { id:'general',label:'General fitness' },
   { id:'mobility',label:'Mobility' }, { id:'balance',label:'Balance and coordination' }, { id:'cardio',label:'Cardiovascular fitness' },
   { id:'healthy-aging',label:'Healthy aging and independence' },
 ]
-const dayOptions = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+const dayOptions = trainingDayNames
 const areaOptions: { id: LimitedArea; label: string }[] = [
   { id:'knees',label:'Knees' }, { id:'hips',label:'Hips' }, { id:'back',label:'Back' },
   { id:'shoulders',label:'Shoulders' }, { id:'ankles',label:'Ankles' }, { id:'wrists',label:'Wrists' },
@@ -83,6 +83,7 @@ export function TrainingSettings({ name, value, age, gender, editable, onSave, o
     finally { setBusy(false) }
   }
   const available = availableEquipment(draft)
+  const scheduleError = scheduleSessions(draft).error
   const setFrequency = (frequency: number) => {
     const preferred = [...draft.trainingDays]
     for (const day of [1,3,5,2,4,6,0]) if (preferred.length < frequency && !preferred.includes(day)) preferred.push(day)
@@ -143,9 +144,9 @@ export function TrainingSettings({ name, value, age, gender, editable, onSave, o
         </select>
       </label>
       <label>Sessions per week
-        <select value={draft.weeklyFrequency} onChange={e => setFrequency(Number(e.target.value))}>{[1,2,3,4,5].map(n => <option key={n} value={n}>{n} days</option>)}</select>
+        <select value={draft.weeklyFrequency} onChange={e => setFrequency(Number(e.target.value))}>{[1,2,3,4,5].map(n => <option key={n} value={n}>{n} {n === 1 ? 'session' : 'sessions'}</option>)}</select>
       </label>
-      <div className="training-days"><strong>Preferred days</strong><small>Tap up to five days. The weekly count updates to match.</small>
+      <div className="training-days"><strong>Scheduled training days</strong><small>One session per checked day. Changing the weekly count adjusts this selection.</small>
         <div>{dayOptions.map((day, index) => <label className="training-check" key={day}><input type="checkbox" checked={draft.trainingDays.includes(index)} onChange={() => toggleTrainingDay(index)}/>{day}</label>)}</div>
       </div>
       <label>Workout split
@@ -153,28 +154,28 @@ export function TrainingSettings({ name, value, age, gender, editable, onSave, o
           {Object.entries(splitOptions).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
         </select>
       </label>
-      <small>Full body fits spaced days. Upper / lower can work on adjacent days. Push / pull / legs needs at least three days.</small>
+      <small>Leave a day between full-body sessions. Upper / lower alternates muscle groups for recovery.</small>
       {draft.split === 'custom' && draft.trainingDays.map(day => <label key={day}>{dayOptions[day]} session
         <select value={draft.customDays?.[day] ?? ''} onChange={e => change({ ...draft, customDays:{ ...draft.customDays, [day]:e.target.value as SessionType } })}>
           <option value="">Choose a session</option>
           {sessionTypes.map(type => <option key={type} value={type}>{sessionNames[type]}</option>)}
         </select>
       </label>)}
-      {scheduleSessions(draft).error && <p role="status">{scheduleSessions(draft).error}</p>}
+      {scheduleError && <p className="program-warning" role="status">{scheduleError}</p>}
       <label>Preferred session length
         <select value={timeReviewed ? draft.minutes : ''} onChange={e => { setTimeReviewed(true); change({ ...draft, minutes: Number(e.target.value) }) }}>
           {!timeReviewed && <option value="" disabled>Choose a length (30 min suggested)</option>}
           {Array.from({ length: 11 }, (_, i) => 10 + i * 5).map(minutes => <option key={minutes} value={minutes}>{minutes} minutes</option>)}
         </select>
       </label>
-      <div className="equipment-options"><strong>Equipment available</strong><small>Select what you have. Bodyweight, a wall and a sturdy chair are assumed. Your training preferences are private.</small>
+      <div className="equipment-options"><strong>Equipment available</strong><small>Bodyweight, a wall and a sturdy chair are included. Your training preferences stay private.</small>
         {setup && <label><input type="checkbox" checked={bodyweightOnly && !available.length && !draft.equipmentItems.length} disabled={!!available.length || !!draft.equipmentItems.length} onChange={e => {
           setBodyweightOnly(e.target.checked); setStatus('')
         }}/> Bodyweight only for now</label>}
         {equipmentOptions.map(item => <label key={item.id}><input type="checkbox" checked={draft.equipment.includes(item.id)} onChange={() => toggleEquipment(item.id)}/> {item.label}</label>)}
       </div>
       <details className="custom-equipment"><summary>Manage named equipment</summary>
-        <small>Add a name for equipment you want to identify in your training preferences.</small>
+        <small>Use a name you’ll recognize in training settings.</small>
         <label>Equipment name<input value={itemName} maxLength={80} placeholder="e.g. Bowflex 552" onChange={e => setItemName(e.target.value)}/></label>
         <label>Equipment type<select value={itemType} onChange={e => setItemType(e.target.value as Equipment | 'other')}>
           {equipmentOptions.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}

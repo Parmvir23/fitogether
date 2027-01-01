@@ -30,9 +30,10 @@ import { TrainingProgress, defaultReportPeriod, type ReportingData } from './Tra
 import { readPages } from './lib/supabase'
 import { ProgressBenchmarks } from './ProgressBenchmarks'
 import { MobilityPage, saveMobilityCloud } from './MobilityPage'
+import { useDailyVocabulary, VocabularyPage, VocabularyShortcut } from './Vocabulary'
 import { localDay, type MobilityLog, type MobilitySession, type MobilityType } from './mobility'
 
-type Page = 'Today' | 'Mobility' | 'Workouts' | 'Program' | 'Training review' | 'Reports' | 'Library' | 'Progress' | 'Achievements' | 'Calendar' | 'Settings' | 'Admin'
+type Page = 'Today' | 'Mobility' | 'Workouts' | 'Program' | 'Training review' | 'Reports' | 'Library' | 'Progress' | 'Achievements' | 'Calendar' | 'Settings' | 'Admin' | 'Vocabulary'
 const nav: { label: Page; icon: typeof House }[] = [
   { label: 'Today', icon: House }, { label: 'Workouts', icon: Dumbbell }, { label: 'Reports', icon: BarChart3 },
   { label: 'Mobility', icon: Sun }, { label: 'Library', icon: Library }, { label: 'Progress', icon: Activity }, { label: 'Achievements', icon: Trophy }, { label: 'Calendar', icon: CalendarDays }, { label: 'Settings', icon: CircleHelp },
@@ -46,14 +47,6 @@ const settingsSections = [
 ] as const
 type SettingsSection = typeof settingsSections[number]['id']
 const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const dailyQuotes = [
-  { text: 'ਮਨਿ ਜੀਤੈ ਜਗੁ ਜੀਤੁ ॥', meaning: 'Conquer your mind, and you conquer the world.', source: 'Japji Sahib · Ang 6' },
-  { text: 'ਮੰਦਾ ਕਿਸੈ ਨ ਆਖੀਐ; ਪੜਿ ਅਖਰੁ ਏਹੋ ਬੁਝੀਐ ॥', meaning: 'Call no one bad; understand this through wisdom.', source: 'Sri Guru Granth Sahib · Ang 473' },
-  { text: 'ਸਰਬੱਤ ਦਾ ਭਲਾ', meaning: 'May there be welfare for all.', source: 'Sikh daily prayer' },
-  { text: 'ਨਾਨਕ ਨਾਮ ਚੜ੍ਹਦੀ ਕਲਾ', meaning: 'Through the Naam, may spirits remain uplifted.', source: 'Ardas' },
-]
-const dailyQuote = dailyQuotes[Math.floor(Date.now() / 86400000) % dailyQuotes.length]!
-
 export interface CloudIdentity { familyId: string; memberKey: string; accountId: string; displayName: string }
 interface PrivateProfile { age: number | null; gender: ProfileGender | null; completed: boolean }
 function readLocalProfiles(): Partial<Record<MemberId, PrivateProfile>> {
@@ -67,8 +60,10 @@ function readLocalProfiles(): Partial<Record<MemberId, PrivateProfile>> {
 }
 
 function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
+  const dailyVocabulary = useDailyVocabulary()
   const [page, selectPage] = useState<Page>('Today')
   const [settingsSection, setSettingsSection] = useState<SettingsSection>('training')
+  const [returnToProgram, setReturnToProgram] = useState(false)
   const [trainingDirty, setTrainingDirty] = useState(false)
   const [setupDirty, setSetupDirty] = useState(false)
   const [nameDirty, setNameDirty] = useState(false)
@@ -83,6 +78,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   function setPage(next: Page) {
     if (page === 'Settings' && next !== page && settingsDirty && !window.confirm('Leave Settings and discard unsaved changes?')) return
     if (next === 'Settings' && next !== page) setSettingsSection('training')
+    if (page === 'Settings' && next !== page) setReturnToProgram(false)
     selectPage(next)
   }
   function dismissSetup() {
@@ -128,7 +124,7 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
   const [scheduleLoadError, setScheduleLoadError] = useState('')
   const [reportPeriod,setReportPeriod] = useState(defaultReportPeriod)
   const [mobilityReady,setMobilityReady] = useState(!cloudIdentity)
-  const [programDay, setProgramDay] = useState<number>()
+  const [programSelection, setProgramSelection] = useState<{week:number;day?:number}>({week:0})
   const [programs, setPrograms] = useState<TrainingProgram[]>(() => cloudIdentity ? [] : readLocalPrograms(memberId))
   const [profiles, setProfiles] = useState<Partial<Record<MemberId, PrivateProfile>>>(() => cloudIdentity ? {} : readLocalProfiles())
   const [profileReady, setProfileReady] = useState(!cloudIdentity)
@@ -449,8 +445,8 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
       <div className="family-label">YOUR PROFILE</div>
       <button className="member-item selected" onClick={() => { setPage('Settings'); setMobileMenu(false) }}><PlayerAvatar id={prefs.avatarId} color={member.color} initials={member.initials}/><span className="member-name">{member.name}</span><span className="online-dot"/></button>
       <div className="sidebar-divider"/>
-      <nav className="main-nav" aria-label="Main navigation">{navigation.map(({ label, icon: Icon }) => <button key={label} className={`nav-item ${page === label ? 'active' : ''}`} onClick={() => { setPage(label); setMobileMenu(false) }}><Icon size={18}/><span>{label}</span>{label === 'Today' && page === 'Today' && <span className="nav-marker"/>}</button>)}</nav>
-      <div className="sidebar-bottom"><div className="family-quote"><span className="quote-mark">“</span><p lang="pa">{dailyQuote.text}</p><p>{dailyQuote.meaning}</p><span>{dailyQuote.source}</span></div><button className="invite-button" onClick={() => { setPage('Reports'); setMobileMenu(false) }}><BarChart3 size={16}/> Friends & reports</button><div className="sidebar-foot"><ShieldCheck size={14}/> Your player profile</div></div>
+      <nav className="main-nav" aria-label="Main navigation">{navigation.map(({ label, icon: Icon }) => <button key={label} className={`nav-item ${page === label ? 'active' : ''}`} aria-current={page === label ? 'page' : undefined} onClick={() => { setPage(label); setMobileMenu(false) }}><Icon size={18}/><span>{label}</span>{label === 'Today' && page === 'Today' && <span className="nav-marker"/>}</button>)}</nav>
+      <div className="sidebar-bottom"><VocabularyShortcut daily={dailyVocabulary} current={page === 'Vocabulary'} onOpen={() => { setPage('Vocabulary'); setMobileMenu(false) }}/><button className="invite-button" onClick={() => { setPage('Reports'); setMobileMenu(false) }}><BarChart3 size={16}/> Friends & reports</button><div className="sidebar-foot"><ShieldCheck size={14}/> Your player profile</div></div>
     </aside>
     {mobileMenu && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileMenu(false)}/>}
     <main className="main-area">
@@ -473,9 +469,9 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
           <h2>In progress on this device</h2>
           {drafts.filter(draft => !complete(draft.execution.plan.id)).map(draft => <button key={draft.id} className="secondary-button" onClick={() => begin(draft.execution.plan.id)}>Resume {draft.execution.plan.title}</button>)}
         </section>}
-        {page === 'Workouts' && <WorkoutDashboard today={today} getPlan={getPlan} activeWeek={activeProgram && activeProgramValid ? Math.min(4, dateWeekNumber(today,activeProgram.startDate) + 1) : undefined} complete={complete} onStart={begin} onPreviewExercise={setDemoExercise} onProgram={day => { setProgramDay(day); setPage('Program') }} onSettings={() => setPage('Settings')} onMobility={() => { setReturnWorkout(null); setMobilityWorkout(undefined); setMobilityType('morning'); setPage('Mobility') }} scheduleNotice={scheduleNotice} updatedSchedulePreview={updatedSchedulePreview}/>}
+        {page === 'Workouts' && <WorkoutDashboard today={today} getPlan={getPlan} activeWeek={activeProgram && activeProgramValid ? Math.min(4, dateWeekNumber(today,activeProgram.startDate) + 1) : undefined} complete={complete} onStart={begin} onPreviewExercise={setDemoExercise} onProgram={day => { setProgramSelection({week:0,day}); setPage('Program') }} onSettings={() => setPage('Settings')} onMobility={() => { setReturnWorkout(null); setMobilityWorkout(undefined); setMobilityType('morning'); setPage('Mobility') }} scheduleNotice={scheduleNotice} updatedSchedulePreview={updatedSchedulePreview}/>}
         {page === 'Program' && (!programDataReady || !trainingPrefsReady) && <p role="status">{scheduleLoadError || 'Loading your training profile and programs…'}</p>}
-        {page === 'Program' && programDataReady && trainingPrefsReady && <ProgramBuilder key={memberId} memberId={memberId} profileScope={cloudIdentity?.familyId} initialDay={programDay} prefs={prefs} logs={memberLogs} draft={draftProgram} active={activeProgram} archived={programs.filter(program => program.status === 'archived')} onBack={() => setPage('Workouts')} onEditProfile={() => setPage('Settings')} onSaveDraft={saveProgramDraft} onActivate={activateProgram} onExerciseOpen={exercise => setDemoExercise(exercise)}/>}
+        {page === 'Program' && programDataReady && trainingPrefsReady && <ProgramBuilder key={memberId} memberId={memberId} profileScope={cloudIdentity?.familyId} selection={programSelection} onSelectionChange={setProgramSelection} prefs={prefs} logs={memberLogs} draft={draftProgram} active={activeProgram} archived={programs.filter(program => program.status === 'archived')} onBack={() => setPage('Workouts')} onEditProfile={() => { setPage('Settings'); setReturnToProgram(true) }} onSaveDraft={saveProgramDraft} onActivate={activateProgram} onExerciseOpen={exercise => setDemoExercise(exercise)}/>}
         {page === 'Reports' && <ReportsPage member={member} avatarId={prefs.avatarId} logs={memberLogs} cloud={!!cloudIdentity} training={trainingReport} onTraining={() => setPage('Progress')}/>}
         {page === 'Library' && <ExerciseLibraryPage prefs={prefs} logs={memberLogs} onSave={savePreferences} onOpen={setDemoExercise} cloud={!!cloudIdentity}/>}
         {page === 'Mobility' && <MobilityPage key={mobilityType} initialType={mobilityType} scheduled={mobilityWorkout ?? todaysPlan} initialTiming={mobilityWorkout ? (returnWorkout ? 'before' : 'after') : 'standalone'} prefs={prefs} logs={memberLogs} history={mobilityHistory} onComplete={completeMobility} onOpen={openMobilityGuide} onSavePreferences={savePreferences} onReturn={returnWorkout ? () => { const id = returnWorkout; setReturnWorkout(null); setPage('Workouts'); begin(id) } : undefined}/>}
@@ -485,7 +481,8 @@ function App({ cloudIdentity }: { cloudIdentity?: CloudIdentity }) {
         </TrainingProgress>}
         {page === 'Calendar' && <CalendarPage today={today} getDatePlan={date => planForDate(date)[date.getDay()]!} day={day} onStart={begin} complete={complete}/>}
         {page === 'Admin' && isAdmin && <AdminPage/>}
-        {page === 'Settings' && <SettingsPage section={settingsSection} onSectionChange={setSettingsSection} member={member} onSaveName={saveName} onNameDirty={setNameDirty} logs={memberLogs}
+        {page === 'Vocabulary' && <VocabularyPage daily={dailyVocabulary} profileKey={cloudIdentity?.accountId ?? `local:${memberId}`}/>}
+        {page === 'Settings' && <SettingsPage onBackToProgram={returnToProgram ? () => setPage('Program') : undefined} section={settingsSection} onSectionChange={setSettingsSection} member={member} onSaveName={saveName} onNameDirty={setNameDirty} logs={memberLogs}
           reminderEnabled={reminderEnabled} reminderTime={reminderTime}
           onReminderEnabled={async enabled => {
             if (enabled && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission()
@@ -548,8 +545,57 @@ function TodayPage({ scheduleNotice, preferences, onChooseAvatar, member, person
 function completeInWeek(logs: WorkoutLog[], id?: string) { return !!id && logs.some((log) => log.workoutId === id) }
 
 function CalendarPage({ getDatePlan, today, day, onStart, complete }: { getDatePlan: (date: Date) => WorkoutPlan; today:Date; day: number; onStart: (id: string) => void; complete: (id: string) => boolean }) {
-  const first = new Date(today.getTime()); first.setDate(1); const offset = first.getDay(); const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
-  return <><div className="welcome-row"><div><div className="eyebrow">MAKE SPACE TO MOVE</div><h1>Your calendar<span>.</span></h1><p className="lead">A flexible plan, not a test you have to pass.</p></div><div className="month-title">{new Date(today.getTime()).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div></div><div className="calendar-layout"><section className="month-card"><div className="month-grid">{weekday.map((d) => <span className="weekday-label" key={d}>{d}</span>)}{Array.from({ length: offset }, (_, i) => <span key={`blank-${i}`} />)}{Array.from({ length: daysInMonth }, (_, i) => { const date = i + 1; const selected = date === new Date(today.getTime()).getDate(); const plan = getDatePlan(new Date(today.getFullYear(),today.getMonth(),date,12)); return <div key={date} className={`month-day ${selected ? 'selected' : ''}`}><span>{date}</span>{plan.exercises.length > 0 && <i className={plan.kind} title={plan.title}/>}</div>})}</div><div className="calendar-legend"><span><i className="strength"/>Strength</span><span><i className="mobility"/>Movement</span><span><i className="rest-dot"/>Recovery</span></div></section><section className="agenda-card"><div className="eyebrow">THIS WEEK</div><h2>Coming up</h2>{Array.from({ length: 7 - (day + 6) % 7 }, (_, i) => (day + i) % 7).map((weekdayIndex) => { const date = new Date(today); date.setDate(date.getDate() + (weekdayIndex - day + 7) % 7); const plan = getDatePlan(date); const hasSession = plan.exercises.length > 0; return <div className="agenda-row" key={weekdayIndex}><span className="agenda-day">{weekday[weekdayIndex]}</span><span className={`agenda-mark ${hasSession ? plan.kind : 'rest-dot'}`}/><div className="agenda-info"><strong>{plan.title}</strong><small>{hasSession ? `${plan.estimatedMinutes ?? plan.duration} min · ${plan.focus}` : plan.focus}</small></div>{hasSession && complete(plan.id) ? <Check className="agenda-done" size={16}/> : hasSession && <button className="agenda-play" onClick={() => onStart(plan.id)} aria-label={`Start ${plan.title}`}><Play size={13}/></button>}</div>})}</section></div><div className="calendar-flex-note"><Footprints size={18}/><span>Missed a session? Pick up with the next planned workout. There’s no need to stack sessions or catch up.</span></div></>
+  const first = new Date(today.getFullYear(), today.getMonth(), 1, 12)
+  const offset = first.getDay()
+  const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
+  const month = today.toLocaleDateString('en-US', { month:'long', year:'numeric' })
+  const weekAhead = Array.from({ length: 7 - (day + 6) % 7 }, (_, index) =>
+    new Date(today.getFullYear(), today.getMonth(), today.getDate() + index, 12))
+
+  return <div className="calendar-page">
+    <div className="welcome-row"><div><h1>Your calendar<span>.</span></h1><p className="lead">See what’s planned for training and recovery.</p></div></div>
+    <div className="calendar-layout">
+      <section className="month-card" aria-labelledby="calendar-month">
+        <h2 id="calendar-month">{month}</h2>
+        <div className="month-grid">
+          {weekday.map(name => <span className="weekday-label" key={name}>{name}</span>)}
+          {Array.from({ length: offset }, (_, index) => <span key={`blank-${index}`} aria-hidden="true"/>)}
+          {Array.from({ length: daysInMonth }, (_, index) => {
+            const date = new Date(first.getFullYear(), first.getMonth(), index + 1, 12)
+            const current = date.getDate() === today.getDate()
+            const plan = getDatePlan(date)
+            const kind = plan.exercises.length ? (plan.kind === 'strength' ? 'strength' : 'movement')
+              : localDay(date) >= localDay(today) && plan.title === 'Rest & recovery' ? 'recovery' : null
+            return <div key={index} className={`month-day ${current ? 'selected' : ''}`}>
+              <time dateTime={localDay(date)} aria-current={current ? 'date' : undefined}>{date.getDate()}</time>
+              {kind && <span className={`calendar-key ${kind}`} aria-hidden="true">{kind === 'strength' ? 'S' : kind === 'movement' ? 'M' : '–'}</span>}
+              {kind && <span className="calendar-sr">{plan.title}</span>}
+            </div>
+          })}
+        </div>
+        <div className="calendar-legend">
+          <span><b className="calendar-key strength" aria-hidden="true">S</b>Strength</span>
+          <span><b className="calendar-key movement" aria-hidden="true">M</b>Movement</span>
+          <span><b className="calendar-key recovery" aria-hidden="true">–</b>Recovery</span>
+        </div>
+      </section>
+      <section className="agenda-card" aria-labelledby="calendar-agenda">
+        <div className="eyebrow">THIS WEEK</div><h2 id="calendar-agenda">Coming up</h2>
+        {weekAhead.map(date => {
+          const plan = getDatePlan(date)
+          const hasSession = plan.exercises.length > 0
+          return <div className="agenda-row" key={localDay(date)}>
+            <time className="agenda-day" dateTime={localDay(date)}>{weekday[date.getDay()]} <span>{date.getDate()}</span></time>
+            <div className="agenda-info"><strong>{plan.title}</strong><small>{hasSession ? `${plan.estimatedMinutes ?? plan.duration} min · ${plan.focus}` : plan.focus}</small></div>
+            {hasSession && (complete(plan.id)
+              ? <span className="agenda-complete"><Check size={15} aria-hidden="true"/> Done</span>
+              : <button className="agenda-play" onClick={() => onStart(plan.id)} aria-label={`Start ${plan.title}`}><Play size={15}/></button>)}
+          </div>
+        })}
+      </section>
+    </div>
+    <div className="calendar-flex-note"><Footprints size={18}/><span>Missed a session? Pick up with the next planned workout.</span></div>
+  </div>
 }
 
 function ProfileName({ member, onSave, onDirtyChange }: { member: FamilyMember; onSave: (name: string) => Promise<void>; onDirtyChange: (dirty: boolean) => void }) {
@@ -574,7 +620,8 @@ function ProfileName({ member, onSave, onDirtyChange }: { member: FamilyMember; 
     <p role="status">{status || (dirty ? 'Unsaved name change' : 'Name saved')}</p>
   </section>
 }
-function SettingsPage({ section, onSectionChange, training, appearance, member, onSaveName, onNameDirty, logs, reminderEnabled, reminderTime, onReminderEnabled, onReminderTime, onSignOut }: {
+function SettingsPage({ onBackToProgram, section, onSectionChange, training, appearance, member, onSaveName, onNameDirty, logs, reminderEnabled, reminderTime, onReminderEnabled, onReminderTime, onSignOut }: {
+  onBackToProgram?: () => void
   section: SettingsSection; onSectionChange: (section: SettingsSection) => void
   training: React.ReactNode; appearance: React.ReactNode; member: FamilyMember; onSaveName: (name: string) => Promise<void>; onNameDirty: (dirty: boolean) => void; logs: WorkoutLog[]
   reminderEnabled: boolean; reminderTime: string; onReminderEnabled: (enabled: boolean) => void; onReminderTime: (time: string) => void
@@ -596,6 +643,7 @@ function SettingsPage({ section, onSectionChange, training, appearance, member, 
     </section>,
   }
   return <div className="settings-hub">
+    {onBackToProgram && <button className="program-back" onClick={onBackToProgram}>Back to workout program</button>}
     <div className="welcome-row"><div><h1>Settings & profile<span>.</span></h1><p className="lead">Manage your training and account preferences.</p></div></div>
     <div className="settings-tiles" role="tablist" aria-label="Settings sections">
       {settingsSections.map(({id, label}, index) => <button key={id} type="button" role="tab" id={`settings-tab-${id}`}

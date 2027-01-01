@@ -30,6 +30,7 @@ const templates: Record<SessionType, { main: Slot[]; optional: Slot[]; focus: st
   balance: { main: ['balance'], optional: ['mobility'], focus: 'Single leg control and trunk stability' },
   conditioning: { main: ['intervals','mobility'], optional: [], focus: 'Low impact aerobic intervals' },
 }
+export const trainingDayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
 export const sessionNames: Record<SessionType, string> = {
   full: 'Full-body strength', upper: 'Upper body', lower: 'Lower body', push: 'Push', pull: 'Pull',
   legs: 'Legs', mobility: 'Mobility', balance: 'Balance', conditioning: 'Conditioning',
@@ -48,25 +49,39 @@ export function scheduleSessions(prefs: TrainingPreferences): { days: number[]; 
   const movementGoalForSlot = [prefs.primaryGoal,...prefs.secondaryGoals].find(goal =>
     goal === 'mobility' || goal === 'balance' || goal === 'healthy-aging' || goal === 'cardio')
   const secondary = movementGoalForSlot === 'mobility' ? 'mobility' : movementGoalForSlot === 'balance' || movementGoalForSlot === 'healthy-aging' ? 'balance' : 'conditioning'
-  const spaced = (types: SessionType[]) => days.every((day, index) => {
+  const conflict = (types: SessionType[]) => days.findIndex((day, index) => {
     const next = (index + 1) % count
-    return (days[next]! - day + 7) % 7 !== 1 || !sessionsOverlap(types[index], types[next])
+    return (days[next]! - day + 7) % 7 === 1 && sessionsOverlap(types[index], types[next])
   })
+  const spaced = (types: SessionType[]) => conflict(types) === -1
   const full: SessionType[] = Array.from({ length: count }, () => 'full')
   const upperLower: SessionType[] = Array.from({ length: count }, (_, i) => i % 2 ? 'lower' : 'upper')
   const movementGoal = ['balance','mobility','healthy-aging','cardio'].includes(prefs.primaryGoal)
   const hybrid: SessionType[] = count === 1 ? [movementGoal ? secondary : 'full'] : count === 2 ? (movementGoal ? ['full',secondary] : ['upper','lower'])
     : count === 3 ? ['full',secondary,'full'] : count === 4 ? ['upper','lower',secondary,'full'] : ['upper','lower',secondary,'upper','lower']
   const split = prefs.split ?? 'auto'
-  if (split === 'custom' && days.some(day => !prefs.customDays?.[day])) return { days, error:'Choose a session type for every selected day.' }
-  if ((split === 'upperLower' && count < 2) || (split === 'ppl' && count < 3)) return { days, error:'Upper / lower needs at least two days. Push / pull / legs needs at least three. Choose full body for one day.' }
+  const missingDay = days.find(day => !prefs.customDays?.[day])
+  if (split === 'custom' && missingDay !== undefined) return { days, error:`Choose a session type for ${trainingDayNames[missingDay]}.` }
+  if (split === 'upperLower' && count < 2) return { days, error:'Upper / lower needs at least two days. Pick another day or choose Full body.' }
+  if (split === 'ppl' && count < 3) return { days, error:'Push / pull / legs needs at least three days. Pick more days or choose Recommended.' }
   const requested: SessionType[] = split === 'custom' ? days.map(day => prefs.customDays![day]!)
     : split === 'full' ? full : split === 'upperLower' ? upperLower : split === 'ppl' ? ['push','pull','legs','push','pull'].slice(0,count) as SessionType[]
     : split === 'hybrid' ? hybrid : movementGoal ? hybrid
     : spaced(full) ? full : upperLower
   const arrangements = split === 'custom' ? [requested] : requested.map((_, i) => [...requested.slice(i), ...requested.slice(0,i)])
   const types = arrangements.find(spaced)
-  if (!types) return { days, error:'Those days put overlapping strength sessions back to back. Space your days out or select a split with different muscle groups on adjacent days.' }
+  if (!types) {
+    const first = conflict(requested)
+    const next = (first + 1) % count
+    const from = trainingDayNames[days[first]!]!
+    const to = trainingDayNames[days[next]!]!
+    const choice = split === 'full'
+      ? 'Choose Recommended or Upper / lower to keep your days, or pick nonconsecutive days for Full body.'
+      : split === 'custom'
+        ? 'Change one of those sessions to a different muscle group or mobility, or pick days with a break between them.'
+        : 'Choose Recommended to use a compatible split, or change the selected days.'
+    return { days, error:`${from} (${sessionNames[requested[first]!]}) and ${to} (${sessionNames[requested[next]!]}) train the same muscles back to back. ${choice}` }
+  }
   return { days, types }
 }
 
@@ -148,9 +163,15 @@ export function constructSession(type: SessionType, day: number, prefs: Training
   if (type === 'upper' && !pool('row').length && !pool('pulldown').length) mainSlots.push('shoulder')
   const essential = [...new Map(mainSlots.flatMap(slot => (strength ? pool(slot).slice(0,1) : pool(slot).slice(0,3))).map(e => [e.id,e])).values()]
   const major = essential.filter(e => e.details?.pattern && !['anti-extension','anti-lateral','anti-rotation','spinal-stability','trunk-flexion'].includes(e.details.pattern))
-  if (essential.length < (type === 'push' || type === 'pull' ? 2 : 3) || (strength && major.length === 0) ||
-    (type === 'pull' && !pool('row').length && !pool('pulldown').length)) {
-    return { error:`${sessionNames[type]} has fewer than three compatible reviewed exercises or lacks a main movement. Check your equipment and exclusions, or select a different split.` }
+  const minimum = type === 'push' || type === 'pull' ? 2 : 3
+  if (type === 'pull' && !pool('row').length && !pool('pulldown').length) {
+    return { error:'A Pull session needs a row or pulldown. Add compatible equipment, check your exercise exclusions, or choose a different split.' }
+  }
+  if (essential.length < minimum) {
+    return { error:`${sessionNames[type]} needs at least ${minimum} compatible exercises. Check your equipment and exclusions, or choose a different split.` }
+  }
+  if (strength && major.length === 0) {
+    return { error:`${sessionNames[type]} needs a main strength movement. Check your equipment and exclusions, or choose a different split.` }
   }
   let exercises = essential.map(e => prescribe(e,prefs,1))
   if (planMinutes(exercises) > prefs.minutes) return { error:`${sessionNames[type]} needs at least ${planMinutes(exercises)} minutes for the main exercises, warm-up and cooldown.` }

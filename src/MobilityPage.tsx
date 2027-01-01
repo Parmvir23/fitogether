@@ -10,6 +10,7 @@ import {
 import { availableEquipment, equipmentOptions, type Equipment, type TrainingPreferences } from './training'
 import { MovementIllustration } from './MovementIllustration'
 import { exerciseFrames } from './exerciseMedia'
+import { SessionMovement } from './SessionMovement'
 import { ExerciseActions } from './ExerciseActions'
 import { supabase } from './lib/supabase'
 import './mobility-dashboard.css'
@@ -18,6 +19,18 @@ const routineIcons = { morning:Sun, evening:Moon, full:Activity, hips:MoveUpRigh
 const feedbackOptions: MobilityFeedback[] = ['easy','comfortable','challenging']
 const supports: Support[] = ['wall','chair','rail']
 const supportNames: Record<Support,string> = { wall:'Wall', chair:'Sturdy chair', rail:'Stable rail' }
+
+const sessionTimings = [
+  ['standalone', 'Standalone'],
+  ['before', 'Before training'],
+  ['after', 'After training'],
+] as const
+const sessionFilters = [
+  ['type', 'Movement type'],
+  ['regions', 'Body areas'],
+  ['equipment', 'Equipment & support'],
+] as const
+type SessionFilter = typeof sessionFilters[number][0]
 
 type Props = {
   initialType?: MobilityType; prefs: TrainingPreferences; logs: WorkoutLog[]; history: MobilityLog[]
@@ -28,6 +41,7 @@ export function MobilityPage({ prefs, logs, history, scheduled, initialTiming = 
   const [type, setType] = useState(initialType)
   const [minutes, setMinutes] = useState<number>(mobilityRoutines[initialType].minutes)
   const [regions, setRegions] = useState<Region[]>()
+  const [filter, setFilter] = useState<SessionFilter | null>(null)
   const [mode, setMode] = useState<MovementMode | ''>('')
   const [timing, setTiming] = useState<MobilityOptions['timing']>(initialTiming)
   const [removedEquipment, setRemovedEquipment] = useState<Equipment[]>([])
@@ -42,7 +56,8 @@ export function MobilityPage({ prefs, logs, history, scheduled, initialTiming = 
     minutes, regions, mode:mode || undefined, timing, scheduled, history, support,
     equipment:equipment.filter(item => !removedEquipment.includes(item)),
   }
-  const preview = generateMobility(type,options,prefs,logs)
+  const draftSession = generateMobility(type,options,prefs,logs)
+  const durations = [...new Set([3,5,8,10,12,15,20,25,routine.minutes])].sort((a,b) => a-b)
 
   useEffect(() => {
     if (!session && resumeFocus.current) {
@@ -51,12 +66,12 @@ export function MobilityPage({ prefs, logs, history, scheduled, initialTiming = 
     }
   },[session])
 
-  const returnToPreview = () => { resumeFocus.current = true; setSession(null) }
+  const returnToSetup = () => { resumeFocus.current = true; setSession(null) }
   if (session) return <GuidedMobility session={session} options={options} prefs={prefs} logs={logs} onOpen={onOpen}
-    onExit={returnToPreview} onSave={async completed => {
+    onExit={returnToSetup} onSave={async completed => {
       await onComplete(completed)
       setMessage('Mobility session saved.')
-      returnToPreview()
+      returnToSetup()
     }}/>
 
   const latest = [...history].sort((a,b) => b.completedAt.localeCompare(a.completedAt)).slice(0,12)
@@ -72,7 +87,7 @@ export function MobilityPage({ prefs, logs, history, scheduled, initialTiming = 
         return <button type="button" key={id} className="mobility-routine-card" aria-pressed={type === id}
           aria-label={mobilityRoutines[id].name} aria-describedby={`mobility-description-${id}`}
           onClick={() => {
-            setType(id); setMinutes(mobilityRoutines[id].minutes); setRegions(undefined); setMode(''); setMessage('')
+            setType(id); setMinutes(mobilityRoutines[id].minutes); setRegions(undefined); setMode(''); setFilter(null); setMessage('')
             requestAnimationFrame(() => summary.current?.focus())
           }}>
           <Icon size={19} aria-hidden="true"/>
@@ -85,51 +100,77 @@ export function MobilityPage({ prefs, logs, history, scheduled, initialTiming = 
     <section className="settings-section mobility-detail" aria-labelledby="mobility-selection">
       <div className="mobility-detail-header">
         <div><h2 id="mobility-selection" ref={summary} tabIndex={-1}>{routine.name}</h2>
-          <p className="mobility-estimate"><Clock3 size={15}/>{preview.minutes} min · {preview.steps.length} movements</p></div>
-        <button className="primary-button" disabled={!preview.steps.length} onClick={() => { setMessage(''); setSession(preview) }}>Start session</button>
+          <p className="mobility-estimate" role="status"><Clock3 size={15} aria-hidden="true"/>{draftSession.minutes} min · {draftSession.steps.length} movements</p></div>
+        <button className="primary-button" disabled={!draftSession.steps.length} onClick={() => { setMessage(''); setSession(draftSession) }}>Start session</button>
       </div>
-      {type === 'evening' && <p>{preview.preparationSeconds ? 'This session starts with easy movement.' : 'If you’re cold, move easily before you start.'} Keep each stretch gentle.</p>}
+      {type === 'evening' && <p>{draftSession.preparationSeconds ? 'This session starts with easy movement.' : 'If you’re cold, move easily before you start.'} Keep each stretch gentle.</p>}
       {scheduled?.kind === 'strength' && scheduled.exercises.length > 0 && <p>Today’s workout is {scheduled.title}. Choose “Before training” for dynamic preparation.</p>}
       {message && <p role="status">{message}</p>}
-      {!preview.steps.length && <p role="status">No reviewed movements match these settings. Try clearing a filter or choosing another routine.</p>}
-      {!!preview.uncovered.length && <p className="mobility-gap">No compatible movement for {preview.uncovered.map(region => regionLabels[region]).join(', ')} in this selection.</p>}
-      <details className="mobility-customize"><summary>Customize session</summary>
-        <div className="mobility-config">
-          <label>Time available<select value={minutes} onChange={e => setMinutes(Number(e.target.value))}>
-            {[...new Set([3,5,8,10,12,15,20,25,mobilityRoutines[type].minutes])].sort((a,b) => a-b).map(value => <option key={value} value={value}>{value} minutes</option>)}
-          </select></label>
-          <label>When<select value={timing} onChange={e => setTiming(e.target.value as MobilityOptions['timing'])}>
-            <option value="standalone">Standalone</option><option value="before">Before training</option><option value="after">After training</option>
-          </select></label>
-          <label>Movement type<select value={mode} onChange={e => setMode(e.target.value as MovementMode | '')}>
-            <option value="">All for this routine</option>
-            {mobilityRoutines[type].modes.map(key => <option value={key} key={key}>{movementModes[key]}</option>)}
-          </select></label>
-        </div>
-        <fieldset><legend>Target regions</legend><div className="mobility-filters">
-          {regionOptions.map(region => <label key={region}>
-            <input type="checkbox" checked={selectedRegions.includes(region)} onChange={e => {
-              setRegions(e.target.checked ? [...selectedRegions,region] : selectedRegions.filter(value => value !== region))
-            }}/>{regionLabels[region]}
-          </label>)}
-        </div><button className="subtle-link" onClick={() => setRegions(undefined)}>Use routine defaults</button></fieldset>
-        <fieldset><legend>Equipment and support for this session</legend><div className="mobility-filters">
-          {supports.map(item => <label key={item}><input type="checkbox" checked={support.includes(item)} onChange={e => setSupport(e.target.checked ? [...support,item] : support.filter(value => value !== item))}/>{supportNames[item]}</label>)}
-          {equipment.map(item => <label key={item}><input type="checkbox" checked={!removedEquipment.includes(item)}
-            onChange={e => setRemovedEquipment(e.target.checked ? removedEquipment.filter(value => value !== item) : [...removedEquipment,item])}/>{equipmentOptions.find(option => option.id === item)?.label}</label>)}
-        </div></fieldset>
-      </details>
-      <details className="mobility-customize"><summary>Preview movements</summary>
-        <ol className="mobility-steps">
-          {preview.steps.map(step => <li key={step.exercise.id}>
-            <button className="mobility-preview-move" onClick={() => onOpen(step.exercise.id)} aria-label={`View guide for ${step.exercise.name}`}>
-              <MovementIllustration id={step.exercise.id} name={step.exercise.name} compact/>
-              <span><strong>{step.exercise.name}</strong><small>{movementModes[step.mode]} · {stepLabel(step)}{step.support ? ` · ${supportNames[step.support]}` : ''}</small></span>
+      <div className="mobility-config">
+        <fieldset>
+          <legend>Time available</legend>
+          <div className="mobility-options">
+            {durations.map(value => <button key={value} type="button" className="mobility-option"
+              aria-pressed={minutes === value} onClick={() => setMinutes(value)}>{value} min</button>)}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>When</legend>
+          <div className="mobility-options">
+            {sessionTimings.map(([value, label]) => <button key={value} type="button" className="mobility-option"
+              aria-pressed={timing === value} onClick={() => setTiming(value)}>{label}</button>)}
+          </div>
+        </fieldset>
+        <div className="mobility-options" role="group" aria-label="Optional session filters">
+          {sessionFilters.map(([value, label]) => {
+            const customized = value === 'type' ? !!mode : value === 'regions' ? regions !== undefined : removedEquipment.length > 0 || support.length !== supports.length
+            return <button key={value} type="button" className="mobility-option"
+              aria-expanded={filter === value} aria-controls={`mobility-filter-${value}`}
+              onClick={() => setFilter(filter === value ? null : value)}>
+              {label}{customized && <span className="mobility-filter-status"><Check size={14} aria-hidden="true"/> Custom</span>}
             </button>
-            <details><summary>Exercise preferences</summary><ExerciseActions exercise={step.exercise} prefs={prefs} logs={logs} onSave={onSavePreferences}/></details>
+          })}
+        </div>
+        <div className="mobility-filter-panel" id="mobility-filter-type" hidden={filter !== 'type'}>
+          <fieldset>
+            <legend>Movement type</legend>
+            <div className="mobility-options">
+              <button type="button" className="mobility-option" aria-pressed={!mode} onClick={() => setMode('')}>All for this routine</button>
+              {routine.modes.map(key => <button key={key} type="button" className="mobility-option"
+                aria-pressed={mode === key} onClick={() => setMode(key)}>{movementModes[key]}</button>)}
+            </div>
+          </fieldset>
+        </div>
+        <div className="mobility-filter-panel" id="mobility-filter-regions" hidden={filter !== 'regions'}>
+          <fieldset><legend>Body areas</legend><div className="mobility-filters">
+            {regionOptions.map(region => <label key={region}>
+              <input type="checkbox" checked={selectedRegions.includes(region)} onChange={e => {
+                setRegions(e.target.checked ? [...selectedRegions,region] : selectedRegions.filter(value => value !== region))
+              }}/>{regionLabels[region]}
+            </label>)}
+          </div><button className="subtle-link" type="button" onClick={() => setRegions(undefined)}>Use routine defaults</button></fieldset>
+        </div>
+        <div className="mobility-filter-panel" id="mobility-filter-equipment" hidden={filter !== 'equipment'}>
+          <fieldset><legend>Equipment and support for this session</legend><div className="mobility-filters">
+            {supports.map(item => <label key={item}><input type="checkbox" checked={support.includes(item)} onChange={e => setSupport(e.target.checked ? [...support,item] : support.filter(value => value !== item))}/>{supportNames[item]}</label>)}
+            {equipment.map(item => <label key={item}><input type="checkbox" checked={!removedEquipment.includes(item)}
+              onChange={e => setRemovedEquipment(e.target.checked ? removedEquipment.filter(value => value !== item) : [...removedEquipment,item])}/>{equipmentOptions.find(option => option.id === item)?.label}</label>)}
+          </div></fieldset>
+        </div>
+      </div>
+      <section className="mobility-movements" aria-labelledby="mobility-movements">
+        <h3 id="mobility-movements">Session movements</h3>
+        {!draftSession.steps.length && <p role="status">No reviewed movements match these settings. Try clearing a filter or choosing another routine.</p>}
+        {!!draftSession.uncovered.length && <p className="mobility-gap">No compatible movement for {draftSession.uncovered.map(region => regionLabels[region]).join(', ')} in this selection.</p>}
+        {!!draftSession.steps.length && <ol className="session-movement-list mobility-steps" aria-label="Session movements">
+          {draftSession.steps.map(step => <li key={step.exercise.id}>
+            <SessionMovement id={step.exercise.id} name={step.exercise.name}
+              prescription={`${movementModes[step.mode]} · ${stepLabel(step)}${step.support ? ` · ${supportNames[step.support]}` : ''}`}
+              onOpen={() => onOpen(step.exercise.id)}/>
+            <ExerciseActions exercise={step.exercise} prefs={prefs} logs={logs} onSave={onSavePreferences}/>
           </li>)}
-        </ol>
-      </details>
+        </ol>}
+      </section>
     </section>
     <section className="settings-section mobility-history" aria-labelledby="mobility-history">
       <h2 id="mobility-history">Session history</h2>

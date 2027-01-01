@@ -1,5 +1,5 @@
 .catalog-tabs,.catalog-tabs button,.catalog-search,.catalog-count,.catalog-pages,.catalog-badge { display:flex; align-items:center; gap:8px }
-.catalog-tabs { border-bottom:1px solid var(--line); margin-bottom:18px }
+.catalog-tabs { flex-wrap:wrap; border-bottom:1px solid var(--line); margin-bottom:18px }
 .catalog-tabs button { background:none; border:0; border-bottom:3px solid transparent; font-weight:600; font-size:14px; min-height:46px; padding:0 12px }
 .catalog-tabs [aria-selected=true] { border-color:var(--green);color:var(--green) }
 .catalog-tools,.catalog-grid article { background:var(--paper); border:1px solid var(--line); border-radius:12px; min-width:0 }
@@ -25,7 +25,7 @@
 .catalog-copy strong { font:21px/1.15 var(--serif) }
 .catalog-copy small { color:var(--green); font-weight:600; font-size:12px }
 .catalog-grid .exercise-actions { padding:0 14px 12px; margin:0 }
-.catalog-pages { margin:24px auto; justify-content:center; gap:18px }
+.catalog-pages { flex-wrap:wrap; margin:24px auto; justify-content:center; gap:18px }
 .catalog-pages button { min-height:44px; font-size:14px }
 .catalog-pages button:disabled { opacity:.5 }
 .catalog-facts { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; font-size:13px; text-transform:capitalize }

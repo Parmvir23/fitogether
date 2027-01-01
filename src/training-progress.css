@@ -2,15 +2,15 @@
 .training-progress .settings-section,.training-progress .welcome-row { margin:0; min-width:0; }
 .training-range,.training-section-head { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:end; }
 .training-section-head { justify-content:space-between; }
-.training-range label { display:grid; gap:4px; font-size:.85rem; min-width:0; max-width:100%; }
+.training-range label { display:grid; gap:4px; font-size:var(--type-label); min-width:0; max-width:100%; }
 .training-range input,.training-range select {
-  font:inherit; font-size:16px; color:var(--ink); background:var(--paper);
-  border:1px solid var(--line); border-radius:7px; min-height:40px; padding:5px 8px; max-width:100%;
+  font:inherit; font-size:var(--type-body); color:var(--text); background:var(--surface);
+  border:1px solid var(--control-stroke); border-radius:var(--radius-control); min-height:var(--target-min); padding:var(--space-1) var(--space-2); max-width:100%;
 }
 .training-summary p,.training-progress section>p { margin:6px 0 9px; }
 .training-stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr)); gap:9px; }
 .training-stat-grid > div { padding:8px; border:1px solid var(--line); border-radius:8px; }
-.training-stat-grid dt { font-size:.82rem; }
+.training-stat-grid dt { font-size:var(--type-label); line-height:var(--leading-compact); }
 .training-stat-grid dd { margin:4px 0 0; font-size:1.35rem; font-weight:700; }
 .training-trend { margin:12px 0; }
 .training-trend svg { display:block; width:100%; max-width:640px; height:auto; margin-top:6px; }
@@ -18,12 +18,36 @@
 .training-progress table { border-collapse:collapse; width:100%; }
 .training-progress th,.training-progress td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
 .training-table-wrap { max-width:100%; overflow:auto; }
-.training-table-wrap table { min-width:660px; }
+
 .training-entry-list { padding-left:20px; }
 .training-entry-list li { margin:7px 0; }
 .training-entry-list li > span { margin-left:6px; }
 .training-progress summary { cursor:pointer; }
 .training-progress { grid-template-columns:minmax(0,1fr); }
 .training-table-wrap { width:100%; min-width:0; overscroll-behavior-inline:contain; }
-.training-table-wrap:focus-visible { outline:2px solid var(--green); outline-offset:3px; }
-.training-table-hint { color:var(--muted); font-size:.875rem; }
+
+.training-table-wrap table { font-size: var(--type-label); line-height: var(--leading-compact); font-variant-numeric: tabular-nums; }
+.training-table-wrap th { font-weight: var(--weight-label); }
+.training-table-hint { color:var(--control-readable-muted); }
+
+.training-explainer { margin-block: var(--space-2) var(--space-3); }
+.app-shell .training-explainer summary {
+  color: var(--accent);
+  font-size: var(--type-label);
+  font-weight: var(--weight-label);
+}
+.training-explainer :is(p, ul) { color: var(--muted-text); margin-block: 0 var(--space-3); }
+.training-explainer li + li { margin-block-start: var(--space-2); }
+
+/* Keep the column groups readable at narrow widths by scrolling this region. */
+.training-progress .training-weekly-table { min-inline-size: 42rem; }
+.training-weekly-table thead { background: var(--surface-raised); color: var(--text); }
+.training-progress .training-weekly-table :is(th, td) { padding: var(--space-2) var(--space-3); }
+.training-weekly-table :is(td, th[scope=col]):not([rowspan]) { text-align: end; }
+.training-weekly-table thead th[scope=colgroup] { text-align: center; }
+.training-weekly-table tbody th { white-space: nowrap; }
+.training-weekly-table thead tr:first-child th + th,
+.training-weekly-table thead tr:last-child th:is(:first-child, :nth-child(3), :nth-child(6)),
+.training-weekly-table tbody td:is(:nth-child(2), :nth-child(4), :nth-child(7)) {
+  border-inline-start: 1px solid var(--border);
+}

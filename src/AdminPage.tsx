@@ -52,7 +52,7 @@ export function AdminPage() {
     () => client.functions.invoke('invite-family-member', { body: { email: address } }), 'Invitation sent.', onSuccess,
   )
 
-  return <>
+  return <div className="admin-hub">
     <div className="welcome-row"><h1>Admin<span>.</span></h1><button className="secondary-button" disabled={busy} onClick={() => void load()}>Refresh</button></div>
     <section className="settings-section training-settings admin-page">
       <h2>Invite a family member</h2>
@@ -66,32 +66,45 @@ export function AdminPage() {
     {loadError && <p role="alert">Account details could not load. Refresh to try again.</p>}
     {roster && <>
       <section className="settings-section training-settings admin-account-list">
+        <h2>Accounts</h2>
+        {!roster.accounts.length && <p>No accounts to display.</p>}
+        <ul className="admin-roster">
+          {roster.accounts.map(account => <li key={account.id} className="admin-roster-row">
+            <div className="admin-person"><strong>{account.name}</strong><small>{account.email ?? 'No email listed'}</small></div>
+            <div className="admin-account-tags">
+              <span className="admin-pill">{account.administrator ? 'Admin' : 'Member'}</span>
+              <span className={`admin-pill ${account.suspended ? 'status-suspended' : 'status-active'}`}>{account.suspended ? 'Suspended' : 'Active'}</span>
+            </div>
+            {!account.administrator && <div className="admin-actions" role="group" aria-label={`Access for ${account.name}`}>
+              <button className={`secondary-button ${account.suspended ? '' : 'admin-suspend'}`} disabled={busy} onClick={() => void run(
+                () => client.functions.invoke('invite-family-member', { body: { action: account.suspended ? 'restore' : 'suspend', accountId: account.id } }),
+                account.suspended ? 'Access restored.' : 'Account suspended.',
+              )}>{account.suspended ? 'Restore access' : 'Suspend access'}</button>
+            </div>}
+          </li>)}
+        </ul>
+      </section>
+      <section className="settings-section training-settings admin-account-list">
         <h2>Pending invitations</h2>
         {!roster.invitations.length && <p>No pending invitations.</p>}
+        <ul className="admin-roster">
         {roster.invitations.map(item => {
           const expired = Date.parse(item.expiresAt) <= Date.now()
-          return <div key={item.id} className="equipment-item">
-            <div><strong>{item.email}</strong><small>{expired ? 'Expired' : `Expires ${new Date(item.expiresAt).toLocaleString()}`}</small></div>
-            <div className="set-toolbar">
+          return <li key={item.id} className="admin-roster-row">
+            <div className="admin-person"><strong>{item.email}</strong>
+              <small>{expired ? 'Invitation expired' : `Expires ${new Date(item.expiresAt).toLocaleString()}`}</small>
+            </div>
+            <div className="admin-actions" role="group" aria-label="Invitation actions">
               {expired && <button className="secondary-button" disabled={busy} onClick={() => void invite(item.email)}>Resend</button>}
               <button className="secondary-button" disabled={busy} onClick={() => void run(async () => {
                 const { data, error } = await client.rpc('revoke_fitogether_invitation', { delivery_id: item.id })
                 return { error: error ?? (data !== true ? 'Already handled' : null) }
               }, 'Invitation revoked.')}>Revoke</button>
             </div>
-          </div>
+          </li>
         })}
-      </section>
-      <section className="settings-section training-settings admin-account-list">
-        <h2>Accounts</h2>
-        {roster.accounts.map(account => <div key={account.id} className="equipment-item">
-          <div><strong>{account.name}</strong><small>{account.email} · {account.administrator ? 'Admin' : account.suspended ? 'Suspended' : 'Active'}</small></div>
-          {!account.administrator && <button className="secondary-button" disabled={busy} onClick={() => void run(
-            () => client.functions.invoke('invite-family-member', { body: { action: account.suspended ? 'restore' : 'suspend', accountId: account.id } }),
-            account.suspended ? 'Access restored.' : 'Account suspended.',
-          )}>{account.suspended ? 'Restore access' : 'Suspend access'}</button>}
-        </div>)}
+        </ul>
       </section>
     </>}
-  </>
+  </div>
 }

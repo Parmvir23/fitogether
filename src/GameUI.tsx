@@ -50,9 +50,12 @@ export function PlayerPanel({ progress, weeklyCount, weeklyGoal, onAchievements,
 
 function Badge({ achievement }: { achievement: Achievement }) {
   const unlocked = achievement.current >= achievement.goal
-  return <article className={`achievement-card ${unlocked ? 'unlocked' : 'locked'}`}>
+  return <article className={`achievement-card badge-rarity-${achievement.rarity} ${unlocked ? 'unlocked' : 'locked'}`}>
     <BadgeArt id={achievement.id} unlocked={unlocked}/>
-    <div className="achievement-copy"><span className="achievement-state">{unlocked ? <><Check size={13}/> Unlocked</> : <><LockKeyhole size={13}/> In progress</>}</span>
+    <div className="achievement-copy"><div className="achievement-tags">
+      <span className="achievement-state">{unlocked ? <><Check size={14}/> Unlocked</> : <><LockKeyhole size={14}/> Locked</>}</span>
+      <span className="achievement-rarity">{achievement.rarity}</span>
+    </div>
       <h3>{achievement.name}</h3><p>{achievement.description}</p>
       <div className="achievement-progress">
         <progress value={Math.min(achievement.current, achievement.goal)} max={achievement.goal}
@@ -73,7 +76,7 @@ export function AchievementPreview({ progress, onOpen }: { progress: Progress; o
 export function AchievementsPage({ progress }: { progress: Progress }) {
   const unlocked = progress.achievements.filter(a => a.current >= a.goal).length
   return <>
-    <div className="welcome-row"><div><div className="eyebrow">TROPHY ROOM</div><h1>Achievements<span>.</span></h1><p className="lead">Milestones earned through consistent training and recovery.</p></div></div>
+    <div className="welcome-row"><div><div className="eyebrow">TROPHY ROOM</div><h1>Badges<span>.</span></h1></div></div>
     <div className="achievement-summary"><Trophy size={22}/><div><strong>{unlocked} of {progress.achievements.length} badges unlocked</strong><span>Each badge tracks your own history.</span></div></div>
     <div className="achievement-grid all-achievements">{progress.achievements.map(a => <Badge key={a.id} achievement={a}/>)}</div>
     <p className="game-note"><CalendarDays size={16}/> XP is capped at one quest reward per day. Recovery counts toward your rhythm; rest whenever you need it.</p>

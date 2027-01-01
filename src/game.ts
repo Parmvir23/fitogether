@@ -31,12 +31,33 @@ export function availableQuestXp(id: string, logs: WorkoutLog[], now = new Date(
   }, 0)
   return Math.max(0, questXp(id,kind) - earned)
 }
+export type BadgeRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'milestone'
+
+type BadgeMetric = 'days' | 'strength' | 'cardio' | 'mobility' | 'recovery' | 'streak' | 'logged' | 'moves' | 'level'
+type TierThreshold = readonly [minimum: number, tier: BadgeRarity]
+
+// Descending thresholds compare milestones measured by the same criterion.
+// Movement breadth has no fixed time or effort requirement, so it uses a neutral tier.
+const sessionTiers: readonly TierThreshold[] = [[7, 'rare'], [3, 'uncommon'], [1, 'common']]
+const badgeTiers: Record<BadgeMetric, readonly TierThreshold[]> = {
+  days: [[100, 'legendary'], [50, 'epic'], [25, 'rare'], [10, 'uncommon'], [1, 'common']],
+  strength: [[10, 'epic'], [5, 'rare'], [3, 'uncommon'], [1, 'common']],
+  cardio: sessionTiers,
+  mobility: sessionTiers,
+  recovery: sessionTiers,
+  streak: [[14, 'epic'], [7, 'rare'], [3, 'uncommon']],
+  logged: [[10, 'rare'], [3, 'uncommon']],
+  moves: [],
+  level: [[5, 'rare']], // Level 5 takes 550 XP, at most 50 of which can be earned per day.
+}
+
 export interface Achievement {
   id: string
   name: string
   description: string
   current: number
   goal: number
+  rarity: BadgeRarity
 }
 export function gameProgress(logs: WorkoutLog[], now = new Date()) {
   const valid = logs.filter(l => {
@@ -82,7 +103,7 @@ export function gameProgress(logs: WorkoutLog[], now = new Date()) {
   const logged = valid.filter(l => l.execution?.movements.some(movement => completedSets(movement).length) || l.performance?.some(p => p.sets !== undefined || p.amount !== undefined || p.weight !== undefined)).length
   const distinctMoves = new Set(valid.flatMap(l => l.exerciseIds ?? [])).size
   const metrics = { days: days.size, strength, cardio, mobility, recovery, streak: bestStreak, logged, moves: distinctMoves, level }
-  const milestones: Array<[string, string, string, keyof typeof metrics, number]> = [
+  const milestones: Array<[string, string, string, BadgeMetric, number]> = [
     ['first', 'First Quest', 'Complete your first training day.', 'days', 1],
     ['strength-first', 'Iron Spark', 'Complete a strength day.', 'strength', 1],
     ['cardio-first', 'Pulse', 'Complete a conditioning day.', 'cardio', 1],
@@ -110,6 +131,6 @@ export function gameProgress(logs: WorkoutLog[], now = new Date()) {
     ['level-five', 'Ascendant', 'Reach player level 5.', 'level', 5],
   ]
   const achievements: Achievement[] = milestones.map(([id, name, description, metric, goal]) =>
-    ({ id, name, description, current: metrics[metric], goal }))
+    ({ id, name, description, current: metrics[metric], goal, rarity: badgeTiers[metric].find(([minimum]) => goal >= minimum)?.[1] ?? 'milestone' }))
   return { xp, level, rank, levelStart, nextLevel, levelXp: xp - levelStart, needed: nextLevel - levelStart, streak, bestStreak, achievements }
 }

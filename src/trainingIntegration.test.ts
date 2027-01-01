@@ -27,6 +27,25 @@ describe('training integration', () => {
     expect(gameProgress([{...record,workoutKind:'balance'}],date).xp).toBe(35)
   })
 
+  it('keeps badge tiers tied to their criteria and unlocks all categories from qualifying history', () => {
+    const empty = gameProgress([], opening).achievements
+    expect(empty).toHaveLength(25)
+    expect(empty.every(badge => badge.current < badge.goal)).toBe(true)
+    const kinds = ['strength', 'cardio', 'mobility', 'recovery'] as const
+    const logs: WorkoutLog[] = Array.from({ length: 100 }, (_, index) => ({
+      id: String(index), memberId: 'you', workoutId: 'badge-fixture',
+      workoutKind: kinds[index % kinds.length],
+      completedAt: new Date(2026, 11, 29 - index, 10).toISOString(),
+      exerciseIds: [`movement-${index % 12}`],
+      performance: [{ exerciseId: `movement-${index % 12}`, sets: 1, unit: 'reps', weightUnit: 'lb' }],
+    }))
+    const firstFifty = gameProgress(logs.slice(0, 50), opening).achievements
+    expect(firstFifty.find(badge => badge.id === 'days-fifty')).toMatchObject({ current: 50, goal: 50, rarity: 'epic' })
+    expect(firstFifty.find(badge => badge.id === 'days-hundred')).toMatchObject({ current: 50, goal: 100, rarity: 'legendary' })
+    expect(firstFifty.find(badge => badge.id === 'moves-twelve')?.rarity).toBe('milestone')
+    expect(gameProgress(logs, opening).achievements.every(badge => badge.current >= badge.goal)).toBe(true)
+  })
+
   it('carries reviewed replacement preferences into the active generator without bypassing exclusions', () => {
     const rules = { 'goblet-squat': {replacementId:'bodyweight-squat'} }
     const get = (settings: TrainingPreferences) => generateTrainingProgram(settings,[],'you','integration',opening).program!.weeks[0]!.sessions
