@@ -15,4 +15,34 @@
 .training-days{margin:14px 0}.training-days>strong,.training-days>small{display:block}.training-days>strong{font-size:12px}.training-days>small{font-size:10px;color:var(--muted);margin:4px 0 7px}.training-days>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 8px}.training-subhead{display:block;margin-top:14px}.pain-report{margin-top:15px!important}.pain-program-note{padding:10px 12px;background:#fff4ee;border-left:3px solid #d98c6d;color:#805140;font-size:11px;line-height:1.5}
 @media(max-width:850px){.program-layout{grid-template-columns:1fr}.program-profile{position:static}.program-profile dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.program-profile dl div:nth-child(odd){border-right:1px solid var(--line);padding-right:12px}.program-profile dl div:nth-child(even){padding-left:12px}.program-profile .secondary-button{max-width:240px}}
 @media(max-width:620px){.program-builder{padding-bottom:16px}.program-heading{margin-bottom:17px}.program-heading h1{font-size:27px}.program-profile,.program-main{padding:14px}.program-profile dl{grid-template-columns:1fr}.program-profile dl div:nth-child(odd){border-right:0;padding-right:0}.program-profile dl div:nth-child(even){padding-left:0}.program-actions-row{align-items:stretch;flex-direction:column}.program-actions-row .secondary-button{width:100%}.program-week-content{grid-template-columns:1fr}.program-day-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.program-day{grid-template-columns:34px minmax(0,1fr);padding:9px 7px;border:1px solid var(--line)}.program-session-header{display:grid}.program-exercise{align-items:flex-start;flex-direction:column;gap:7px}.program-swap,.program-swap select{width:100%;max-width:none}.program-footer-actions{align-items:stretch;flex-direction:column}.program-footer-actions .primary-button{width:100%}.training-days>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.theme-dark .program-profile,.theme-dark .program-main{background:#222a24;border-color:#343d36}.theme-dark .program-draft-banner,.theme-dark .program-progress-note,.theme-dark .program-day.selected{background:#29372d}.theme-dark .program-state.active{background:#293d2c}.theme-dark .program-warning{background:#382c24;color:#e3b894;border-color:#5e4634}.theme-dark .program-seed input,.theme-dark .program-swap select{background:#1a211c;color:#e1e5dd;border-color:#3b463d}
+.theme-dark .program-profile,.theme-dark .program-main{background:var(--paper);border-color:var(--line)}.theme-dark .program-draft-banner,.theme-dark .program-progress-note,.theme-dark .program-day.selected{background:var(--soft-green)}.theme-dark .program-state.active{background:#293d2c}.theme-dark .program-warning{background:#382c24;color:#e3b894;border-color:#5e4634}.theme-dark .program-seed input,.theme-dark .program-swap select{background:#1a211c;color:#e1e5dd;border-color:#3b463d}
+
+.program-profile, .program-main { min-width: 0; }
+.program-profile dt, .program-limit-note, .program-section-heading p,
+.program-draft-banner p, .program-warning, .program-error, .program-status,
+.program-footer-actions > span { font-size: 14px; line-height: 1.45; }
+.program-profile dd { font-size: 15px; overflow-wrap: anywhere; }
+.program-draft-banner strong { font-size: 17px; }
+.program-actions-row { display: grid; align-items: start; justify-content: stretch; gap: 8px; }
+.program-actions-row > button { justify-self: start; }
+.program-actions-row p { margin: 0; }
+.program-notes { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+.program-notes h2 { font-size: 19px; margin: 0 0 6px; }
+.program-notes ul { padding-inline-start: 21px; margin: 0; }
+.program-notes li { margin-block: 7px; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.program-week-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.program-week-tabs button { min-height: 44px; padding: 8px 4px; font-size: 14px; }
+.program-day { min-height: 48px; }
+.program-day-name, .program-day-title { font-size: 14px; }
+.program-day-time, .program-session-header p, .program-session-header > span,
+.program-estimate, .program-warmup, .program-rest, .program-cooldown, .program-exercise-name span,
+.program-rest-day span, .program-swap { font-size: 13px; line-height: 1.45; }
+.program-exercise-name { min-height: 44px; }
+.program-exercise-name strong { font-size: 16px; }
+.program-session-detail h4 { font-size: 15px; }
+.theme-dark .program-error { color: #ffd3cd; background: #402629; }
+@media (max-width: 620px) {
+  .program-actions-row > button { width: 100%; }
+  .program-day { grid-template-columns: 1fr; }
+  .program-day-name { grid-row: auto; }
+}

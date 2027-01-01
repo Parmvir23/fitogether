@@ -65,8 +65,19 @@ describe('split and prescription rules', () => {
     expect(result.program?.weeks[0]?.sessions.map(session => session.day)).toEqual([1,2,3,4,5])
     const upper = result.program?.weeks[0]?.sessions.find(session => session.sessionType === 'upper')
     expect(upper?.exercises.some(exercise => exercise.id === 'prone-w-raise')).toBe(true)
-    expect(result.warnings.join(' ')).toContain('no horizontal pulling')
+    expect(result.warnings.join(' ')).toContain('leave out rows and pulldowns')
     expect(validateTrainingProgram(result.program!, prefs)).toEqual([])
+  })
+
+  it('keeps five consecutive Wednesday through Sunday sessions with alternating strength groups', () => {
+    const days = [3,4,5,6,0]
+    const result = generate({ split:'upperLower', trainingDays:days, weeklyFrequency:5, equipment:[] })
+    expect(result.errors).toEqual([])
+    expect(result.program?.weeks[0]?.sessions.map(session => [session.day, session.sessionType]))
+      .toEqual(days.map((day, index) => [day, index % 2 ? 'lower' : 'upper']))
+    const conflict = generate({ split:'full', trainingDays:days, weeklyFrequency:5 }).errors[0]
+    expect(conflict).toMatch(/Wednesday .* Thursday .*same muscles back to back/)
+    expect(conflict).toContain('Recommended or Upper / lower')
   })
 
   it('excludes imported movements with missing reviewed metadata', () => {

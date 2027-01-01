@@ -38,6 +38,46 @@ export function stableUuid(value: string) {
   return `${raw.slice(0,8)}-${raw.slice(8,12)}-5${raw.slice(13,16)}-a${raw.slice(17,20)}-${raw.slice(20,32)}`
 }
 
+function programPreferences(prefs: TrainingPreferences) {
+  const { progression: _progression, declinedReviews: _declinedReviews, ...snapshot } = readPreferences(prefs)
+  return { ...snapshot, avatarId: null, workoutView: 'cards' as const }
+}
+
+export function matchesProgramPreferences(program: TrainingProgram, prefs: TrainingPreferences) {
+  const normalize = (value: TrainingPreferences) => JSON.stringify({
+    ...programPreferences(value), trainingDays: [...value.trainingDays].sort((a,b) => a-b),
+  }, (_key, entry: unknown) => entry && typeof entry === 'object' && !Array.isArray(entry)
+    ? Object.fromEntries(Object.entries(entry).sort(([a],[b]) => a.localeCompare(b))) : entry)
+  return normalize(program.settingsSnapshot) === normalize(prefs)
+}
+
+function movementPlanNotes(sessions: WorkoutPlan[]) {
+  const warnings: string[] = []
+  if (sessions.some(session => session.kind === 'strength')) {
+    const movements = sessions.flatMap(session => [...session.exercises, ...session.optionalExercises ?? []])
+    const hasRow = movements.some(e => e.details?.pattern === 'horizontal-pull' && e.id !== 'prone-w-raise')
+    const hasPulldown = movements.some(e => e.details?.pattern === 'vertical-pull')
+    if (!hasRow && !hasPulldown) {
+      warnings.push('Your equipment and plan settings leave out rows and pulldowns. Add dumbbells or a band for rows, or a band with a secure overhead anchor for pulldowns. If you have that equipment, review your exercise limits or allow more time.')
+    } else if (!hasPulldown) {
+      warnings.push('This plan includes rows. It leaves out overhead pulling, such as a pulldown, with your current equipment and plan settings. Add a band with a secure overhead anchor if available, or review your limits and session length.')
+    } else if (!hasRow) {
+      warnings.push('This plan includes pulldowns. To add a row, check that your equipment includes dumbbells or a band and that your limits and session length allow it.')
+    }
+    if (!movements.some(e => e.details?.pattern === 'vertical-push')) {
+      warnings.push('This plan leaves out overhead pressing. To include it, review your equipment, exercise limits and session length.')
+    }
+  }
+  return warnings
+}
+
+export function programPlanNotes(program: TrainingProgram) {
+  const legacy = 'The main sessions have no '
+  return program.warnings.some(warning => warning.startsWith(legacy))
+    ? [...movementPlanNotes(program.weeks.flatMap(week => week.sessions)), ...program.warnings.filter(warning => !warning.startsWith(legacy))]
+    : program.warnings
+}
+
 export function generateTrainingProgram(
   prefs: TrainingPreferences,
   logs: WorkoutLog[],
@@ -61,19 +101,11 @@ export function generateTrainingProgram(
   if (problems.length) return { errors:problems, warnings:[] }
   const sessions = prepared.flatMap(result => result.plan ? [result.plan] : [])
   const warnings: string[] = []
-  if (sessions.some(session => session.kind === 'strength')) {
-    const movements = sessions.flatMap(session => session.exercises)
-    for (const [pattern, label] of [['horizontal-pull','horizontal pulling'],['vertical-pull','vertical pulling'],['vertical-push','vertical pushing']] as const) {
-      if (!movements.some(e => e.details?.pattern === pattern && e.id !== 'prone-w-raise')) {
-        warnings.push(`The main sessions have no ${label} exercise within the current equipment, split and time budget.`)
-      }
-    }
-  }
+  warnings.push(...movementPlanNotes(sessions))
   const unmodeledEquipment = prefs.equipmentItems.filter(item => item.type === 'other').map(item => item.name.trim()).filter(Boolean)
   if (unmodeledEquipment.length) warnings.push(`${unmodeledEquipment.join(', ')} ${unmodeledEquipment.length === 1 ? 'is' : 'are'} saved in your equipment list, but no reviewed exercise is currently mapped to ${unmodeledEquipment.length === 1 ? 'it' : 'them'}; the program will not prescribe it.`)
   if (prefs.location === 'outdoors') warnings.push('Outdoor sessions use only equipment you marked as available; check the surface and setup before starting.')
-  const { progression: _progression, declinedReviews: _declinedReviews, ...trainingSnapshot } = readPreferences(prefs)
-  const snapshot = { ...trainingSnapshot, avatarId: null, workoutView: 'cards' as const }
+  const snapshot = programPreferences(prefs)
   const programStartDate = localDateKey(startDate)
   const id = stableUuid(JSON.stringify({ seed:cleanSeed, startDate:programStartDate, profileScope, memberId, version:generatorVersion, prefs:snapshot, sessions:sessions.map(session => session.exercises.map(exercise => [exercise.id, exercise.prescription])) }))
   const stage = trainingStage(personalLogs, memberId, startDate)
@@ -98,15 +130,19 @@ export function copyProgramDraft(program: TrainingProgram, id: string, version: 
   }))}
 }
 
+export function matchesTrainingDays(program: TrainingProgram, prefs: Pick<TrainingPreferences, 'trainingDays' | 'weeklyFrequency'>) {
+  return program.weeks.every(({ sessions }) => sessions.length === prefs.weeklyFrequency &&
+    new Set(sessions.map(session => session.day)).size === sessions.length &&
+    sessions.every(session => prefs.trainingDays.includes(session.day)))
+}
+
 export function validateTrainingProgram(program: TrainingProgram, prefs: TrainingPreferences, logs: WorkoutLog[] = []) {
   const errors: string[] = []
   if (program.settingsSnapshot.primaryGoal !== prefs.primaryGoal || program.settingsSnapshot.level !== prefs.level) errors.push('The saved program uses a different goal or experience level.')
   if ((program.settingsSnapshot.split ?? 'auto') !== (prefs.split ?? 'auto')) errors.push('The saved program uses a different workout split.')
   if (program.weeks.length !== programWeeks) errors.push('Program must contain four weeks.')
+  if (!matchesTrainingDays(program, prefs)) errors.push('The saved schedule differs from your preferred days.')
   for (const week of program.weeks) {
-    if (week.sessions.length !== prefs.weeklyFrequency) errors.push(`Week ${week.number} has an incorrect number of sessions.`)
-    if (new Set(week.sessions.map(session => session.day)).size !== week.sessions.length ||
-      week.sessions.some(session => !prefs.trainingDays.includes(session.day))) errors.push('The saved schedule differs from your preferred days.')
     for (const session of week.sessions) {
       if (prefs.split === 'custom' && prefs.customDays?.[session.day] !== session.sessionType) errors.push('The saved session types differ from your custom schedule.')
       if (session.exercises.length < (session.sessionType === 'push' || session.sessionType === 'pull' ? 2 : 3)) errors.push(`${session.title} has too few exercises.`)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { WorkoutLog } from './domain'
 import { availableQuestXp, gameProgress } from './game'
-import { copyProgramDraft, generateTrainingProgram, programWeekPlans, validateTrainingProgram } from './trainingProgram'
+import { copyProgramDraft, generateTrainingProgram, matchesTrainingDays, programWeekPlans, validateTrainingProgram } from './trainingProgram'
 import { defaultPreferences, permitted, readPreferences, type TrainingPreferences } from './training'
 
 const opening = new Date(2026,11,29,12)
@@ -27,6 +27,25 @@ describe('training integration', () => {
     expect(gameProgress([{...record,workoutKind:'balance'}],date).xp).toBe(35)
   })
 
+  it('keeps badge tiers tied to their criteria and unlocks all categories from qualifying history', () => {
+    const empty = gameProgress([], opening).achievements
+    expect(empty).toHaveLength(25)
+    expect(empty.every(badge => badge.current < badge.goal)).toBe(true)
+    const kinds = ['strength', 'cardio', 'mobility', 'recovery'] as const
+    const logs: WorkoutLog[] = Array.from({ length: 100 }, (_, index) => ({
+      id: String(index), memberId: 'you', workoutId: 'badge-fixture',
+      workoutKind: kinds[index % kinds.length],
+      completedAt: new Date(2026, 11, 29 - index, 10).toISOString(),
+      exerciseIds: [`movement-${index % 12}`],
+      performance: [{ exerciseId: `movement-${index % 12}`, sets: 1, unit: 'reps', weightUnit: 'lb' }],
+    }))
+    const firstFifty = gameProgress(logs.slice(0, 50), opening).achievements
+    expect(firstFifty.find(badge => badge.id === 'days-fifty')).toMatchObject({ current: 50, goal: 50, rarity: 'epic' })
+    expect(firstFifty.find(badge => badge.id === 'days-hundred')).toMatchObject({ current: 50, goal: 100, rarity: 'legendary' })
+    expect(firstFifty.find(badge => badge.id === 'moves-twelve')?.rarity).toBe('milestone')
+    expect(gameProgress(logs, opening).achievements.every(badge => badge.current >= badge.goal)).toBe(true)
+  })
+
   it('carries reviewed replacement preferences into the active generator without bypassing exclusions', () => {
     const rules = { 'goblet-squat': {replacementId:'bodyweight-squat'} }
     const get = (settings: TrainingPreferences) => generateTrainingProgram(settings,[],'you','integration',opening).program!.weeks[0]!.sessions
@@ -46,6 +65,20 @@ describe('training integration', () => {
     const original = generateTrainingProgram(prefs,[],'you','test',opening).program!
     const reloaded = generateTrainingProgram(readPreferences(JSON.parse(JSON.stringify(prefs))),[],'you','test',opening).program!
     expect(reloaded.id).toBe(original.id)
+  })
+
+  it('keeps an older saved split while projecting the five weekdays just saved on the profile', () => {
+    const active = generateTrainingProgram(prefs, [], 'you', 'integration', opening, 'fixture-profile').program!
+    const saved = readPreferences(JSON.parse(JSON.stringify({
+      ...defaultPreferences, level:'starting', weeklyFrequency:5, trainingDays:[5,2,1,4,3],
+    })))
+    expect(matchesTrainingDays(active, saved)).toBe(false)
+    const preview = generateTrainingProgram(saved, [], 'you', 'integration', opening, 'fixture-profile').program!
+    expect(matchesTrainingDays(preview, saved)).toBe(true)
+    const plans = programWeekPlans(preview, opening)
+    expect(plans.filter(plan => plan.exercises.length).map(plan => plan.day)).toEqual([1,2,3,4,5])
+    expect(plans.filter(plan => !plan.exercises.length).map(plan => plan.day)).toEqual([0,6])
+    expect(active.weeks[0]?.sessions.map(plan => plan.day)).toEqual([1,3,5])
   })
 
   it('uses a movement-focused secondary goal in a hybrid schedule', () => {

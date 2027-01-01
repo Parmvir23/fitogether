@@ -1,0 +1,159 @@
+.app-shell, .auth-shell {
+  --control-fill: var(--surface-raised);
+  --control-border: var(--control-stroke);
+  --control-accent: var(--accent);
+  --control-selected: var(--accent-fill);
+  --control-readable-muted: var(--muted-text);
+  --control-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23544577' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.app-shell.theme-dark {
+  color-scheme: dark;
+  --control-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d8ccff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Preserve the native picker and keyboard interaction with a consistent closed control. */
+.app-shell select, .auth-shell select,
+.app-shell :is(.settings-hub, .setup-dialog, .admin-page) select {
+  appearance: none;
+  min-height: 48px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 39px 10px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--control-arrow) right 12px center / 18px no-repeat var(--control-fill);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--type-control);
+  line-height: var(--leading-compact);
+  cursor: pointer;
+}
+.app-shell select option { background-color: var(--control-fill); color: var(--ink); }
+
+.app-shell input[type=checkbox], .app-shell :is(.settings-hub,.setup-dialog) input[type=checkbox] {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  margin: 0;
+  border: 2px solid var(--control-border);
+  border-radius: 6px;
+  background-color: var(--control-fill);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.app-shell input[type=checkbox]:checked, .app-shell :is(.settings-hub,.setup-dialog) input[type=checkbox]:checked {
+  border-color: var(--control-accent);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E") center / 19px no-repeat #6146ab;
+}
+.app-shell :is(select, input[type=checkbox]):disabled {
+  opacity: .55;
+  cursor: default;
+}
+.app-shell :is(select, input[type=checkbox], .settings-tiles button, .settings-panel, summary):focus-visible {
+  outline: 2px solid var(--control-accent);
+  outline-offset: 3px;
+}
+.app-shell :is(.settings-hub, .setup-dialog, .mobility-filters) label:has(> input[type=checkbox]) {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: var(--type-body);
+  line-height: 1.35;
+  cursor: pointer;
+}
+.app-shell :is(.settings-hub, .setup-dialog, .mobility-filters) label:has(> input[type=checkbox]:checked) {
+  border-color: var(--control-accent);
+  background-color: var(--control-selected);
+}
+.app-shell :is(.settings-hub, .setup-dialog, .mobility-filters) label:has(> input[type=checkbox]:disabled) {
+  opacity: .65;
+  cursor: default;
+}
+
+.app-shell :is(.settings-hub, .setup-dialog) :is(label, legend) { font-size: 16px; line-height: 1.4; }
+.app-shell :is(.settings-hub, .setup-dialog) :is(small, .eyebrow, .training-status) {
+  font-size: var(--type-helper);
+  line-height: 1.45;
+  opacity: 1;
+}
+.app-shell :is(.settings-hub, .setup-dialog) :is(small, .eyebrow) { color: var(--control-readable-muted); }
+.app-shell :is(.settings-hub, .setup-dialog) :is(.training-days, .equipment-options) small { display: block; margin: 4px 0 8px; }
+.app-shell .training-settings .training-days > div {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--space-2);
+}
+.app-shell .training-settings .training-days label { min-width: 0; overflow-wrap: anywhere; }
+.app-shell .training-settings .training-days > strong { font-size: var(--type-label); }
+.app-shell .settings-hub .settings-section p { font-size: 16px; line-height: 1.5; }
+
+@media (max-width: 760px) {
+  .app-shell :is(.workout-calendar button small, .day-cell .day-name, .day-cell .day-type) {
+    font-size: var(--type-meta);
+    line-height: 1.3;
+  }
+  .app-shell :is(.mobility-routine-card span, .mobility-routine-card small,
+    .catalog-copy small, .catalog-copy > span, .daily-status, .quest-meta, .player-foot, .player-badge span,
+    .game-note) {
+    font-size: var(--type-helper);
+    line-height: 1.4;
+  }
+  .app-shell .report-stats > div { min-width: 0; overflow-wrap: anywhere; }
+  .app-shell :is(.quest-hero p, .lead) { font-size: var(--type-body); line-height: 1.5; }
+}
+
+@media (forced-colors: active) {
+  .app-shell select, .app-shell :is(.settings-hub,.setup-dialog,.admin-page) select,
+  .app-shell input[type=checkbox], .app-shell :is(.settings-hub,.setup-dialog) input[type=checkbox],
+  .app-shell input[type=checkbox]:checked, .app-shell :is(.settings-hub,.setup-dialog) input[type=checkbox]:checked {
+    appearance: auto;
+    background-image: none;
+  }
+}
+
+.app-shell details > summary {
+  min-height:44px;
+  padding-block:9px;
+  font-size:var(--type-disclosure);
+  font-weight:650;
+  line-height:1.4;
+}
+.app-shell .training-advanced details > summary { font-size:var(--type-card); }
+.app-shell :is(.settings-hub, .setup-dialog) label:has(> select) {
+  font-size:18px;
+  font-weight:600;
+}
+
+/* Shared text actions retain their visual hierarchy while staying readable. */
+.app-shell :is(.primary-button, .secondary-button, .subtle-link, .text-link, .program-back, .invite-button, .quest-start, .avatar-change),
+.auth-shell :is(.primary-button, .auth-switch) {
+  min-height: var(--target-min);
+  font-size: var(--type-action);
+  line-height: var(--leading-compact);
+}
+.app-shell :is(.text-link, .subtle-link, .primary-button, .secondary-button) { white-space: normal; }
+.app-shell button:focus-visible, .auth-shell button:focus-visible {
+  outline: 2px solid var(--control-accent);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .app-shell :is(.primary-button, .secondary-button, .subtle-link, .text-link, .program-back, .invite-button,
+    .quest-start, .avatar-change, .catalog-tabs button, .catalog-count button, .nav-item, .set-pills button) {
+    font-size: var(--type-action);
+    min-height: var(--target-min);
+  }
+  .app-shell .week-row .day-number { font-size: 18px; }
+  .app-shell .agenda-play { width: 44px; height: 44px; flex: 0 0 44px; }
+  .app-shell .player-badge { min-height: 44px; }
+}
+.app-shell .primary-button, .auth-shell .primary-button {
+  transition-property: background-color, border-color, color, box-shadow;
+}

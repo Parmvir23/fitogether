@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Check, Image as ImageIcon, LayoutGrid, List } from 'lucide-react'
 import { avatars, getAvatar, type AvatarId } from './avatars'
 import type { TrainingPreferences } from './training'
@@ -12,7 +12,8 @@ export function PlayerAvatar({ id, initials, color = '#a78bfa', className = '' }
   </span>
 }
 
-export function AppearanceSettings({ value, editable, onSave }: {
+export function AppearanceSettings({ value, editable, onSave, onDirtyChange }: {
+  onDirtyChange?: (dirty: boolean) => void
   value: TrainingPreferences; editable: boolean; onSave: (value: TrainingPreferences) => Promise<void>
 }) {
   const [selected, setSelected] = useState<AvatarId | null>(value.avatarId)
@@ -20,6 +21,7 @@ export function AppearanceSettings({ value, editable, onSave }: {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const dirty = selected !== value.avatarId || view !== value.workoutView
+  useEffect(() => { onDirtyChange?.(dirty || busy); return () => onDirtyChange?.(false) }, [dirty, busy, onDirtyChange])
   const save = async () => {
     setBusy(true); setError('')
     try { await onSave({ ...value, avatarId: selected, workoutView: view }) }
@@ -45,7 +47,7 @@ export function AppearanceSettings({ value, editable, onSave }: {
       </div>
     </div>
     {!editable && <p>Only the profile owner can change these settings.</p>}
-    {error && <p role="alert" className="appearance-error">{error}</p>}
+    {error ? <p role="alert" className="appearance-error">{error}</p> : <p role="status">{dirty ? 'Unsaved appearance changes' : 'Appearance saved'}</p>}
     <button className="primary-button" disabled={!editable || !dirty || busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Save appearance'}</button>
   </section>
 }

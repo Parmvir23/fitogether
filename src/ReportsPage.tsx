@@ -40,7 +40,7 @@ function ReportCard({ name, avatarId, sessions, progress, self, activeDays, rang
   const initials = name.trim().split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase()
   return <article className="report-card">
     <div className="report-head"><PlayerAvatar id={avatarId} initials={initials} className="large"/>
-      <div><span className="eyebrow">{self ? 'YOUR PROFILE' : 'FRIEND'}</span><h2>{name}</h2></div>
+      <div><span className="eyebrow type-meta">{self ? 'YOUR PROFILE' : 'FRIEND'}</span><h2>{name}</h2></div>
     </div>
     <div className="report-stats">
       <div><strong><Flame size={17}/> {progress.streak}</strong><span>Current streak</span></div>
@@ -50,7 +50,7 @@ function ReportCard({ name, avatarId, sessions, progress, self, activeDays, rang
     {range && <p>{new Set(activeDays.filter(day=>inRange(day,range))).size} active days in the selected range</p>}
     <div className="report-level"><span>Level {progress.level} · {progress.rank}</span><strong>{progress.xp} XP</strong></div>
     <div className="xp-track"><i style={{ width: `${Math.min(100, progress.levelXp / progress.needed * 100)}%` }}/></div>
-    <div className="report-week"><span className="eyebrow">LAST 7 DAYS</span>
+    <div className="report-week"><span className="eyebrow type-meta">LAST 7 DAYS</span>
       <div>{recentDays().map(day => <span key={day.key} className={activeDays.includes(day.key) ? 'active' : ''} aria-label={`${day.label}: ${activeDays.includes(day.key) ? 'active' : 'no session'}`}>
         <i/>{day.label}
       </span>)}</div>
@@ -119,7 +119,7 @@ export function ReportsPage({ member, avatarId, logs, cloud, training, onTrainin
     </div>
     {cloud ? <section className="settings-section friend-controls">
       <div className="eyebrow">FRIENDS</div><h2>Connect with a friend</h2>
-      <p>Share an invite code or enter one from a friend. Accepted friends can see your streak, level, XP and session count.</p>
+      <p>Connect existing accounts with a friend code. Friends can see your streak, level, XP and session count.</p>
       <button className="secondary-button" disabled={busy} onClick={() => void action('invite')}><UserPlus size={16}/> Create invite code</button>
       {code && <div className="friend-code"><code>{code}</code><button className="icon-button" onClick={() => void copy()} aria-label="Copy invite code"><Copy size={16}/></button></div>}
       <form className="friend-accept" onSubmit={e => { e.preventDefault(); void action('accept') }}>

@@ -239,10 +239,30 @@ export function TrainingProgress({data,member,avatarId,player,onAchievements,chi
         <ExerciseHistory metrics={metrics}/>
         <section className="settings-section">
           <h2>Weekly training volume and frequency</h2>
-          <p>Counts use actual dates and completed sets. A unilateral strength set counts once, with recorded repetitions from both sides. Time and distance are excluded from rep totals.</p>
-          <p>Partial weeks include only dates in the range. A zero counts no recorded work, including weeks with older logs that lack set details.</p>
-          <div className="training-table-wrap" tabIndex={0} role="region" aria-label="Weekly training table">
-            <table><thead><tr><th scope="col">Week of</th><th scope="col">Strength sets</th><th scope="col">Strength reps</th><th scope="col">Strength sessions</th><th scope="col">Mobility sessions</th><th scope="col">Conditioning sessions</th><th scope="col">Planned due</th><th scope="col">Completed from plan</th></tr></thead>
+          <p>Compare recorded sets, reps and sessions by week.</p>
+          <details className="training-explainer">
+            <summary>How to read this</summary>
+            <ul>
+              <li><strong>Strength volume.</strong> Completed strength sets count once, with recorded reps from both sides for unilateral movements. Time and distance are excluded from reps.</li>
+              <li><strong>Sessions.</strong> Counts logged strength, mobility and conditioning sessions. Older logs with a known workout type still count as sessions. A zero in the volume columns means no qualifying sets or reps were recorded.</li>
+              <li><strong>Schedule.</strong> Due counts scheduled workouts other than upcoming sessions. Completed counts verified full completions.</li>
+              <li><strong>Partial weeks.</strong> Totals include only dates in the selected range.</li>
+            </ul>
+          </details>
+          <p className="training-table-hint" id="weekly-scroll-hint">Swipe within the table, or focus it and use the arrow keys, to see more columns.</p>
+          <div className="training-table-wrap" tabIndex={0} role="region" aria-label="Weekly training table" aria-describedby="weekly-scroll-hint"
+            onKeyDown={event => {
+              const table = event.currentTarget
+              if (table.scrollWidth <= table.clientWidth || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+              event.preventDefault()
+              table.scrollBy({ left: (event.key === 'ArrowLeft' ? -1 : 1) * table.clientWidth / 2 })
+            }}>
+            <table className="training-weekly-table">
+              <colgroup span={1}/><colgroup span={2}/><colgroup span={3}/><colgroup span={2}/>
+              <thead>
+                <tr><th scope="col" rowSpan={2}>Week of</th><th scope="colgroup" colSpan={2}>Strength volume</th><th scope="colgroup" colSpan={3}>Sessions</th><th scope="colgroup" colSpan={2}>Schedule</th></tr>
+                <tr><th scope="col">Sets</th><th scope="col">Reps</th><th scope="col">Strength</th><th scope="col">Mobility</th><th scope="col">Conditioning</th><th scope="col">Due</th><th scope="col">Completed</th></tr>
+              </thead>
               <tbody>{metrics.weeks.map(week=><tr key={week.day}><th scope="row">{dayLabel(week.day)}</th><td>{week.sets}</td><td>{week.reps}</td><td>{week.strength}</td><td>{week.mobility}</td><td>{week.cardio}</td><td>{week.planned}</td><td>{week.completed}</td></tr>)}</tbody>
             </table>
           </div>
@@ -258,7 +278,11 @@ export function TrainingProgress({data,member,avatarId,player,onAchievements,chi
         </section>
         <section className="settings-section">
           <h2>Planned versus completed workouts</h2>
-          <p>Matched by scheduled workout and saved program version. Partial sessions have missing prescribed sets. Today’s unfinished workout is upcoming. Earlier schedules without activation records may be unavailable.</p>
+          <p>See which scheduled workouts you finished and what’s next.</p>
+          <details className="training-explainer">
+            <summary>How workouts are matched</summary>
+            <p>Records are matched to the scheduled workout and saved program version. A partial session has missing prescribed sets. Today’s unfinished session is upcoming. Earlier schedules may be unavailable if activation was never recorded.</p>
+          </details>
           {metrics.planned.length ? <ul className="training-entry-list">{[...metrics.planned].reverse().slice(0,shown).map(slot=>
             <li key={slot.id}><strong>{dayLabel(slot.day,true)} · {slot.title}</strong><span>{slot.status}</span></li>)}</ul>
             : <p>No verifiable planned workouts in this range. Logged sessions still appear in the training summary.</p>}

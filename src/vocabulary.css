@@ -1,0 +1,39 @@
+.sidebar-vocabulary {
+  margin-block: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.sidebar-vocabulary h2 { margin: 0 0 var(--space-2); font-size: var(--type-label); }
+.sidebar-vocabulary p { margin: 0; font-weight: var(--weight-label); }
+.sidebar-pronunciation { font-size: var(--type-meta); font-weight: normal; color: var(--muted-text); }
+.app-shell .sidebar-vocabulary .text-link { color: var(--accent); text-align: start; }
+.sidebar-vocabulary .text-link[aria-current=page] { text-decoration: underline; }
+.vocabulary-page { display: grid; gap: var(--space-5); }
+.vocabulary-page .welcome-row, .vocabulary-card.settings-section { margin: 0; }
+.vocabulary-page section > h2 { margin: 0 0 var(--space-2); font-size: var(--type-section); }
+.vocabulary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+}
+.vocabulary-card { min-width: 0; overflow-wrap: anywhere; }
+.vocabulary-card h3 { margin: var(--space-1) 0; font-size: 1.5rem; }
+.app-shell .vocabulary-card .vocabulary-language,
+.app-shell .vocabulary-card .vocabulary-pronunciation { font-size: var(--type-helper); }
+.vocabulary-language { font-weight: var(--weight-label); }
+.vocabulary-example {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--control-stroke);
+}
+.app-shell .vocabulary-card button.vocabulary-saved-button {
+  color: var(--accent);
+  background: var(--accent-fill);
+  border-color: var(--accent);
+}

@@ -1,0 +1,181 @@
+:root {
+  --type-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --type-page: clamp(1.75rem, 1.45rem + 1.1vw, 2.375rem);
+  --type-section: 1.375rem;
+  --type-card: 1.125rem;
+  --type-disclosure: 1.1875rem;
+  --type-body: 1rem;
+  --type-label: .9375rem;
+  --type-helper: .9375rem;
+  --type-meta: .8125rem;
+  --type-quick-nav: .75rem;
+  --type-action: .875rem;
+  --type-control: 1.0625rem;
+  --leading-heading: 1.2;
+  --leading-body: 1.55;
+  --leading-compact: 1.35;
+  --weight-label: 600;
+  --weight-heading: 700;
+  --target-min: 2.75rem;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --radius-control: .625rem;
+  --radius-pill: 100vmax;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --shadow-badge: 0 .1875rem .25rem #0005;
+  --shadow-navigation: 0 -.25rem 1rem #15122816;
+}
+
+.app-shell, .auth-shell {
+  --surface: #fff;
+  --surface-raised: #f4f1fa;
+  --text: #252636;
+  --muted-text: #625b73;
+  --border: #dbd6e6;
+  --control-stroke: #77718b;
+  --accent: #59409d;
+  --accent-fill: #eee8ff;
+  --success: #245e48;
+  --warning: #855023;
+  --danger: #8a3b2a;
+  --focus: #6146ab;
+  --ink: var(--text);
+  --muted: var(--muted-text);
+  --line: var(--border);
+  --paper: var(--surface);
+}
+
+.app-shell.theme-dark, .auth-shell {
+  --surface: #17182a;
+  --surface-raised: #24243b;
+  --text: #edeefa;
+  --muted-text: #c0bfd5;
+  --border: #44435e;
+  --control-stroke: #9290b0;
+  --accent: #bbabff;
+  --accent-fill: #322951;
+  --success: #a5e0c5;
+  --warning: #f1c78d;
+  --danger: #ffc4b5;
+  --focus: #cbb7ff;
+}
+
+body { font-family: var(--type-family); }
+.app-shell, .auth-shell {
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+}
+.app-shell :is(.welcome-row h1, .program-heading h1) {
+  font-size: var(--type-page);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-heading);
+}
+.app-shell :is(.section-title h2, .settings-section h2, .program-section-heading h2, .calendar-page h2) {
+  font-size: var(--type-section);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-heading);
+}
+.app-shell :is(.achievement-copy h3, .workout-card-heading h2, .report-head h2) {
+  font-size: var(--type-card);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-heading);
+}
+.app-shell :is(.lead, .settings-section > p, .training-progress section > p, .report-card > p, .type-body) {
+  color: var(--control-readable-muted);
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+}
+.app-shell :is(.training-range label, .friend-accept label, .type-label) {
+  font-size: var(--type-label);
+  font-weight: var(--weight-label);
+  line-height: var(--leading-compact);
+}
+.app-shell :is(.training-table-hint, .agenda-info small, .type-helper) {
+  color: var(--control-readable-muted);
+  font-size: var(--type-helper);
+  line-height: var(--leading-body);
+}
+.app-shell :is(.day-state, .type-meta) {
+  font-size: var(--type-meta);
+  line-height: var(--leading-compact);
+}
+
+@media (max-width: 760px) {
+  :root { --type-action: .9375rem; }
+}
+
+:is(.app-shell, .auth-shell) :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+.app-shell .sidebar { overflow-y: auto; }
+.app-shell .welcome-row { flex-wrap: wrap; }
+.app-shell .welcome-row > * { min-width: 0; max-width: 100%; }
+.app-shell .welcome-row h1 { overflow-wrap: anywhere; }
+.app-shell :is(.primary-button, .secondary-button, .subtle-link, .text-link) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.app-shell :is(.friend-accept input, .catalog-search input, .training-range input, .admin-hub input) {
+  font-size: var(--type-body);
+}
+.app-shell :is(.settings-tiles button, .catalog-copy strong, .mobility-routine-card strong) {
+  line-height: var(--leading-compact);
+  overflow-wrap: anywhere;
+}
+.app-shell .settings-tiles button { font-size: var(--type-body); }
+.app-shell :is(.catalog-open, .catalog-grid article, .mobility-routine-card, .settings-panel) { min-width: 0; }
+.app-shell :is(.catalog-open, .catalog-grid article, .mobility-routine-card) { overflow-wrap: anywhere; }
+.app-shell .catalog-open:focus-visible { outline-offset: -3px; }
+.app-shell .main-nav .nav-item {
+  min-height: var(--target-min);
+  height: auto;
+  padding: var(--space-2) var(--space-3);
+  color: var(--muted-text);
+  font-size: var(--type-body);
+  line-height: var(--leading-compact);
+  overflow-wrap: anywhere;
+}
+.app-shell :is(.main-nav .nav-item, .mobile-nav button)[aria-current=page] {
+  color: var(--accent);
+  background: var(--accent-fill);
+  font-weight: var(--weight-heading);
+}
+.app-shell .main-nav .nav-item svg { width: 1.375rem; height: 1.375rem; flex: none; }
+
+@media (max-width: 760px) {
+  body:has(.app-shell) { padding-bottom: 0; }
+  .app-shell .sidebar:not(.open) { visibility: hidden; }
+  .app-shell .main-area { display: flex; flex-direction: column; min-height: 100dvh; }
+  .app-shell .page-content { flex: 1; width: 100%; min-width: 0; }
+  .app-shell .page-content :is(button, a, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-block-end: calc(6rem + env(safe-area-inset-bottom));
+  }
+  .app-shell .mobile-nav {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.3rem), 1fr));
+    gap: .125rem;
+    padding: .375rem .375rem calc(.375rem + env(safe-area-inset-bottom));
+    background: var(--surface);
+    box-shadow: var(--shadow-navigation);
+  }
+  .app-shell .topbar :is(.icon-button, .header-profile) { min-height: 44px; min-width: 44px; }
+  .app-shell :is(.topbar-left, .topbar-right) { gap: var(--space-2); }
+  .app-shell .mobile-nav button {
+    min-height: var(--target-min);
+    padding: .25rem .125rem;
+    color: var(--muted-text);
+    font-size: var(--type-quick-nav);
+    line-height: var(--leading-compact);
+    border-radius: var(--radius-control);
+    overflow-wrap: anywhere;
+  }
+  .app-shell .mobile-nav button[aria-current=page] { box-shadow: inset 0 -.125rem var(--accent); }
+  .app-shell :is(.mobile-nav button, .month-day):focus-visible { outline-offset: -2px; }
+}

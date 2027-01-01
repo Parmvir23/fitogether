@@ -31,7 +31,7 @@ export function MovementGuide({ exercise, onClose }: { exercise: Exercise | Cata
       <button className="icon-button" onClick={onClose} aria-label="Close movement guide"><X size={19}/></button>
     </header>
     <div className="catalog-facts">{[...item.equipment,item.difficulty,item.movementPattern,item.impact === 'none' ? 'No impact' : item.impact && item.impact + ' impact',item.unilateral === null ? null : item.unilateral ? "Unilateral" : "Bilateral"].filter(Boolean).map((v,i)=><span key={i}>{v}</span>)}</div>
-    <MovementIllustration id={item.id} name={item.name}/>
+    <MovementIllustration id={item.id} name={item.name} eager/>
     {item.art && <small>AI-generated illustration. Equipment and grip can vary between frames.</small>}
     {clip && <ExerciseDemo exercise={{name:item.name, demonstration:clip, cue:local?.cue ?? 'The interactive demonstration is unavailable. See the static positions above.'}}/>}
     <p><strong>Primary muscles</strong> · {item.primary.join(', ')}</p>

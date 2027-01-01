@@ -1,3 +1,5 @@
+import { LockKeyhole } from 'lucide-react'
+
 // Each milestone has its own engraved motif and enamel palette.
 const designs: Record<string, { light: string; dark: string; glyph: string }> = {
   first: { light:'#e6b85d', dark:'#684420', glyph:'M7 20V4m0 1c5-4 8 4 13 0v9c-5 4-8-4-13 0 M4 20h6' },
@@ -33,13 +35,21 @@ const frames = [
   'M48 5 77 13 89 34 85 62 67 80 48 89 29 80 11 62 7 34 19 13Z',
 ]
 export function BadgeArt({ id, unlocked }: { id: string; unlocked: boolean }) {
+  if (!unlocked) return <span className="badge-art badge-locked" aria-hidden="true">
+    <svg viewBox="0 0 96 96" className="badge-frame">
+      <path d={frames[0]} fill="var(--surface-raised)" stroke="var(--control-stroke)" strokeWidth="2.5" strokeLinejoin="round"/>
+    </svg>
+    <LockKeyhole className="badge-lock-icon" size={24}/>
+  </span>
   const design = designs[id] ?? designs.first!
   const index = Math.max(0, Object.keys(designs).indexOf(id))
-  return <span className={`badge-art ${unlocked ? '' : 'badge-locked'}`} aria-hidden="true">
+  return <span className="badge-art" aria-hidden="true">
     <svg viewBox="0 0 96 96" className="badge-frame">
       <path d={frames[index % frames.length]} fill={design.dark} stroke={design.light} strokeWidth="3" strokeLinejoin="round"/>
       <path d={frames[index % frames.length]} transform="translate(48 48) scale(.81) translate(-48 -48)" fill="none" stroke={design.light} strokeWidth="1.5" opacity=".75"/>
       <circle cx="48" cy="46" r={23 + index % 3} fill={design.dark} stroke={design.light} strokeWidth="1.5"/>
+      <path className="badge-highlight" d="M26 23 48 15 69 23M33 36Q48 24 63 36"
+        fill="none" stroke={design.light} strokeWidth="2.2" strokeLinecap="round"/>
       <path d="m44 14 4-4 4 4-4 4Z M44 77l4-4 4 4-4 4Z" fill={design.light}/>
       <circle cx="19" cy="44" r="2" fill={design.light}/><circle cx="77" cy="44" r="2" fill={design.light}/>
       <path d={design.glyph} transform="translate(30 28) scale(1.5)" fill="none" stroke={design.light} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>

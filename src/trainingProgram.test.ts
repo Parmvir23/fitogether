@@ -60,7 +60,7 @@ describe('four-week program generator', () => {
     const noMovements = exerciseLibrary.map(item => item.id)
     const result = generate({ ...defaultPreferences, excludedExerciseIds: noMovements })
     expect(result.program).toBeUndefined()
-    expect(result.errors.join(' ')).toContain('fewer than three')
+    expect(result.errors.join(' ')).toContain('needs at least 3 compatible exercises')
   })
 
   it('invalidates a saved program when its required profile changes and marks off days as rest', () => {

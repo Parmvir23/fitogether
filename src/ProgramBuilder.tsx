@@ -1,55 +1,65 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, CalendarDays, Check, Clock3, Dumbbell, Play, RefreshCw, Settings2, ShieldCheck } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { ArrowLeft, CalendarDays, Check, Clock3, Dumbbell, Play, RefreshCw, Settings2 } from 'lucide-react'
 import type { Exercise, MemberId, WorkoutLog } from './domain'
-import { alternativesFor, type TrainingPreferences } from './training'
-import { copyProgramDraft, generateTrainingProgram, internalSeed, programWeeks, validateTrainingProgram, type TrainingProgram } from './trainingProgram'
-import { planMinutes, prescribe, weeklySetTotals } from './sessionPlanning'
+import { alternativesFor, equipmentOptions, splitOptions, type TrainingPreferences } from './training'
+import { copyProgramDraft, generateTrainingProgram, internalSeed, matchesProgramPreferences, programPlanNotes, programWeeks, validateTrainingProgram, type TrainingProgram } from './trainingProgram'
+import { planMinutes, prescribe, scheduleSessions, sessionNames, trainingDayNames, weeklySetTotals } from './sessionPlanning'
 import './training-program.css'
 
 const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 
-export function ProgramBuilder({ memberId, profileScope, initialDay, prefs, logs, draft, active, archived, onBack, onEditProfile, onSaveDraft, onActivate, onExerciseOpen }: {
-  memberId: MemberId; profileScope?: string; initialDay?: number; prefs: TrainingPreferences; logs: WorkoutLog[]
+export function ProgramBuilder({ memberId, profileScope, selection, onSelectionChange, prefs, logs, draft, active, archived, onBack, onEditProfile, onSaveDraft, onActivate, onExerciseOpen }: {
+  selection: {week:number;day?:number}; onSelectionChange: (selection:{week:number;day?:number}) => void
+  memberId: MemberId; profileScope?: string; prefs: TrainingPreferences; logs: WorkoutLog[]
   draft: TrainingProgram | null; active: TrainingProgram | null; archived: TrainingProgram[]
   onBack: () => void; onEditProfile: () => void
   onSaveDraft: (program: TrainingProgram) => Promise<void>
   onActivate: (programId: string) => Promise<void>
   onExerciseOpen: (exercise: Exercise) => void
 }) {
-  const [program, setProgram] = useState<TrainingProgram | null>(draft ?? active)
-  const [week, setWeek] = useState(0)
-  const [day, setDay] = useState<number | null>(initialDay ?? null)
+  const program = draft ?? active
+  const { week, day } = selection
   const [errors, setErrors] = useState<string[]>([])
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
-  useEffect(() => { setProgram(draft ?? active) }, [draft, active])
+  const pending = useRef(false)
   const programErrors = useMemo(() => program ? validateTrainingProgram(program, prefs, logs) : [], [program, prefs, logs])
+  const preflight = useMemo(() => generateTrainingProgram(prefs, logs, memberId, internalSeed, new Date(), profileScope),
+    [prefs, logs, memberId, profileScope])
+  const schedule = scheduleSessions(prefs)
+  const outdated = !!program && (programErrors.length > 0 || !matchesProgramPreferences(program, prefs))
   const currentWeek = program?.weeks[week]
   const selectedDay = day ?? currentWeek?.sessions[0]?.day ?? prefs.trainingDays[0] ?? 1
   const currentSession = currentWeek?.sessions.find(session => session.day === selectedDay)
-  const hasCurrentActive = !!active && program?.id === active.id && program.status === 'active'
+  const notes = program && !outdated ? programPlanNotes(program) : []
+  const hasCurrentActive = program?.status === 'active'
 
-  const generate = async () => {
+  const startSave = () => {
+    if (pending.current) return false
+    pending.current = true
     setBusy(true); setErrors([]); setStatus('')
+    return true
+  }
+  const finishSave = () => { pending.current = false; setBusy(false) }
+  const generate = async () => {
+    if (preflight.errors.length || !startSave()) return
     try {
       const result = generateTrainingProgram(prefs, logs, memberId, internalSeed, new Date(), profileScope)
-      if (!result.program) { setErrors(result.errors); setStatus(''); return }
-      if (active?.id === result.program.id) {
-        setProgram(active); setStatus('This schedule already matches your active program.')
-        return
-      }
-      const prior = archived.find(item => item.id === result.program!.id)
-      const version = Math.max(0,active?.version ?? 0,...archived.map(item => item.version)) + 1
-      const generated = copyProgramDraft(result.program,prior ? crypto.randomUUID() : result.program.id,version)
+      if (!result.program) { setErrors(result.errors); return }
+      const previouslyPublished = active?.id === result.program.id || archived.some(item => item.id === result.program?.id)
+      const id = draft?.id ?? (previouslyPublished ? crypto.randomUUID() : result.program.id)
+      const version = Math.max(0, active?.version ?? 0, ...archived.map(item => item.version)) + 1
+      const generated = copyProgramDraft(result.program, id, version)
       await onSaveDraft(generated)
-      setProgram(generated); setWeek(0); setDay(generated.weeks[0]?.sessions[0]?.day ?? null)
-      setStatus('Draft saved. Review each week before activating it.')
+      const sessions = generated.weeks[week]?.sessions
+      onSelectionChange({ week, day: sessions?.some(session => session.day === selectedDay) ? selectedDay : sessions?.[0]?.day })
+      setStatus(draft || active ? 'Draft regenerated and saved.' : 'Draft saved. Review the schedule before activating it.')
     } catch (error) { setErrors([error instanceof Error ? error.message : 'Could not save this draft.']) }
-    finally { setBusy(false) }
+    finally { finishSave() }
   }
 
   const replaceExercise = async (oldId: string, next: Exercise) => {
-    if (!program) return
+    if (!program || outdated || pending.current) return
     const id = program.status === 'active' ? crypto.randomUUID() : program.id
     const version = program.status === 'active' ? program.version + 1 : program.version
     const copied = copyProgramDraft({...program,revision:undefined},id,version)
@@ -69,22 +79,21 @@ export function ProgramBuilder({ memberId, profileScope, initialDay, prefs, logs
     nextProgram.weeklyVolume = weeklySetTotals(nextProgram.weeks[0]?.sessions ?? [])
     const issues = validateTrainingProgram(nextProgram,prefs,logs)
     if (issues.length) { setErrors(issues); return }
-    setBusy(true); setErrors([]); setStatus('')
-    try { await onSaveDraft(nextProgram); setProgram(nextProgram); setStatus('Substitution saved to the draft.') }
+    if (!startSave()) return
+    try { await onSaveDraft(nextProgram); setStatus('Substitution saved to the draft.') }
     catch (error) { setErrors([error instanceof Error ? error.message : 'Could not save this substitution.']) }
-    finally { setBusy(false) }
+    finally { finishSave() }
   }
 
   const activate = async () => {
-    if (!program || programErrors.length) { setErrors(programErrors.length ? programErrors : ['Generate a draft first.']); return }
-    setBusy(true); setErrors([]); setStatus('')
-    try { await onActivate(program.id); setProgram({ ...program, status:'active' }); setStatus('Program activated for this profile.') }
+    if (!program || outdated || hasCurrentActive || !startSave()) return
+    try { await onActivate(program.id); setStatus('Program activated for this profile.') }
     catch (error) { setErrors([error instanceof Error ? error.message : 'Could not activate this program.']) }
-    finally { setBusy(false) }
+    finally { finishSave() }
   }
 
   return <section className="program-builder">
-    <button className="program-back" onClick={onBack}><ArrowLeft size={16}/> Workouts</button>
+    <button className="program-back" disabled={busy} onClick={onBack}><ArrowLeft size={16}/> Workouts</button>
     <div className="program-heading"><h1>Build your program</h1><p>Create a four-week plan from your saved profile, review each session, then activate it.</p></div>
     <div className="program-layout">
       <aside className="program-profile">
@@ -92,37 +101,48 @@ export function ProgramBuilder({ memberId, profileScope, initialDay, prefs, logs
         <dl>
           <div><dt>Primary goal</dt><dd>{prefs.primaryGoal.replace('-', ' ')}</dd></div>
           {prefs.secondaryGoals.length > 0 && <div><dt>Also focusing on</dt><dd>{prefs.secondaryGoals.map(goal => goal.replace('-', ' ')).join(', ')}</dd></div>}
-          <div><dt>Training frequency</dt><dd>{prefs.weeklyFrequency} days · {prefs.trainingDays.map(item => dayNames[item]).join(', ')}</dd></div>
+          <div><dt>Workout split</dt><dd>{splitOptions[prefs.split ?? 'auto']}</dd></div>
+          <div><dt>Scheduled days</dt><dd>{prefs.weeklyFrequency} sessions · {schedule.days.map(day => trainingDayNames[day]).join(', ')}</dd></div>
+          {schedule.types && <div><dt>Weekly split</dt><dd>{schedule.types.map(type => sessionNames[type]).join(' · ')}</dd></div>}
           <div><dt>Session length</dt><dd>{prefs.minutes} minutes</dd></div>
           <div><dt>Location</dt><dd>{prefs.location}</dd></div>
-          <div><dt>Equipment</dt><dd>{[...prefs.equipment.map(item => item === 'dumbbells' ? 'dumbbells' : item === 'kettlebell' ? 'kettlebells' : item), ...prefs.equipmentItems.map(item => item.name)].join(', ') || 'Bodyweight and home basics'}</dd></div>
+          <div><dt>Equipment</dt><dd>{[...prefs.equipment.map(item => equipmentOptions.find(option => option.id === item)?.label ?? item), ...prefs.equipmentItems.map(item => item.name)].join(', ') || 'Bodyweight and home basics'}</dd></div>
         </dl>
         {(prefs.limitedAreas.length > 0 || prefs.limitedPatterns.length > 0 || prefs.excludedExerciseIds.length > 0) && <p className="program-limit-note">Your selected limits and avoid list are applied before exercises are chosen.</p>}
-        <button className="secondary-button" onClick={onEditProfile}><Settings2 size={15}/> Edit training profile</button>
+        <p className="program-limit-note">Each selected day gets one session. The split assigns muscle groups so they can recover between strength sessions.</p>
+        <button className="secondary-button" disabled={busy} onClick={onEditProfile}><Settings2 size={15}/> Edit training profile</button>
       </aside>
 
       <div className="program-main">
         <section className="program-draft-banner">
-          <div><Dumbbell size={20}/><div><strong>{hasCurrentActive ? 'Active program' : 'Program draft'}</strong><p>{hasCurrentActive ? 'Your current schedule and saved version.' : 'Generated from your profile. Review or adjust before activation.'}</p></div></div>
-          <span className={hasCurrentActive ? 'program-state active' : 'program-state'}>{hasCurrentActive ? 'ACTIVE' : program ? 'DRAFT' : 'NOT GENERATED'}</span>
+          <div><Dumbbell size={20}/><div>
+            <strong>{outdated ? 'Program needs an update' : hasCurrentActive ? 'Active program' : program ? 'Saved draft' : 'No draft yet'}</strong>
+            <p>{outdated ? 'Your profile changed. Regenerate using your current schedule and preferences.'
+              : hasCurrentActive ? 'This program is on your workout calendar.'
+              : program ? 'Review the draft before activating it.' : 'Build a draft from your current profile.'}</p>
+          </div></div>
         </section>
         <div className="program-actions-row">
-          <button className="secondary-button" disabled={busy} onClick={() => void generate()}><RefreshCw size={15}/>{program ? 'Regenerate draft' : 'Build draft'}</button>
+          {preflight.errors.map(error => <p className="program-error" role="alert" key={error}>{error}</p>)}
+          {!!preflight.errors.length && <button className="subtle-link" disabled={busy} onClick={onEditProfile}>Adjust schedule or equipment</button>}
+          <button className="primary-button" disabled={busy || !!preflight.errors.length} onClick={() => void generate()}>
+            <RefreshCw size={16}/>{busy ? 'Working…' : program ? 'Regenerate draft' : 'Build draft'}
+          </button>
+          {errors.map(error => <p className="program-error" role="alert" key={error}>{error}</p>)}
+          {status && <p className="program-status" role="status"><Check size={16}/>{status}</p>}
         </div>
-        {programErrors.length > 0 && program && <div className="program-warning" role="alert"><strong>Profile changed since this program was saved.</strong><span>Regenerate a draft before using it. {programErrors[0]}</span></div>}
-        {prefs.painReported && <div className="program-warning" role="alert"><strong>Program generation is paused.</strong><span>Fitogether does not prescribe exercises to treat pain or significant limitations.</span></div>}
-        {program && <>
-          {program.warnings.map(warning => <div className="program-warning" key={warning}><ShieldCheck size={17}/><span>{warning}</span></div>)}
+        {program && !outdated && <>
           <section className="program-schedule">
             <div className="program-section-heading"><div><h2>Weekly schedule</h2><p>Four weeks · {program.settingsSnapshot.weeklyFrequency} sessions per week</p></div></div>
             <div className="program-week-tabs" role="tablist" aria-label="Program week">
-              {Array.from({ length:programWeeks }, (_, index) => <button key={index} role="tab" aria-selected={week === index} onClick={() => { setWeek(index); setDay(program.weeks[index]?.sessions[0]?.day ?? null) }}>Week {index + 1}</button>)}
+              {Array.from({ length:programWeeks }, (_, index) => <button key={index} role="tab" aria-selected={week === index} onClick={() => onSelectionChange({ week:index, day:selectedDay })}>Week {index + 1}</button>)}
             </div>
             <div className="program-week-content">
               <div className="program-day-list">
-                {dayNames.map((name, dayIndex) => {
+                {[1,2,3,4,5,6,0].map(dayIndex => {
+                  const name = dayNames[dayIndex]
                   const session = currentWeek?.sessions.find(item => item.day === dayIndex)
-                  return <button key={dayIndex} className={`program-day ${selectedDay === dayIndex ? 'selected' : ''}`} onClick={() => setDay(dayIndex)}>
+                  return <button key={dayIndex} className={`program-day ${selectedDay === dayIndex ? 'selected' : ''}`} aria-pressed={selectedDay === dayIndex} onClick={() => onSelectionChange({ week, day:dayIndex })}>
                     <span className="program-day-name">{name}</span>
                     <span className="program-day-title">{session?.title ?? 'Rest & recovery'}</span>
                     <span className="program-day-time">{session ? `~${session.estimatedMinutes ?? session.duration} min` : 'Rest day'}</span>
@@ -158,17 +178,19 @@ export function ProgramBuilder({ memberId, profileScope, initialDay, prefs, logs
             <ul>{Object.entries(program.weeklyVolume).sort(([a],[b]) => a.localeCompare(b)).map(([muscle,sets]) =>
               <li key={muscle}>{muscle} · {sets} working sets</li>)}</ul>
           </details>}
+          {!!notes.length && <section className="program-notes">
+            <h2>Plan notes</h2>
+            <ul>{notes.map(note => <li key={note}>{note}</li>)}</ul>
+          </section>}
           <div className="program-footer-actions">
             <span>{program.status === 'active' ? 'Saved to your profile' : 'Review before activating'}</span>
             <button className="primary-button" disabled={busy || hasCurrentActive || programErrors.length > 0} onClick={() => void activate()}><Play size={15}/>{busy ? 'Saving…' : hasCurrentActive ? 'Program active' : 'Activate program'}</button>
           </div>
         </>}
-        {!program && <div className="program-empty"><CalendarDays size={24}/><strong>Your program starts with your profile.</strong><span>Build a draft to see its weekly schedule, movement choices and time estimates before activation.</span></div>}
-        {errors.map(error => <p className="program-error" role="alert" key={error}>{error}</p>)}
-        {status && <p className="program-status" role="status"><Check size={16}/>{status}</p>}
+
       </div>
     </div>
-    <button className="program-back bottom" onClick={onBack}><ArrowLeft size={16}/> Return to workouts</button>
+    <button className="program-back bottom" disabled={busy} onClick={onBack}><ArrowLeft size={16}/> Return to workouts</button>
   </section>
 }
 

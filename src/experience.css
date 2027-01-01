@@ -90,18 +90,16 @@
 }
 .session-exit { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
 .badge-art { position: relative; display: inline-grid; place-items: center; width: 68px; height: 68px; flex: none; }
-.badge-frame { width: 100%; height: 100%; filter: drop-shadow(0 3px 5px #0004); }
-.badge-symbol { position: absolute; color: var(--badge-light); top: 47%; left: 50%; transform: translate(-50%,-50%); }
-.badge-locked { filter: saturate(.42); opacity: .72; }
+.badge-frame { width: 100%; height: 100%; }
 .report-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(280px,100%),1fr)); gap: 14px; margin: 14px 0 24px; }
 .report-card { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: var(--paper); }
 .report-head { display: flex; align-items: center; gap: 12px; }
-.report-head h2 { margin: 3px 0; font-size: 22px; }
+.report-head h2 { margin: 3px 0; overflow-wrap: anywhere; }
 .report-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 18px 0; }
 .report-stats > div { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
 .report-stats strong, .report-level { display: flex; align-items: center; gap: 5px; }
-.report-stats span { color: var(--muted); font-size: 11px; }
-.report-level { justify-content: space-between; font-size: 13px; margin: 12px 0 8px; }
+.report-stats span { color: var(--control-readable-muted); font-size: var(--type-label); line-height: var(--leading-compact); }
+.report-level { justify-content: space-between; font-size: var(--type-helper); margin: 12px 0 8px; }
 .report-actions, .friend-accept, .friend-code { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
 .friend-accept label { display: grid; gap: 6px; font-size: 13px; flex: 1; min-width: 160px; }
 .friend-accept input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--paper); color: var(--ink); }
@@ -185,3 +183,40 @@ details summary { cursor: pointer; }
 .exercise-card .exercise-art.guide-art,
 .exercise-card .guide-art .exercise-art-frames { background: #0b0d10; }
 .exercise-card .guide-art .exercise-art-frames img { object-fit: contain; filter: none; padding: 0; }
+
+.settings-hub { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.settings-hub .welcome-row, .settings-hub .settings-section { margin:0; }
+.settings-hub .training-settings fieldset, .setup-dialog .training-settings fieldset { min-width:0; }
+.settings-hub input:not([type=checkbox]), .setup-dialog input:not([type=checkbox]),
+.friend-accept input, .admin-page input {
+  font-size:16px; min-height:44px; max-width:100%;
+}
+.training-settings summary { cursor:pointer; padding-block:9px; }
+.training-advanced > details { margin-block:6px; }
+.training-save {
+  position:sticky; z-index:2; bottom:0; display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:8px; background:var(--paper); padding:10px 0; border-top:1px solid var(--line);
+}
+.training-save .training-status { margin:0; }
+.training-save .primary-button { min-height:44px; }
+.pose-missing { padding:5px; font-size:.75rem; }
+.exercise-demo-fallback { width:100%; }
+@media (max-width:760px) {
+  .app-shell .mobile-nav { gap:1px; padding-inline:5px; }
+  .app-shell .mobile-nav button { min-width:0; flex:1; min-height:44px; align-content:center; font-size:10px; }
+  .settings-hub .training-save { bottom:calc(62px + env(safe-area-inset-bottom)); }
+}
+@media (max-width:600px) {
+  .week-section .week-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+.settings-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 7.5rem),1fr)); gap:var(--space-2); }
+.settings-tiles button {
+  min-height:49px; padding:8px 10px;
+  border:1px solid var(--control-border); border-radius:10px;
+  background:var(--paper); color:var(--ink); text-align:center; font-size:17px; font-weight:650;
+}
+.settings-tiles button[aria-selected=true] {
+  border-color:var(--control-accent); background:var(--control-selected);
+  box-shadow:inset 0 -3px var(--control-accent);
+}
+.settings-panel > .settings-section + .settings-section { margin-top:14px; }
